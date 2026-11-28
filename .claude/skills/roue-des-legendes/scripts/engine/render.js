@@ -33,7 +33,7 @@ async function openPage(browser) {
   await page.goto('file://' + tmp);
   const tl = JSON.parse(fs.readFileSync(path.join(storyDir, 'build', 'timeline.json')));
   await page.addScriptTag({ path: path.join(__dirname, 'lib.js') });
-  for (const m of ['persos.js', 'roue.js', 'realiste.js', 'screamers.js']) if (fs.existsSync(path.join(__dirname, m))) await page.addScriptTag({ path: path.join(__dirname, m) });
+  for (const m of ['persos.js', 'roue.js', 'realiste.js', 'screamers.js', 'lenvers.js']) if (fs.existsSync(path.join(__dirname, m))) await page.addScriptTag({ path: path.join(__dirname, m) });
   await page.addScriptTag({ path: path.join(storyDir, 'scenes.js') });
   await page.evaluate(tl => { window.STORY = buildStory(tl); }, tl);
   await page.evaluate(() => document.fonts.ready);

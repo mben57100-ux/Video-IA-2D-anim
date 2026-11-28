@@ -79,8 +79,20 @@ Le cœur : **une règle (ou un rituel) posée au début, mise à l'épreuve, pui
 
 **Style** : 2D vectoriel flat, dégradés doux, grain léger, ombres douces, bloom sur les lumières (lune, lampes, néons, braises).
 
-**Personnages** (deux gabarits) :
-- *Enfant chibi* (lot 1, Ghoula) : grosse tête ronde, yeux points, **contour blanc épais type sticker**.
+**Personnages — STYLE PAR DÉFAUT = « LENVERS » (`engine/lenvers.js`, fonction `perso()`)** — l'utilisateur veut les mêmes graphismes que les vidéos de référence :
+- Tête **parfaitement ronde** (≈ 1/5 de la hauteur), corps **long et fin**, bras et jambes en tubes, mains rondes (main détaillée pour un salut en gros plan).
+- Yeux = **ovales blancs + pupille noire** (+ reflet), joues **rosées**, petite bouche (« o » de surprise), nez discret (pointu de profil) ; iris coloré pour un gros plan adulte (`eyeCol`), moustache, barbe longue, rides.
+- Coiffures : `bowl` (bol noir + mèches rebelles, ado japonais), `messy` (bruns en bataille, garçon), `long` (noirs + frange, lycéenne), `bun` (chignon gris, grand-mère), `slick` (adulte), `cap`, `bald`.
+- Tenues `outfit` : `gakuran` (uniforme noir boutons dorés + **écharpe turquoise**), `sailor` (lycéenne), `tshirt` (t-shirt turquoise + short), `shirt` (chemise blanche), `hoodie`, `granny` (blouse, châle rayé, jupe, tablier), `robe` (prêtre jaune), `suit`, `pajama`.
+- Vues `front` / `3q` / `side` / `back`, `flip`, `walk`/`run` (course conservée), `sit`, bras `down|wave|hold(item:'paper'|'lantern')|paint(item:'bucket')|point|raise|out|cover|cross|sit`, `expr` neutral/surprised/scared/sleep/sad/angry/smile.
+- **Liseré de lumière fin d'un seul côté** coloré par la source (`rim:'warm'|'cool'|'white'|'red'|'teal'|'moon'`, `light:'L'|'R'`) + ombrage doux de l'autre côté + ombre au sol. Rouge quand le danger est proche.
+- Profondeur : `dof:true` (flou de premier plan, ex. enfant de dos devant l'oncle), `lightShaft`, `dust`, `lvGrade('warm'|'cool'|'red'|'night')` en fin de plan (vignette + teinte), `noVig:true` sur le plan.
+- Comparaison référence / recréation : `references/style-lenvers/`. Démo : `histoires/_demo-lenvers/scenes.js`.
+
+Monstres : `jiangshi({noStk:true})`, `llorona({noStk:true})`, `krampus({noStk:true})`, `ghoulaFace`, `paleEntity`, `figureSilhouette` — les envelopper dans `<g filter="url(#rim_red_L)">` pour le même liseré que les personnages.
+
+Anciens gabarits (seulement si l'utilisateur les redemande) :
+- *Enfant chibi sticker* (`persos.js`, vidéo Ghoula) : grosse tête ronde, yeux points, **contour blanc épais type sticker**.
 - *Ado / adulte élancé* (Teke Teke, Nahual) : petite tête, corps long et fin, uniforme / pantalon (`boy({tall:true})`).
 - En scène sombre, remplacer le contour blanc par un **contour coloré de la lumière ambiante** : rouge quand le danger est proche, orange près d'une lampe, cyan/lune la nuit (`filter="url(#rimRed|rimOrange|rimCyan|rimMoon)"`).
 - Monstre : silhouette très contrastée, visage caché (cheveux, chapeau, ombre) jusqu'à la révélation ; sourire trop large, yeux vides/brillants ; souvent **en bas du cadre ou caché derrière le héros** pendant qu'il ne le voit pas.
