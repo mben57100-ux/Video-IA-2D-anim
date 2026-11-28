@@ -40,3 +40,24 @@
 | 45.4 | NUIT 2 | La nuit suivante, tu fais semblant de [dormir]J. À deux [heures]J, la porte de la cour grince. Par la fenêtre, près des [braises]J, tu vois deux [jambes]R, debout, toutes seules. Puis la porte de ta [chambre]J s'ouvre, et quelque chose entre à quatre pattes. Il renifle ton [cou]R, longtemps. Puis il repart sans un bruit. | Réveil 2:00 ; jambes près du feu ; bête au-dessus du lit |
 | 61.0 | SAUT TEMPOREL | Dix [ans]J plus tard, tu peins toujours une [croix blanche]J sur ta porte, chaque soir. | Jeune adulte qui peint la croix (écho du hook) |
 | 64.8 | TWIST | Ce soir, la [pluie]J l'a [effacée]R. À deux heures, des griffes grattent à ta porte. Puis une voix que tu [connais]R : *Bonsoir, mon grand. Tu as oublié ta…* | Pluie, croix effacée ; couloir + horloge ; **ombre derrière une vitre dépolie mouillée** ; phrase coupée ; jumpscare derrière la vitre |
+
+---
+
+## V6 — Le Jiangshi (Chine) — 65 s — **hook = rituel montré en gros plan, sauveur humain, le soulagement déclenche le twist**
+
+| t | Bloc | Texte | Image |
+|---|---|---|---|
+| 0.0 | HOOK rituel | En [Chine]J, on colle un [papier]J jaune sur le [front]J des [morts]R. | Gros plan : une main colle le talisman jaune sur le front du mort (chapeau mandarin, peau verte) |
+| 2.8 | CONSÉQUENCE | Et si le papier tombe… le [mort]R se [relève]R. Et il ne s'arrête que quand tu ne [respires]R plus. | Le papier glisse ; le mort tend les bras ; ruelle de lanternes rouges, il avance au loin |
+| 6.8 | NOM | Là-bas, on l'appelle le [Jiangshi]R. | Il approche dans la ruelle |
+| 8.8 | MISE EN PLACE (directe, sans « cet été ») | Cette nuit, dans l'auberge de montagne où tu dors, sept [morts]R attendent debout contre le mur. | Chambre d'auberge rouge ; ado au lit ; rangée de 7 Jiangshi de couleurs différentes |
+| 13.2 | INCIDENT | Un courant d'air passe sous la porte, et le [papier]J du dernier glisse par terre. | Le papier vole, tombe |
+| 16.6 | DESCRIPTION | Sous son chapeau de mandarin, ses [yeux]R s'ouvrent, tout [blancs]R. Sa peau est verte, et ses ongles sont longs comme des [couteaux]R. | Gros plans : yeux blancs, ongles |
+| 22.6 | RÈGLE DE SURVIE (du lore) | Il ne voit [rien]R. Il cherche ton [souffle]R. | |
+| 24.8 | APPROCHE | D'un [bond]J, à pieds joints, les bras tendus, il saute jusqu'à ton lit. Alors tu retiens ta [respiration]R. Son visage descend tout près du tien. Il sent la terre [froide]R. Tes poumons [brûlent]R, mais tu tiens [encore]J. | Sauts ; gros plan visage contre visage ; joues gonflées |
+| 35.2 | SAUVEUR HUMAIN | Au fond du couloir, une [clochette]J tinte. Un vieux [prêtre]J entre avec une [lanterne]J, sans faire de bruit. *Surtout, ne respire pas.* | Prêtre taoïste (robe jaune, barbe blanche), lanterne |
+| 42.6 | RITUEL | Il jette une poignée de [riz]J sur le sol. Les grains crépitent sous les pieds du mort comme de l'huile [brûlante]R. Le Jiangshi recule en sifflant. Le prêtre trempe son pinceau dans l'[encre rouge]R, écrit un nouveau papier, et le lui colle sur le [front]J. Le mort se [fige]R. | Étincelles au sol ; pinceau, encre rouge ; talisman collé |
+| 55.0 | SOULAGEMENT = DÉCLENCHEUR | Enfin, tu relâches ton [souffle]R. Il traverse toute la chambre jusqu'au mur… | Souffle visible (flux blanc) qui traverse la pièce |
+| 59.0 | TWIST (multiplication) | Et les six autres [papiers jaunes]J se soulèvent. [Six papiers]J s'envolent. Et [six morts]R ouvrent les [yeux]R. | Les talismans s'envolent ; noir, 6 paires d'yeux blancs ; gros plan Jiangshi crocs + griffes |
+
+Clés : pas d'ancien au début, pas de saut temporel ; un **sauveur humain** qui applique le rituel ; le geste de soulagement du héros provoque la catastrophe ; la menace est **multipliée** (1 → 6) ; dernière image = yeux qui s'ouvrent dans le noir + gros plan.

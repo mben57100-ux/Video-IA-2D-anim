@@ -7,7 +7,7 @@ description: Créer un Short TikTok (~70-90 s, 9:16) de légende urbaine / folkl
 
 > Format duel « sauveur vs cauchemar » : voir le skill **`roue-des-legendes`** (prioritaire pour ce type de vidéo). Ce skill-ci reste la référence pour le style des personnages, l'écriture d'horreur, les voix ElevenLabs et les pièges visuels.
 
-Analysé sur **5 vidéos de référence** du même créateur : Charro Negro, Hachishakusama, La Llorona (lot 1) + Teke Teke, Nahual (lot 2).
+Analysé sur **6 vidéos de référence** du même créateur (@lenvers_) : Charro Negro, Hachishakusama, La Llorona (lot 1) + Teke Teke, Nahual, Jiangshi (lot 2).
 Scripts et timings : `references/scripts-reference.md` (lot 1), `references/scripts-reference-2.md` (lot 2). Planches : `references/frames/`.
 Exemple produit de bout en bout : La Ghoula (Algérie) → `scripts/exemple-ghoula/`.
 
@@ -47,8 +47,15 @@ Le cœur : **une règle (ou un rituel) posée au début, mise à l'épreuve, pui
 ### 2.1 Trois hooks possibles
 - **A. L'ancien index levé** (Charro Negro, Hachishakusama, Llorona, Ghoula) : « Au [PAYS], les grands-mères apprennent une seule règle aux enfants. » — ancien face caméra, coucher de soleil.
 - **B. Le monstre d'abord** (Teke Teke) : « Au [PAYS], si tu entends [ONOMATOPÉE] [lieu], la nuit… ne [verbe] pas. » — le monstre avance vers la caméra dès la 1re seconde, visage révélé sur l'onomatopée. Le plus percutant pour la rétention.
-- **C. Le rituel en action** (Nahual) : « Au [PAYS], dans certains villages, on [rituel] avant la nuit. Et si on oublie… quelque chose entre. » — l'ancien fait le geste (peindre la croix), on voit le résultat.
+- **C. Le rituel en action** (Nahual, Jiangshi — « En Chine, on colle un papier jaune sur le front des morts. Et si le papier tombe… ») : « Au [PAYS], dans certains villages, on [rituel] avant la nuit. Et si on oublie… quelque chose entre. » — l'ancien fait le geste (peindre la croix), on voit le résultat.
 - Toujours : pays simple au début (« Au Mexique, », « En Algérie, »).
+
+### 2.1bis Ressorts de scénario supplémentaires (Jiangshi)
+- **Règle de survie tirée du lore** : la créature a une faiblesse/un sens précis (« Il ne voit rien. Il cherche ton souffle. ») → le héros doit tenir (retenir sa respiration, ne pas bouger, ne pas répondre) ; on montre l'effort (« Tes poumons brûlent, mais tu tiens encore. »).
+- **Sauveur humain** qui arrive avec son rituel (prêtre, grand-mère, voisin) : son signe sonore avant lui (« une clochette tinte »), une consigne chuchotée en italique, puis le rituel en 3 gestes concrets.
+- **Le soulagement déclenche le twist** : le geste naturel du héros après le danger (relâcher son souffle, ouvrir les yeux, répondre) réveille une menace plus grande.
+- **Multiplication** : la menace finale est multipliée (1 → 6 morts) ; plan noir avec plusieurs paires d'yeux qui s'allument.
+- Mise en place possible **sans** « Cet été » ni saut temporel : « Cette nuit, dans [lieu], [X] attendent… ».
 
 ### 2.2 Trois façons de nommer le monstre
 - **Affiche RECHERCHÉ(E)** (lot 1, Ghoula) : en-tête langue d'origine, portrait, nom qui s'écrit, stats, DANGER 5 cases. Pas de sous-titres dessus.
@@ -92,6 +99,7 @@ Le cœur : **une règle (ou un rituel) posée au début, mise à l'épreuve, pui
 - Horloges (murale, de quai, réveil) pour chaque heure annoncée.
 - Moments de peur : zoom + secousse, flash, onde circulaire (son entendu), vignette rouge.
 - Course : garder la course de la Ghoula (bras ±40°, rebond) pour l'enfant ; version `tall` bras vers l'extérieur.
+- **Souffle visible** (`breathStream`) pour une mécanique de respiration ; **sauts à pieds joints** (`jiangshi({hop})`) ; lanternes rouges (`chineseLantern`) ; rangée de créatures de couleurs différentes ; plan noir avec N paires d'yeux.
 
 ## 5. Sous-titres
 
@@ -142,6 +150,8 @@ Pilule noire en haut (y ≈ 230), contour blanc, icône bulle jaune : `COMMENTE`
 ## 10. Outils (moteur)
 
 - `scripts/engine/` (à copier en `engine/` si absent) : `lib.js` (caméra, sous-titres karaoké, CTA, flashs, secousses, grain, vignette + effets : `blackCard`, `rain`, `windowDrops`, `snow`, `flicker`, `lightCone`, `wallShadow`, `policeTape`, `tvNews`, filtres `rim*`, `fgBlur`, `shot.fg`), `render.js` (Playwright → ffmpeg, preview / vidéo multi-workers), `make_video.sh`, `package.json` (polices via @fontsource).
+- Personnages ajoutés dans `engine/persos.js` : `jiangshi({paper, eyes:'white', arms:'out', fangs, robe, hop})`, `breathStream`, `chineseLantern` (démo `histoires/_demo-jiangshi/`), ainsi que `girl`, `llorona`, `krampus`, `teddy`, `cabin`, `iceHole`, `snowForest`, `flag`.
+- Style réaliste et screamers : voir les skills `thread-horreur` (`engine/realiste.js`, `engine/screamers.js`).
 - `scripts/exemple-ghoula/` : `clips.py`, `build_audio.py`, `build_mix.py`, `scenes.js` (grand-mère, enfant/ado/adulte avec course, Ghoula de dos/visage/yeux, désert, ksar, palmiers, chèvre, porte, horloge, couteau, lampe, voiture, affiche en arabe), `script.md`, textes ElevenLabs.
 - `scripts/demo-effets.js` : démo des nouveaux effets (carton noir, néons + contour rouge + monstre aux pieds, ombre révélatrice, pluie/TV/police, neige + avant-plan flou).
 

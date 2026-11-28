@@ -469,3 +469,42 @@ function iceHole(x, y, s, t = 0) {
   return `<g transform="translate(${x},${y}) scale(${s})"><ellipse rx="230" ry="70" fill="#e9f1fb"/><ellipse rx="210" ry="58" fill="#05070f"/>${st}
     <ellipse rx="210" ry="58" fill="none" stroke="#9fb8d8" stroke-width="6"/></g>`;
 }
+
+// Jiangshi (mort-vivant sauteur chinois), style sticker. Origine = base du cou.
+// o: paper (0..1 papier collé ; <1 = il glisse), eyes 'closed'|'white', arms 'down'|'out', fangs, robe (couleur), hop (0..1)
+function jiangshi(o = {}, t = 0) {
+  const robe = o.robe || '#25305a', skin = '#9fc7a6', hop = o.hop || 0, eyesOpen = o.eyes === 'white';
+  const arms = o.arms === 'out'
+    ? `<rect x="-150" y="20" width="300" height="70" rx="30" fill="${robe}"/>${[-1, 1].map(sd => `<g transform="translate(${sd * 0},0)"><ellipse cx="${sd * 0}" cy="0" rx="0" ry="0"/></g>`).join('')}
+       <g transform="translate(0,55)">${[-1, 1].map(sd => `<ellipse cx="${sd * 120}" cy="0" rx="40" ry="36" fill="${shade(robe, -.2)}"/>${[0, 1, 2, 3].map(k => `<path d="M${sd * 110 + (k - 1.5) * 14},10 l${(k - 1.5) * 4},58" stroke="${skin}" stroke-width="9" stroke-linecap="round"/><path d="M${sd * 110 + (k - 1.5) * 14 + (k - 1.5) * 4},68 l${(k - 1.5) * 2},26" stroke="#2a2a2a" stroke-width="6" stroke-linecap="round"/>`).join('')}`).join('')}</g>`
+    : `<rect x="-120" y="10" width="44" height="260" rx="20" fill="${robe}"/><rect x="76" y="10" width="44" height="260" rx="20" fill="${robe}"/>`;
+  const py = -150 + (1 - (o.paper ?? 1)) * 400, prot = (1 - (o.paper ?? 1)) * 60;
+  return `<g transform="translate(${o.x || 0},${(o.y || 0) - hop * 80}) scale(${o.s || 1})"><g filter="url(#${o.noStk ? 'softSh' : 'stk'})">
+    <path d="M-110,0 L-130,560 L130,560 L110,0 Q0,-24 -110,0Z" fill="${robe}"/>
+    <rect x="-60" y="120" width="120" height="120" fill="#111522" stroke="#c9a23a" stroke-width="6"/><path d="M-30,210 q30,-80 60,-60 q-30,10 -40,60z" fill="#f2f2f2"/>
+    <rect x="-130" y="380" width="260" height="20" fill="#14182a"/><rect x="-60" y="556" width="44" height="26" fill="#fff"/><rect x="16" y="556" width="44" height="26" fill="#fff"/>
+    ${arms}
+    <rect x="-22" y="-40" width="44" height="50" fill="${shade(skin, -.15)}"/>
+    <ellipse cx="0" cy="-130" rx="90" ry="104" fill="${skin}"/>
+    <path d="M-60,-120 q14,-8 28,0 M32,-120 q14,-8 28,0" stroke="#3a4a3e" stroke-width="5" fill="none"/>
+    ${eyesOpen ? `<ellipse cx="-36" cy="-115" rx="16" ry="11" fill="#f4f4f0" filter="url(#glowS)"/><ellipse cx="36" cy="-115" rx="16" ry="11" fill="#f4f4f0" filter="url(#glowS)"/>` : `<path d="M-52,-112 q16,8 32,0 M20,-112 q16,8 32,0" stroke="#2a3a2e" stroke-width="5" fill="none"/>`}
+    <circle cx="-36" cy="-115" r="26" fill="#2a3a2e" opacity=".25"/><circle cx="36" cy="-115" r="26" fill="#2a3a2e" opacity=".25"/>
+    <path d="M-8,-90 q8,20 16,0" stroke="#5a7a62" stroke-width="4" fill="none"/>
+    ${o.fangs ? `<path d="M-30,-56 Q0,-36 30,-56 Q0,-20 -30,-56Z" fill="#1a0a0a"/><path d="M-20,-52 l6,22 6,-20z M8,-50 l6,20 6,-22z" fill="#f2f2ea"/>` : `<path d="M-24,-56 Q0,-62 24,-56" stroke="#2a3a2e" stroke-width="5" fill="none"/>`}
+    <path d="M-110,-200 Q0,-290 110,-200 L120,-180 L-120,-180Z" fill="#14141c"/><rect x="-124" y="-186" width="248" height="30" rx="12" fill="#0c0c12"/>
+    <circle cx="0" cy="-275" r="16" fill="#c0283a" filter="url(#glowS)"/>
+    ${(o.paper ?? 1) > 0 ? `<g transform="translate(0,${py}) rotate(${prot})"><rect x="-26" y="-60" width="52" height="150" fill="#f2c230"/><path d="M-6,-40 h12 M0,-46 v40 M-12,-10 q12,10 24,0 M-8,20 h16 M0,10 v50 M-10,60 l20,-14" stroke="#c0283a" stroke-width="5" fill="none"/></g>` : ''}
+  </g></g>`;
+}
+// Souffle visible (flux blanc ondulant) de (x0,y0) vers (x1,y1), p 0..1
+function breathStream(t, x0, y0, x1, y1, p = 1) {
+  const pts = []; for (let k = 0; k <= 12; k++) { const u = k / 12 * p; pts.push([lerp(x0, x1, u), lerp(y0, y1, u) + Math.sin(u * 10 + t * 5) * 30 * u]); }
+  const d = smooth(pts);
+  return `<path d="${d}" stroke="#e8f4ff" stroke-width="26" fill="none" stroke-linecap="round" opacity=".25" filter="url(#b8)"/><path d="${d}" stroke="#ffffff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".8"/>`;
+}
+function chineseLantern(x, y, s = 1, t = 0) {
+  const sw = Math.sin(t * 1.5 + x) * 4;
+  return `<g transform="translate(${x},${y}) rotate(${sw}) scale(${s})"><line x1="0" y1="-120" x2="0" y2="-60" stroke="#222" stroke-width="4"/><rect x="-26" y="-66" width="52" height="12" fill="#c9a23a"/>
+    <ellipse cx="0" cy="0" rx="60" ry="66" fill="#d8262a"/><ellipse cx="0" cy="0" rx="60" ry="66" fill="url(#lampGlow)" opacity=".6"/>${[-30, 0, 30].map(x2 => `<path d="M${x2},-62 Q${x2 * 1.6},0 ${x2},62" stroke="#a01a1e" stroke-width="3" fill="none"/>`).join('')}
+    <rect x="-26" y="56" width="52" height="12" fill="#c9a23a"/><path d="M-10,68 v40 M0,68 v46 M10,68 v40" stroke="#c9a23a" stroke-width="3"/><circle r="120" fill="url(#lampGlow)" opacity=".35"/></g>`;
+}
