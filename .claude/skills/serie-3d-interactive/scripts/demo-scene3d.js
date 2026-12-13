@@ -13,9 +13,9 @@ export async function build({ canvas }) {
   const amb = K.van(W, { type: 'ambulance', flashers: true }); amb.group.position.set(1.8, 0, -40);
   const parked = K.car(W, { color: '#2a3a6a' }); parked.group.position.set(-2.4, 0, -20);
   K.rain(W, { count: 3500 });
-  const boy = K.person(W, { hat: 'beanie', hatCol: '#c4222e', top: '#1d2546', pants: '#1a2140', eyes: 'dots', onSidewalk: true });
-  const stranger = K.person(W, { hood: '#0e1626', smile: true, top: '#0e1626', pants: '#0a0e18', shoes: '#111', scale: 1.15, onSidewalk: true });
-  const vendor = K.person(W, { hair: 'grey', glasses: true, mustache: true, top: '#d8901a', apron: '#2e7a3a', pants: '#5a4a3a', shoes: '#3a2a1a', onSidewalk: true });
+  const boy = K.hero(W, 'ado', { onSidewalk: true });
+  const stranger = K.creature(W, 'lapin', { onSidewalk: true });
+  const vendor = K.hero(W, 'mamie', { onSidewalk: true });
   vendor.place(-6.4, -6.5, Math.PI / 2);
   const shots = [
     { t0: 0, t1: 3, keys: [{ t: 0, pos: [3, 7, 14], look: [0, 1, -10] }, { t: 3, pos: [2.5, 5.5, 10], look: [0, 1, -12] }] },
@@ -33,7 +33,7 @@ export async function build({ canvas }) {
       // garçon : marche vers la caméra sur le trottoir gauche, puis frappe à la vitre de l'hôtel
       if (t < 9) { boy.place(-5.4, -8 + t * 1.1, 0); boy.pose(t, t > 6 ? 'run' : 'walk'); }
       else { boy.place(6.6, -14, Math.PI / 2); boy.pose(t, 'knock'); }
-      stranger.place(4.6, -24 + Math.min(t, 9) * .4, 0); stranger.pose(t, 'walk');
+      stranger.place(4.6, -24 + Math.min(t, 9) * .4, 0); stranger.pose(t, 'creep', { tilt: .4 });
       vendor.pose(t, 'phone');
       shop.setShutter(.55); hotel.setLobby(.35 + .3 * (Math.floor(t * 3) % 5 === 0 ? 0 : 1));
       K.camPath(W.camera, sh.keys, t, t > 6 && t < 9 ? .02 : 0);
