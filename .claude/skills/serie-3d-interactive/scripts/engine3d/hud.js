@@ -92,3 +92,57 @@ function hudStress(t, k = 1, bpm = 140) {
   const beat = Math.max(0, Math.sin(t * bpm / 60 * Math.PI * 2)) ** 6;
   return `<rect width="1080" height="1920" fill="url(#vigRed)" opacity="${(.25 + .35 * beat) * k}"/>`;
 }
+
+// =================== Format horreur-comédie ===================
+// Sous-titres « phrase » : casse normale, Montserrat ExtraBold, blanc contour noir épais, [mot]R en rouge italique,
+// 1–2 lignes (≤ 22 car./ligne), en HAUT ou en BAS selon le plan (shot.subPos 'top'|'bottom') pour ne pas cacher les visages.
+function buildChunksComedy(words, maxC = 30) {
+  const chunks = []; let cur = null;
+  for (const w of words) {
+    const len = cur ? cur.words.reduce((a, x) => a + x.w.length + 1, 0) : 0;
+    if (!cur || cur.clip !== w.clip || len + w.w.length > maxC || cur.end) { cur = { clip: w.clip, words: [] }; chunks.push(cur); }
+    cur.words.push(w); if (/[.!?…]$/.test(w.w)) cur.end = true;
+  }
+  chunks.forEach(c => { c.t0 = c.words[0].t0 - .04; });
+  chunks.forEach((c, i) => { const nx = chunks[i + 1]; c.t1 = nx ? Math.min(nx.t0, c.words[c.words.length - 1].t1 + .5) : c.words[c.words.length - 1].t1 + .6; });
+  return chunks;
+}
+function subtitlesComedy(t, chunks, pos = 'bottom') {
+  const c = chunks.find(c => t >= c.t0 && t < c.t1); if (!c) return '';
+  const lines = [[]]; let n = 0;
+  for (const w of c.words) { if (n + w.w.length > 18 && lines[lines.length - 1].length) { lines.push([]); n = 0; } lines[lines.length - 1].push(w); n += w.w.length + 1; }
+  const y0 = pos === 'top' ? 260 : 1380, pop = E.back(prog(t, c.t0, c.t0 + .1));
+  const ln = lines.map((L, i) => `<text x="0" y="${i * 84}" text-anchor="middle" font-family="MS" font-weight="900" font-size="72" stroke="#000" stroke-width="13" stroke-linejoin="round" paint-order="stroke">${L.map(w => `<tspan fill="${w.color === 'R' ? '#ff2d3c' : w.color === 'J' ? '#ffd02a' : '#fff'}" ${w.color ? 'font-style="italic"' : ''}>${hEsc(w.w)} </tspan>`).join('')}</text>`).join('');
+  return `<g transform="translate(540,${y0}) scale(${.88 + .12 * pop})" filter="url(#subsh)">${ln}</g>`;
+}
+// Barres de vie façon jeu de combat (haut) : hpL/hpR 0..1, timer au centre
+function hudFight(lt, o = {}) {
+  const a = E.out(prog(lt, 0, .25)), bar = (x, w, hp, col, flip) => `<g transform="translate(${x},120)"><rect width="${w}" height="44" rx="6" fill="#1a1a22" stroke="#fff" stroke-width="3"/>
+    <rect x="${flip ? 4 + (w - 8) * (1 - hp) : 4}" y="4" width="${(w - 8) * hp}" height="36" rx="4" fill="${col}"/></g>`;
+  return `<g opacity="${a}">${bar(40, 400, o.hpL ?? 1, '#3ad06a', false)}${bar(640, 400, o.hpR ?? 1, '#ffb21a', true)}
+    <text x="40" y="100" font-family="AN" font-size="40" fill="#fff" stroke="#000" stroke-width="6" paint-order="stroke">${hEsc((o.left || 'HÉROS').toUpperCase())}</text>
+    <text x="1040" y="100" text-anchor="end" font-family="AN" font-size="40" fill="#fff" stroke="#000" stroke-width="6" paint-order="stroke">${hEsc((o.right || 'LÉGENDE').toUpperCase())}</text>
+    <g transform="translate(540,142)"><circle r="54" fill="#0b0b10" stroke="#ffb21a" stroke-width="5"/><text y="20" text-anchor="middle" font-family="AN" font-size="58" fill="#ffb21a">${o.timer ?? 99}</text></g></g>`;
+}
+// Gros chiffre de dégâts / texte d'impact (« 9999 », « 1 SEUL COUP », « K.O. »)
+function hudImpact(lt, text, o = {}) {
+  const a = E.back(prog(lt, 0, .18)), fade = 1 - prog(lt, (o.dur || 1.2) - .3, o.dur || 1.2), sh = (1 - prog(lt, 0, .3)) * 14;
+  return `<g transform="translate(${(o.x || 540) + Math.sin(lt * 90) * sh},${o.y || 700}) rotate(${o.rot ?? -8}) scale(${.4 + .6 * a})" opacity="${fade}">
+    <text text-anchor="middle" font-family="AN" font-size="${o.size || 170}" fill="${o.color || '#ffd02a'}" stroke="#000" stroke-width="14" paint-order="stroke">${hEsc(text)}</text></g>`;
+}
+// Onomatopée manga (ゴゴゴ violet par défaut) qui tremble sur un côté
+function mangaSfx(t, lt, text = 'ゴゴゴ', o = {}) {
+  const a = E.out(prog(lt, 0, .2)); let g = '';
+  [...text].forEach((ch, i) => { const jx = Math.sin(t * 60 + i) * 4, jy = Math.cos(t * 50 + i) * 4; g += `<text x="${jx}" y="${i * 130 + jy}" text-anchor="middle" font-family="AR, MS" font-weight="900" font-size="130" fill="${o.color || '#b45cff'}" stroke="#2a0a4a" stroke-width="8" paint-order="stroke">${hEsc(ch)}</text>`; });
+  return `<g transform="translate(${o.x || 120},${o.y || 420}) rotate(${o.rot ?? -10})" opacity="${a}">${g}</g>`;
+}
+// Lignes de vitesse (drift, charge) — radiales depuis le centre
+function speedLines(t, k = 1, cx = 540, cy = 960) {
+  let g = ''; for (let i = 0; i < 46; i++) { const ang = (i * 137.5 + Math.floor(t * 20) * 31) % 360 * Math.PI / 180, r0 = 520 + ((i * 53) % 200), r1 = r0 + 500; g += `<line x1="${cx + Math.cos(ang) * r0}" y1="${cy + Math.sin(ang) * r0}" x2="${cx + Math.cos(ang) * r1}" y2="${cy + Math.sin(ang) * r1}" stroke="#fff" stroke-width="${3 + (i % 3) * 2}" opacity="${.35 * k}"/>`; }
+  return g;
+}
+// Compteur de vitesse (scène de voiture)
+function hudSpeed(kmh, o = {}) {
+  return `<g transform="translate(${o.x || 860},${o.y || 1650})"><circle r="120" fill="#0b0b10" opacity=".85" stroke="#ff2d3c" stroke-width="5"/>
+    <text y="18" text-anchor="middle" font-family="AN" font-size="86" fill="#fff">${Math.round(kmh)}</text><text y="64" text-anchor="middle" font-family="MS" font-weight="900" font-size="26" fill="#ff2d3c">km/h</text></g>`;
+}
