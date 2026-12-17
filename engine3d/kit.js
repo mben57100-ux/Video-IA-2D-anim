@@ -433,3 +433,30 @@ export function platform(world, o = {}) {
   for (let i = 0; i < 3; i++) { const vm = box(.9, 2, .7, M(['#d8e4f0', '#c8d4e0', '#e0e8f0'][i], { emissive: '#203040', emissiveIntensity: .4 })); vm.position.set(-5.4, 1, 2 - i * 1); g.add(vm); }
   world.scene.add(g); return g;
 }
+
+// ---------- Décor : OUED marocain de nuit (rivière, rochers, roseaux, palmiers, ksar au loin, lune) ----------
+export function oued(world, o = {}) {
+  const g = new THREE.Group();
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), M('#3a3226', { roughness: 1 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; g.add(ground);
+  // rivière (bande réfléchissante qui serpente selon z)
+  const water = new Reflector(new THREE.PlaneGeometry(7, 120), { textureWidth: 540, textureHeight: 960, color: '#4a5a78' }); water.rotation.x = -Math.PI / 2; water.position.set(o.riverX ?? -3, .02, -30); g.add(water);
+  const tint = new THREE.Mesh(new THREE.PlaneGeometry(7, 120), M('#0c1a2a', { roughness: .1, metalness: .3, transparent: true, opacity: .55 })); tint.rotation.x = -Math.PI / 2; tint.position.set(o.riverX ?? -3, .03, -30); g.add(tint);
+  for (const sd of [-1, 1]) { const bank = new THREE.Mesh(new THREE.PlaneGeometry(.8, 120), M('#2a2418', { roughness: 1 })); bank.rotation.x = -Math.PI / 2; bank.position.set((o.riverX ?? -3) + sd * 3.7, .025, -30); g.add(bank); }
+  // rochers
+  for (let i = 0; i < 26; i++) { const r = new THREE.Mesh(new THREE.DodecahedronGeometry(.3 + rnd() * .9, 0), M(['#6a5e4e', '#5a5044', '#7a6c58'][i % 3], { roughness: .95, flatShading: true })); r.position.set((rnd() - .5) * 26, .1, -rnd() * 50 + 8); r.scale.y = .6 + rnd() * .5; r.castShadow = r.receiveShadow = true; g.add(r); }
+  const seat = new THREE.Mesh(new THREE.DodecahedronGeometry(1.1, 0), M('#7a6c58', { roughness: .95, flatShading: true })); seat.position.set(o.rockX ?? 1.2, .35, o.rockZ ?? 0); seat.scale.set(1.3, .65, 1); seat.castShadow = seat.receiveShadow = true; g.add(seat);
+  // roseaux
+  const reedM = M('#3a4a2a', { roughness: .9 });
+  for (let c = 0; c < 22; c++) { const cx = (o.riverX ?? -3) + (rnd() < .5 ? -1 : 1) * (3.4 + rnd() * 1.4), cz = -rnd() * 45 + 8; for (let k = 0; k < 7; k++) { const h = 1 + rnd() * 1.4; const rd = new THREE.Mesh(new THREE.ConeGeometry(.025, h, 4), reedM); rd.position.set(cx + (rnd() - .5) * .6, h / 2, cz + (rnd() - .5) * .6); rd.rotation.set((rnd() - .5) * .3, 0, (rnd() - .5) * .3); g.add(rd); } }
+  // palmiers
+  for (let i = 0; i < 9; i++) { const pg = new THREE.Group(), h = 5 + rnd() * 3; for (let k = 0; k < 8; k++) { const seg = new THREE.Mesh(new THREE.CylinderGeometry(.16 - k * .008, .19 - k * .008, h / 8, 7), M('#5a4430', { flatShading: true })); seg.position.set(Math.sin(k * .2) * k * .06, h / 16 + k * h / 8, 0); pg.add(seg); }
+    for (let k = 0; k < 7; k++) { const lf = new THREE.Mesh(new THREE.PlaneGeometry(.5, 2.6), M('#2a3a22', { side: THREE.DoubleSide })); lf.position.set(Math.cos(k / 7 * Math.PI * 2) * 1.1, h, Math.sin(k / 7 * Math.PI * 2) * 1.1); lf.rotation.set(-1.0, k / 7 * Math.PI * 2, 0); lf.lookAt(0, h - 1.5, 0); pg.add(lf); }
+    pg.position.set((rnd() < .5 ? -1 : 1) * (8 + rnd() * 8), 0, -rnd() * 40 - 4); g.add(pg); }
+  // ksar au loin (silhouettes) + quelques fenêtres
+  for (let i = 0; i < 12; i++) { const w = 3 + rnd() * 4, h = 3 + rnd() * 5; const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, 3), M('#2a2230', { roughness: 1 })); b.position.set(-30 + i * 5.5 + rnd() * 2, h / 2, -55 - rnd() * 6); g.add(b);
+    if (rnd() < .6) { const wn = new THREE.Mesh(new THREE.PlaneGeometry(.5, .7), new THREE.MeshBasicMaterial({ color: '#ffb84a' })); wn.position.set(b.position.x + (rnd() - .5) * w * .6, h * .6, b.position.z + 1.51); g.add(wn); } }
+  // lune
+  const moon = new THREE.Mesh(new THREE.SphereGeometry(3.2, 24, 16), new THREE.MeshBasicMaterial({ color: '#f6f0d8' })); moon.position.set(o.moonX ?? 14, 26, -80); g.add(moon);
+  const ml = new THREE.PointLight('#bcd0ff', 40, 120, 1.2); ml.position.set(14, 30, -60); g.add(ml);
+  world.scene.add(g); return g;
+}

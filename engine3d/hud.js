@@ -146,3 +146,39 @@ function hudSpeed(kmh, o = {}) {
   return `<g transform="translate(${o.x || 860},${o.y || 1650})"><circle r="120" fill="#0b0b10" opacity=".85" stroke="#ff2d3c" stroke-width="5"/>
     <text y="18" text-anchor="middle" font-family="AN" font-size="86" fill="#fff">${Math.round(kmh)}</text><text y="64" text-anchor="middle" font-family="MS" font-weight="900" font-size="26" fill="#ff2d3c">km/h</text></g>`;
 }
+
+// =================== Identité « LÉGENDES vs YANIS » ===================
+// Générique-éclair (logo qui claque)
+function hudSting(lt, n = 1, o = {}) {
+  const a = E.back(prog(lt, 0, .22)), sh = (1 - prog(lt, 0, .35)) * 18, fade = 1 - prog(lt, (o.dur || 1.6) - .25, o.dur || 1.6);
+  return `<rect width="1080" height="1920" fill="#07070c" opacity="${.92 * fade}"/>${speedLines(lt, .6 * fade)}
+   <g transform="translate(${540 + Math.sin(lt * 80) * sh},900) scale(${.6 + .4 * a}) rotate(-4)" opacity="${fade}">
+    <text y="-40" text-anchor="middle" font-family="AN" font-size="150" fill="#fff" stroke="#000" stroke-width="14" paint-order="stroke" letter-spacing="4">LÉGENDES</text>
+    <g transform="translate(0,40)"><circle r="62" fill="#ff2d3c" stroke="#000" stroke-width="8"/><text y="26" text-anchor="middle" font-family="AN" font-size="74" fill="#fff">VS</text></g>
+    <text y="220" text-anchor="middle" font-family="AN" font-size="170" fill="#ffd02a" stroke="#000" stroke-width="14" paint-order="stroke" letter-spacing="6">${hEsc((o.hero || 'YANIS').toUpperCase())}</text>
+    <rect x="-210" y="262" width="420" height="64" rx="32" fill="#fff"/><text y="306" text-anchor="middle" font-family="MS" font-weight="900" font-size="36" fill="#111">LÉGENDE N°${String(n).padStart(2, '0')}</text></g>`;
+}
+// Barres de combat + jauge SUPER « SACOCHE » sous la barre du héros
+function hudFightSuper(t, lt, o = {}) {
+  const sup = clamp(o.super ?? 0), full = sup >= 1, blink = full && Math.floor(t * 8) % 2;
+  return hudFight(lt, o) + `<g transform="translate(40,178)"><rect width="330" height="26" rx="13" fill="#14141c" stroke="#fff" stroke-width="2"/>
+    <rect x="3" y="3" width="${324 * sup}" height="20" rx="10" fill="${blink ? '#ffffff' : '#3ab8ff'}"/>
+    <text x="338" y="22" font-family="AN" font-size="26" fill="${full ? '#ffd02a' : '#cfe8ff'}" stroke="#000" stroke-width="5" paint-order="stroke">SUPER : SACOCHE${full ? ' !' : ''}</text></g>`;
+}
+// Annonce d'arcade centrale (ROUND 1, FIGHT!, K.O., YANIS WINS, PERFECT, SUPER…)
+function hudAnnounce(lt, text, o = {}) {
+  return hudImpact(lt, text, Object.assign({ y: 900, size: 190, color: '#ffd02a', rot: -6, dur: 1.4 }, o));
+}
+// Carte finale « VERDICT DE YANIS »
+function hudVerdict(t, lt, o = {}) {
+  const a = E.back(prog(lt, 0, .35)), note = o.note ?? 2;
+  let stars = ''; for (let i = 0; i < 10; i++) stars += `<rect x="${-330 + i * 68}" y="40" width="54" height="54" rx="10" fill="${i < note ? '#ff2d3c' : '#2a2a34'}" stroke="#000" stroke-width="3"/>`;
+  return `<rect width="1080" height="1920" fill="#000" opacity="${.55 * a}"/><g transform="translate(540,880) scale(${.7 + .3 * a}) rotate(-2)" opacity="${a}">
+    <rect x="-400" y="-260" width="800" height="620" rx="34" fill="#f4efe2" stroke="#111" stroke-width="10"/>
+    <text y="-170" text-anchor="middle" font-family="AN" font-size="76" fill="#111">VERDICT DE ${hEsc((o.hero || 'YANIS').toUpperCase())}</text>
+    <text y="-90" text-anchor="middle" font-family="MS" font-weight="900" font-size="42" fill="#ff2d3c">${hEsc((o.legend || '').toUpperCase())}</text>
+    <text y="10" text-anchor="middle" font-family="MS" font-weight="900" font-size="36" fill="#111">NIVEAU DE PEUR : ${note}/10</text>${stars}
+    <text y="190" text-anchor="middle" font-family="SE" font-size="42" fill="#222">« ${hEsc(o.comment || '')} »</text>
+    <g transform="translate(260,150) rotate(-14)"><rect x="-120" y="-40" width="240" height="80" rx="10" fill="none" stroke="#ff2d3c" stroke-width="7"/><text y="20" text-anchor="middle" font-family="AN" font-size="52" fill="#ff2d3c">${hEsc(o.stamp || 'VALIDÉ')}</text></g>
+    <text y="300" text-anchor="middle" font-family="MS" font-weight="900" font-size="34" fill="#111">COMMENTE LA PROCHAINE LÉGENDE</text></g>`;
+}
