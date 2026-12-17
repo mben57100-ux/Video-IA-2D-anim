@@ -1,12 +1,8 @@
-[ominous, slow, storytelling] Au Maroc, il y a un nom qu'on ne dit jamais la nuit, près de l'oued. Parce que si tu le dis... elle vient. [whispers] Une femme magnifique. Mais si tu regardes ses pieds... ce sont des sabots de chèvre. On l'appelle... Aïcha Kandicha.
+[ominous, slow] Si tu la suis... tu ne reviens jamais. [short pause] Au Maroc, il y a un nom qu'on ne dit pas la nuit, près de l'oued. Une femme magnifique... mais avec des sabots de chèvre. [whispers] On l'appelle Aïcha Kandicha.
 
 [long pause]
 
-[deadpan, lighter] Et ce soir, elle a choisi Yanis. Petit problème... il cherche du réseau.
-
-[long pause]
-
-[deadpan, amused] Normalement, à ce moment-là, les gens courent. Lui, il lève juste son téléphone un peu plus haut.
+[storytelling] Ce soir, l'oued est silencieux. [deadpan] Et sur un rocher, il y a Yanis. Petit problème... il cherche du réseau.
 
 [long pause]
 
@@ -18,8 +14,16 @@
 
 [long pause]
 
-[deadpan, building up] Petit détail. Yanis a passé tout l'été chez son oncle... maréchal-ferrant. Et tout le monde sait qu'Aïcha Kandicha n'a peur que d'une seule chose... [whispers] le fer.
+[deadpan, amused] Aïcha Kandicha a rendu fous des centaines d'hommes. Mais c'est la première fois que quelqu'un lui répond... en faisant une bulle de chewing-gum.
 
 [long pause]
 
-[storytelling, amused] Depuis, plus personne ne se fait surprendre près de l'oued... parce qu'on l'entend arriver de très loin.
+[deadpan] Round deux. Elle grandit. Trois mètres. Ses cheveux s'enroulent autour de lui.
+
+[long pause]
+
+[deadpan, building up] Petit détail. Yanis a passé tout l'été chez son oncle... maréchal-ferrant. Et Aïcha Kandicha n'a peur que d'une seule chose... [whispers] le fer.
+
+[long pause]
+
+[storytelling, amused] Depuis, plus personne ne se fait surprendre près de l'oued... [short pause] parce qu'on l'entend arriver de très loin.

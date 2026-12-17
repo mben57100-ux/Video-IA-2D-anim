@@ -1,4 +1,4 @@
-[deadpan, bored] Non. J'ai juste pas de réseau.
+[deadpan, bored, not turning around] Non. J'ai juste pas de réseau.
 
 [long pause]
 
@@ -10,11 +10,11 @@
 
 [long pause]
 
-[deadpan, bored] Une dame qui marche pieds nus dans l'oued à minuit. Ma grand-mère t'aurait déjà grondée.
+[sighs, bored] Ma mère essaie depuis seize ans. Bon courage.
 
 [long pause]
 
-[sighs, bored] Ma mère essaie depuis seize ans. Bon courage.
+[deadpan, chewing] Non.
 
 [long pause]
 
@@ -27,3 +27,7 @@
 [long pause]
 
 [deadpan, slight smile] C'est la classe. On dirait des talons.
+
+[long pause]
+
+[deadpan, bored] Suivante.

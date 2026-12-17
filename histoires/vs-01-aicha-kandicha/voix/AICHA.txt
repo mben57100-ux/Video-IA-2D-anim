@@ -1,8 +1,12 @@
-[seductive, whispers, softly] Yanis... Tu es perdu, mon cœur ?
+[seductive, whispers, slow] Viens... Approche, mon cœur...
 
 [long pause]
 
-[seductive, softly, slowly] Approche... Je suis la plus belle femme que tu verras jamais.
+[seductive, softly] Yanis... Tu es perdu ?
+
+[long pause]
+
+[seductive, slowly] Approche... Je suis la plus belle femme que tu verras jamais.
 
 [long pause]
 
@@ -10,15 +14,15 @@
 
 [long pause]
 
-[annoyed, proud] Tu sais qui je suis, au moins ?
-
-[long pause]
-
 [demonic, screaming, furious] JE VAIS TE RENDRE FOU !
 
 [long pause]
 
-[panicked, scared, screaming] Non... non, pas ça !
+[furious, growling] Arrête de faire des bulles !
+
+[long pause]
+
+[panicked, screaming] Non... non, pas ça !
 
 [long pause]
 
