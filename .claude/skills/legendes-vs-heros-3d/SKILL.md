@@ -52,3 +52,7 @@ Règles d'écriture : narrateur 3e personne, présent ou passé simple de conte 
 2. MP3 → `audio/voix/`, `clips.py` + `build_audio.py` (balises `[mot]R`) → timeline.
 3. `scene3d.js` à partir de la démo ; `subtitlesComedy` avec la position par plan.
 4. `node engine3d/render3d.js histoires/<slug> preview …` → planche → `video 3` → mix → mux.
+
+## Personnages TOON (par défaut, demandé par l'utilisateur : « pareil que les vidéos »)
+`engine3d/toon.js` : `toon(world, o)` / `toonCast(world, 'heros'|'herosPoncho'|'lyceenne'|'tekeTeke'|'masque'|'siffleur')` — ombrage en aplats (MeshToonMaterial 3 tons) + **contour noir** (coque inversée), **visage peint façon anime** (`faceTexture` : yeux blasés/neutres/surpris/en colère avec gros trait de paupière, iris + reflets, sourcils épais ; monstres : orbites noires, pupille rouge, sourire géant plein de dents, masque), **cheveux en mèches** (frange pointue, mèches latérales, épis ; `wild` pour Teke Teke), uniforme gakuran (col, boutons dorés), écouteurs filaires, boucle d'oreille, cure-dent, mains gantées/griffes. Mêmes poses que `kit.person` (+ `pockets`, `punch`, `scream`). Cadrer les gros plans sur la tête (y ≈ 1,9 m pour un ado). Démo : `histoires/_demo-toon/`.
+Pour un rendu **identique** aux vidéos (modèles sculptés) : créer les personnages dans **VRoid Studio** (gratuit, style anime) ou Blender, exporter en `.vrm`/`.glb`, les envoyer → import via GLTFLoader / @pixiv/three-vrm et poses par os.
