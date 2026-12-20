@@ -76,3 +76,24 @@ node demo/anim.js 11.5         # une image de la démo → sortie/demo_t11.5.png
 
 ## Journal des passes de correction
 Voir `CORRECTIONS.md`.
+
+## Décors 3D (2,5D en vraie perspective) — `decors/decors3d.js`
+
+Une caméra se déplace dans un monde en mètres (X droite, Y haut, Z profondeur). Chaque élément est projeté en perspective, ce qui donne une vraie parallaxe, une brume qui augmente avec la distance, un flou de profondeur, des rayons de lune et des particules en 3D.
+
+```js
+const D = require('../decors/decors3d');
+const cam = D.epaule({ x: 0, y: 1.5, z: 3, f: 1150, cy: 900, focus: 6, ouverture: 1.2 }, t, 1); // caméra à l'épaule
+const svg = D.scene('foret', t, cam, { id: 1, acteurs: [
+  { X: 0, Z: 8, hauteur: 1.72, refPx: D.REF.zeyroDos, rendu: (x, y, e) => heros(x, y, e, t, { vue: 'dos' }) },
+]});
+C.cadre(svg, t);   // post-traitement habituel (vignette, grain, aberration)
+```
+
+- Scènes : `foret` (chemin sinueux, arbres morts/sapins, lucioles), `fleuve` (reflet de lune, rides, roseaux, rive), `desert` (dunes en couches, sable qui vole, voie lactée), `couloir` (modélisé en 3D, néons qui éclairent par zones, un néon qui grésille, portes, reflets au sol).
+- Caméra : `x y z` (m), `f` focale (px), `cy` ligne d'horizon (plus haut = plongée), `roll` (deg), `focus` (m) et `ouverture` (flou de profondeur). `D.epaule(cam, t, force)` ajoute le tremblement d'une caméra à l'épaule.
+- Acteurs : position au sol `X, Z` (+ `Y`) et `hauteur` réelle (m). `refPx` est la hauteur du perso en px à l'échelle 1 (`D.REF`). L'échelle, la brume et le flou sont calculés automatiquement.
+  - `net:true` : jamais flou.
+  - `immersion:true` (avec Y<0) : le perso est coupé à la surface de l'eau, avec des ronds dans l'eau.
+- `D.hauteurDune(i, X)` : hauteur de la crête n° i, pour poser un perso dessus. `D.monde('foret').chemin(Z)` : X du chemin à la profondeur Z.
+- Démo : `node demo/demo3d.js` → `sortie/demo3d.mp4` (22 s : travelling forêt, couloir, grue sur le fleuve, travelling latéral désert, screamer). `node demo/demo3d.js 3 10` génère des PNG de contrôle.
