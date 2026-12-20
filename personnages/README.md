@@ -95,5 +95,20 @@ C.cadre(svg, t);   // post-traitement habituel (vignette, grain, aberration)
 - Acteurs : position au sol `X, Z` (+ `Y`) et `hauteur` réelle (m). `refPx` est la hauteur du perso en px à l'échelle 1 (`D.REF`). L'échelle, la brume et le flou sont calculés automatiquement.
   - `net:true` : jamais flou.
   - `immersion:true` (avec Y<0) : le perso est coupé à la surface de l'eau, avec des ronds dans l'eau.
+- Éclairage des persos (automatique selon la scène) :
+  - étalonnage (teinte lune / néon) et exposition à la position du perso (dans le couloir, il s'assombrit loin des néons) ;
+  - liseré de lumière du côté de la source ;
+  - ombre de contact au sol (`ombre:false` pour l'enlever, `largeur` pour la régler) ;
+  - réglages par perso : `expo` pour changer l'exposition, `eclairage:false` pour couper tout le ré-éclairage ;
+  - `lumiere:{teinte, rim, rimOp, dir}` dans les options de scène pour changer la lumière de toute la scène.
+- `souffle:[dx, sens]` : buée de respiration devant la bouche (nuit froide).
+- Météo : `pluie` (0..1+) en 3D avec impacts au sol, `vent`, `eclair` (0..1). `D.eclairs(t, [t1, t2…])` donne l'intensité d'un double flash. Pendant un éclair, le ciel s'illumine et les persos sont sculptés en blanc.
+- `cam.flouMvt` (px) : flou de bougé horizontal pour un panoramique fouetté.
+- Scène `cimetiere` :
+  - tombes en pierre éclairées par la lune, avec mousse et ombres portées ;
+  - allée, chapelle au fond avec une fenêtre qui vacille ;
+  - grille en fer forgé au premier plan quand la caméra est à Z < 1,6.
+- Désert : le versant des dunes tourné vers la lune est éclairé.
+- Zeyro en pied (refait) : jean effilé avec plis, sweat avec poche kangourou, ombres et bord-côte, mains détaillées, transfert du poids d'une jambe à l'autre.
 - `D.hauteurDune(i, X)` : hauteur de la crête n° i, pour poser un perso dessus. `D.monde('foret').chemin(Z)` : X du chemin à la profondeur Z.
-- Démo : `node demo/demo3d.js` → `sortie/demo3d.mp4` (22 s : travelling forêt, couloir, grue sur le fleuve, travelling latéral désert, screamer). `node demo/demo3d.js 3 10` génère des PNG de contrôle.
+- Démo : `node demo/demo3d.js` → `sortie/demo3d.mp4` (26 s : forêt sous la pluie, cimetière dans l'orage, couloir, grue sur le fleuve, désert, panoramique fouetté et screamer). `node demo/demo3d.js 3 10` génère des PNG de contrôle.

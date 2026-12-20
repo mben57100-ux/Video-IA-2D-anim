@@ -115,20 +115,51 @@ function vueBuste(pid, x, y, u, t, o, E) {
     <g transform="translate(0,${f(teteY - E.resp * .01 * u)}) rotate(${f(E.rot)} 0 ${f(1.1 * u)})">${tete.svg}</g></g>`;
 }
 
+// main de face un peu plus détaillée : paume + doigts repliés + pouce (côté s = -1 gauche, 1 droite)
+function mainDetail(x, y, u, s) {
+  const p = `M${f(x - .07 * u)},${f(y - .06 * u)} Q${f(x - .09 * u)},${f(y + .08 * u)} ${f(x - .03 * u)},${f(y + .13 * u)} Q${f(x + .04 * u)},${f(y + .15 * u)} ${f(x + .07 * u)},${f(y + .08 * u)} L${f(x + .07 * u)},${f(y - .06 * u)}Z`;
+  const pouce = `M${f(x + s * .06 * u)},${f(y - .03 * u)} q${f(s * .05 * u)},${f(.03 * u)} ${f(s * .03 * u)},${f(.09 * u)}`;
+  return `<path d="${p}" fill="${COL.peau}" stroke="#2a1608" stroke-width="${f(u * .01)}"/><path d="${pouce}" stroke="#2a1608" stroke-width="${f(u * .035)}" stroke-linecap="round" fill="none"/><path d="${pouce}" stroke="${COL.peau}" stroke-width="${f(u * .02)}" stroke-linecap="round" fill="none"/>
+    <path d="M${f(x - .05 * u)},${f(y + .05 * u)} l${f(.09 * u)},0 M${f(x - .05 * u)},${f(y + .09 * u)} l${f(.08 * u)},0" stroke="#8a5a36" stroke-width="${f(u * .008)}"/>`;
+}
+// membre effilé (forme pleine, pas un trait) : épaule/hanche → coude/genou → main/cheville
+function membreEffile(a, b, c, w0, w1, fill, bord = '#050506') {
+  const d = C.effile(a, [C.lerp(a[0], b[0], .7), C.lerp(a[1], b[1], .7)], [C.lerp(b[0], c[0], .3), C.lerp(b[1], c[1], .3)], c, w0, w1, 12, 1);
+  return `<path d="${d}" fill="${fill}" stroke="${bord}" stroke-width="${f(w0 * .06)}" stroke-linejoin="round"/>`;
+}
 function vuePied(pid, x, y, u, t, o, E) {
   const tete = teteFace(pid, u, t, o), hip = -2.9 * u, y0 = -5.05 * u;
   const lampeOn = o.lampe !== false;
-  const jambes = [-1, 1].map(s => membre([[s * .25 * u, hip], [s * .27 * u, -1.5 * u], [s * .28 * u, -.15 * u]], .3 * u, COL.jean)).join('') + basket(-.28 * u, 0, u, -1) + basket(.28 * u, 0, u);
-  const brasG = membre([[-.72 * u, y0 + .3 * u], [-.82 * u, y0 + 1.15 * u], [-.78 * u, y0 + 2.0 * u]], .24 * u, COL.sweat) + mainH(-.78 * u, y0 + 2.1 * u, u);
-  const brasD = membre([[.72 * u, y0 + .3 * u], [.84 * u, y0 + 1.1 * u], [.66 * u, y0 + 1.75 * u]], .24 * u, COL.sweat);
-  return `<g transform="translate(${f(x + E.dx)},${f(y + E.dy)})"><defs>${tete.defs}${C.lineaire(`${pid}sw`, [[0, COL.sweatC], [1, COL.sweat]])}${C.lineaire(`${pid}bm`, [[0, '#fff2c8', .55], [1, '#fff2c8', 0]], 0, 0, 1, 0)}</defs>
+  const poids = Math.sin(t * .9) * .05 * u;                                // transfert du poids d'une jambe à l'autre (pose vivante)
+  // jambes : jean effilé, genou légèrement décalé, plis aux genoux et aux chevilles
+  let jambes = '';
+  for (const s of [-1, 1]) {
+    const hx = s * .27 * u + poids, kx = s * (.3 * u) + poids * .5 + (s > 0 ? .02 * u : -.01 * u), ax = s * .29 * u;
+    jambes += membreEffile([hx, hip], [kx, -1.45 * u], [ax, -.14 * u], .42 * u, .28 * u, `url(#${pid}jn)`);
+    jambes += `<path d="M${f(kx - .12 * u)},${f(-1.5 * u)} q${f(.1 * u)},${f(.06 * u)} ${f(.2 * u)},${f(-.02 * u)} M${f(kx - .1 * u)},${f(-1.38 * u)} q${f(.08 * u)},${f(.05 * u)} ${f(.16 * u)},0
+      M${f(ax - .12 * u)},${f(-.32 * u)} q${f(.12 * u)},${f(-.05 * u)} ${f(.24 * u)},${f(.02 * u)} M${f(ax - .11 * u)},${f(-.22 * u)} q${f(.1 * u)},${f(.04 * u)} ${f(.22 * u)},0" stroke="#0e1424" stroke-width="${f(u * .018)}" fill="none" stroke-linecap="round"/>
+      <path d="M${f(hx + s * .04 * u)},${f(hip + .1 * u)} L${f(ax + s * .03 * u)},${f(-.2 * u)}" stroke="#5a6a90" stroke-width="${f(u * .008)}" stroke-dasharray="${f(u * .03)} ${f(u * .03)}" opacity=".5"/>`;
+  }
+  const baskets = [-1, 1].map(s => { const bx = s * .29 * u; return `<path d="M${f(bx - .17 * u)},0 Q${f(bx - .18 * u)},${f(-.15 * u)} ${f(bx)},${f(-.17 * u)} Q${f(bx + .18 * u)},${f(-.15 * u)} ${f(bx + .19 * u)},0Z" fill="${COL.basket}" stroke="#222" stroke-width="${f(u * .01)}"/><rect x="${f(bx - .19 * u)}" y="${f(-.04 * u)}" width="${f(.39 * u)}" height="${f(.045 * u)}" rx="${f(.01 * u)}" fill="${COL.semelle}"/><path d="M${f(bx - .07 * u)},${f(-.13 * u)} l${f(.14 * u)},${f(.02 * u)} M${f(bx - .08 * u)},${f(-.09 * u)} l${f(.16 * u)},${f(.02 * u)}" stroke="#9a9a96" stroke-width="${f(u * .012)}"/><path d="M${f(bx - .17 * u)},${f(-.06 * u)} Q${f(bx)},${f(-.03 * u)} ${f(bx + .19 * u)},${f(-.06 * u)}" stroke="#b8b8b4" stroke-width="${f(u * .008)}" fill="none"/>`; }).join('');
+  // bras : manches effilées, poignets resserrés, main détaillée
+  const ag = Math.sin(t * 1.1) * .03 * u;
+  const brasG = membreEffile([-.7 * u, y0 + .3 * u], [-.86 * u, y0 + 1.15 * u + ag], [-.8 * u, y0 + 1.95 * u], .32 * u, .22 * u, `url(#${pid}sw)`)
+    + `<rect x="${f(-.92 * u)}" y="${f(y0 + 1.86 * u)}" width="${f(.24 * u)}" height="${f(.1 * u)}" rx="${f(.03 * u)}" fill="${COL.sweatC}" stroke="#050506" stroke-width="${f(u * .01)}"/>` + mainDetail(-.8 * u, y0 + 2.04 * u, u, 1);
+  const brasD = membreEffile([.7 * u, y0 + .3 * u], [.88 * u, y0 + 1.1 * u], [.68 * u, y0 + 1.7 * u], .32 * u, .22 * u, `url(#${pid}swd)`)
+    + `<rect x="${f(.56 * u)}" y="${f(y0 + 1.64 * u)}" width="${f(.24 * u)}" height="${f(.1 * u)}" rx="${f(.03 * u)}" fill="${COL.sweatC}" stroke="#050506" stroke-width="${f(u * .01)}" transform="rotate(-20 ${f(.68 * u)} ${f(y0 + 1.7 * u)})"/>`;
+  // sweat : poche kangourou, bord-côte, plis, ombre du côté opposé à la lumière
+  const sweatDetails = `<path d="M${f(-.42 * u)},${f(hip - .85 * u)} L${f(.42 * u)},${f(hip - .85 * u)} L${f(.5 * u)},${f(hip - .2 * u)} L${f(-.5 * u)},${f(hip - .2 * u)}Z" fill="#202227" stroke="#050506" stroke-width="${f(u * .01)}"/>
+    <path d="M${f(-.42 * u)},${f(hip - .85 * u)} L${f(-.5 * u)},${f(hip - .2 * u)} M${f(.42 * u)},${f(hip - .85 * u)} L${f(.5 * u)},${f(hip - .2 * u)}" stroke="#3a3d46" stroke-width="${f(u * .012)}"/>
+    <rect x="${f(-.8 * u)}" y="${f(hip - .12 * u)}" width="${f(1.6 * u)}" height="${f(.2 * u)}" rx="${f(.04 * u)}" fill="#1c1d22" stroke="#050506" stroke-width="${f(u * .01)}"/>
+    <path d="M${f(-.6 * u)},${f(y0 + 1.1 * u)} q${f(.15 * u)},${f(.25 * u)} ${f(.05 * u)},${f(.55 * u)} M${f(.55 * u)},${f(y0 + 1.3 * u)} q${f(-.12 * u)},${f(.2 * u)} ${f(-.02 * u)},${f(.45 * u)} M${f(-.25 * u)},${f(hip - .95 * u)} q${f(.25 * u)},${f(-.08 * u)} ${f(.5 * u)},0" stroke="#08090b" stroke-width="${f(u * .016)}" fill="none" stroke-linecap="round" opacity=".8"/>`;
+  return `<g transform="translate(${f(x + E.dx)},${f(y + E.dy)})"><defs>${tete.defs}${C.lineaire(`${pid}sw`, [[0, '#3a3d46'], [.45, COL.sweatC], [1, '#0c0d10']], 0, 0, 1, 0)}${C.lineaire(`${pid}swd`, [[0, COL.sweatC], [1, '#08090b']], 0, 0, 1, 0)}
+      ${C.lineaire(`${pid}jn`, [[0, '#3a4a72'], [.5, COL.jean], [1, '#0c1222']], 0, 0, 1, 0)}${C.lineaire(`${pid}bm`, [[0, '#fff2c8', .55], [1, '#fff2c8', 0]], 0, 0, 1, 0)}</defs>
     <ellipse cx="0" cy="${f(.01 * u)}" rx="${f(.8 * u)}" ry="${f(.07 * u)}" fill="#000" opacity=".5"/>
-    ${jambes}<path d="M${f(-.55 * u)},${f(hip - .1 * u)} L${f(.55 * u)},${f(hip - .1 * u)} L${f(.55 * u)},${f(hip + .25 * u)} L${f(-.55 * u)},${f(hip + .25 * u)}Z" fill="${COL.jean}" stroke="#050506" stroke-width="${f(u * .012)}"/>
-    ${brasG}${torseFace(pid, u, y0, hip + .1 * u, t)}
-    <path d="M${f(-.35 * u)},${f(hip - .55 * u)} L${f(.35 * u)},${f(hip - .55 * u)} L${f(.3 * u)},${f(hip - .1 * u)} L${f(-.3 * u)},${f(hip - .1 * u)}Z" fill="${COL.sweatC}" stroke="#050506" stroke-width="${f(u * .01)}"/>
-    ${brasD}<g transform="translate(${f(.66 * u)},${f(y0 + 1.82 * u)}) rotate(${f(70 + Math.sin(t * 1.3) * 4)})">${lampeOn ? lampe(u, o.faisceau !== false, pid) : ''}</g>${mainH(.66 * u, y0 + 1.82 * u, u)}
+    <g transform="rotate(${f(poids / u * 8)} 0 ${f(hip)})">${jambes}</g>${baskets}
+    ${brasG}<g transform="translate(${f(poids * .6)},0)">${torseFace(pid, u, y0, hip + .1 * u, t)}${sweatDetails}
+    ${brasD}<g transform="translate(${f(.68 * u)},${f(y0 + 1.82 * u)}) rotate(${f(70 + Math.sin(t * 1.3) * 4)})">${lampeOn ? lampe(u, o.faisceau !== false, pid) : ''}</g>${mainDetail(.68 * u, y0 + 1.78 * u, u, -1)}
     <path d="M${f(-.14 * u)},${f(y0 - .25 * u)} L${f(-.15 * u)},${f(y0 + .08 * u)} L${f(.15 * u)},${f(y0 + .08 * u)} L${f(.14 * u)},${f(y0 - .25 * u)}Z" fill="${COL.peauS}"/>
-    <g transform="translate(0,${f(y0 - .2 * u - 1.1 * u)}) rotate(${f(E.rot)} 0 ${f(1.1 * u)})">${tete.svg}</g></g>`;
+    <g transform="translate(0,${f(y0 - .2 * u - 1.1 * u)}) rotate(${f(E.rot + poids / u * 6)} 0 ${f(1.1 * u)})">${tete.svg}</g></g></g>`;
 }
 
 // de dos en train de courir : cycle de 8 poses (pose = 0..7)

@@ -18,7 +18,7 @@ const { f, clamp, lerp, hash, rng } = C;
 
 // ---------- caméra & projection ----------
 function camera(o = {}) {
-  return { x: o.x ?? 0, y: o.y ?? 1.6, z: o.z ?? 0, f: o.f ?? 1150, cx: 540, cy: o.cy ?? 860, roll: o.roll ?? 0, focus: o.focus ?? 8, ouverture: o.ouverture ?? 1 };
+  return { x: o.x ?? 0, y: o.y ?? 1.6, z: o.z ?? 0, f: o.f ?? 1150, cx: 540, cy: o.cy ?? 860, roll: o.roll ?? 0, focus: o.focus ?? 8, ouverture: o.ouverture ?? 1, flouMvt: o.flouMvt ?? 0 };
 }
 // caméra « à l'épaule » : micro-mouvements organiques
 function epaule(cam, t, force = 1) {
@@ -81,10 +81,21 @@ function roseau(seed) {
   for (let i = 0; i < 9; i++) { const x = (r() - .5) * .25, h = .6 + r() * .4, b = (r() - .5) * .3; d += C.effile([x, 0], [x + b * .2, -h * .4], [x + b * .6, -h * .75], [x + b, -h], .018, .002, 8, 1); if (r() < .35) d += `M${f(x + b - .012)},${f(-h + .12)} a.012,.06 0 1,0 .024,0 a.012,.06 0 1,0 -.024,0Z`; }
   return (CACHE[k] = d);
 }
+function tombe(seed) {
+  const k = 'tb' + seed; if (CACHE[k]) return CACHE[k];
+  const r = rng(seed + 300), ty = seed % 4, w = .32 + r() * .1, inc = (r() - .5) * .12; let d;
+  if (ty === 0) d = `M${-w},0 L${-w},-.75 A${w},${w * .9} 0 0,1 ${w},-.75 L${w},0Z`;                                       // stèle arrondie
+  else if (ty === 1) d = `M-.05,0 L-.05,-.75 L-.28,-.75 L-.28,-.86 L-.05,-.86 L-.05,-1.15 L.05,-1.15 L.05,-.86 L.28,-.86 L.28,-.75 L.05,-.75 L.05,0Z`; // croix
+  else if (ty === 2) d = `M${-w},0 L${-w * .9},-.62 L${-w * .6},-.8 L0,-.88 L${w * .6},-.8 L${w * .9},-.62 L${w},0Z`;       // stèle ancienne
+  else d = `M${-w * 1.2},0 L${-w * 1.2},-.32 L${w * 1.2},-.32 L${w * 1.2},0Z M${-w * .5},-.32 L${-w * .5},-.95 L0,-1.05 L${w * .5},-.95 L${w * .5},-.32Z`; // socle + obélisque
+  if (r() < .5) d += ` M${-w * .5 + r() * .1},${-.35 - r() * .2} l.08,-.12 l.05,.06 l.06,-.1`;                           // fissure (ouverte)
+  return (CACHE[k] = { d, inc });
+}
 const touffe = seed => { const k = 'tf' + seed; if (CACHE[k]) return CACHE[k]; const r = rng(seed); let d = ''; for (let i = 0; i < 6; i++) { const x = (r() - .5) * .3, h = .1 + r() * .15, b = (r() - .5) * .15; d += C.effile([x, 0], [x, -h * .5], [x + b * .5, -h * .8], [x + b, -h], .02, .002, 5, 1); } return (CACHE[k] = d); };
 
 // ---------- ciel, lune, étoiles, montagnes, rayons ----------
 function ciel(c, t, o) {
+  if (o.eclair) o = { ...o, ciel: [mix((o.ciel || ['#03040a'])[0], '#5a6898', o.eclair), mix((o.ciel || ['#03040a', '#0c1224'])[1], '#9aa8d8', o.eclair)] };
   const id = o.id, haut = o.ciel || ['#03040a', '#0c1224'], mx = o.lune?.[0] ?? 760, my = o.lune?.[1] ?? 360;
   let etoiles = '';
   for (let i = 0; i < 140; i++) { const x = hash(i, 11) * 1080, y = hash(i, 12) * (c.cy - 80), s = .6 + hash(i, 13) * 1.8, tw = .4 + .6 * Math.abs(Math.sin(t * (1 + hash(i, 14) * 3) + i)); etoiles += `<circle cx="${f(x - c.x * 2)}" cy="${f(y)}" r="${f(s)}" fill="#dfe6ff" opacity="${f(tw * (.3 + hash(i, 15) * .6) * (1 - y / c.cy))}"/>`; }
@@ -123,12 +134,29 @@ function particules(c, t, id, type, n = 70) {
     else { X += Math.sin(t * .5 + i) * .4; Y += Math.sin(t * .7 + i * 1.3) * .25; }
     const p = proj(c, X, Y, Z); if (!p || p.x < -50 || p.x > 1130 || p.y < -50 || p.y > 1970) continue;
     const n2 = nivFlou(c, p.d), op = (1 - brume(p.d, .05));
+    if (type === 'pluie') continue;
     if (type === 'lucioles') { const on = .5 + .5 * Math.sin(t * (2 + hash(i, 25) * 3) + i); s += `<circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f(Math.max(1.2, p.k * .025))}" fill="#d8ff9a" opacity="${f(on * op)}"${attrFlou(id, Math.max(1, n2))}/>`; }
     else if (type === 'sable') s += `<path d="M${f(p.x)},${f(p.y)} l${f(-p.k * .25)},${f(p.k * .02)}" stroke="#c8b89a" stroke-width="${f(Math.max(1, p.k * .008))}" opacity="${f(op * .5)}"${attrFlou(id, n2)}/>`;
     else s += `<circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f(Math.max(1, p.k * .012))}" fill="#c8d0e8" opacity="${f(op * .45)}"${attrFlou(id, n2)}/>`;
   }
   return s;
 }
+
+function pluie(c, t, id, force = 1, vent = .25) {
+  let s = '', imp = '';
+  const n = Math.round(520 * force);
+  for (let i = 0; i < n; i++) {
+    const L = 20, Z = c.z + .6 + (((hash(i, 51) * L - c.z) % L) + L) % L, X = (hash(i, 52) - .5) * 14 + c.x;
+    const ph = (t * 1.6 + hash(i, 53)) % 1, Y = 6 - ph * 6.5;
+    const a = proj(c, X + vent * ph, Y, Z), b = proj(c, X + vent * (ph - .06), Y + .55, Z); if (!a || !b) continue;
+    if (a.x < -60 || a.x > 1140) continue;
+    s += `<path d="M${f(b.x)},${f(b.y)} L${f(a.x)},${f(a.y)}" stroke="#a8b8dc" stroke-width="${f(clamp(a.k * .006, .6, 4))}" opacity="${f((.1 + .22 * Math.min(1, a.d / 3)) * (1 - brume(a.d, .04)))}"/>`;
+    if (i % 3 === 0) { const g = proj(c, (hash(i, 54) - .5) * 10 + c.x, 0, c.z + 1 + hash(i, 55) * 14), q = (t * 3 + hash(i, 56)) % 1; if (g) imp += `<ellipse cx="${f(g.x)}" cy="${f(g.y)}" rx="${f(g.k * .05 * (.3 + q))}" ry="${f(g.k * .012 * (.3 + q))}" fill="none" stroke="#9fb0d8" stroke-width="1" opacity="${f(.35 * (1 - q))}"/>`; }
+  }
+  return imp + s;
+}
+// intensité d'éclair (double flash qui retombe) pour une liste d'instants
+function eclairs(t, liste) { let v = 0; for (const t0 of liste) { const d = t - t0; if (d < 0 || d > .7) continue; v = Math.max(v, d < .06 ? 1 : d < .12 ? .25 : d < .2 ? .9 : Math.exp(-(d - .2) * 7) * .7); } return v; }
 
 // ---------- billboards (arbres, roseaux, personnages) triés par profondeur ----------
 function billboard(c, id, o) {
@@ -141,26 +169,53 @@ function rendArbres(c, id, liste, fog, dens, prochCol, rim) {
   return liste.map(a => {
     const b = billboard(c, id, a); if (!b) return null;
     const col = mix(prochCol, fog, brume(b.d, dens)), n = nivFlou(c, b.d);
+    if (a.type === 'tombe') {                            // pierre éclairée par la lune : face + liseré haut + ombre portée
+      const T = tombe(a.seed), bru = brume(b.d, dens), haut = mix('#7484b0', fog, bru);
+      return { d: b.d, svg: `<g${attrFlou(id, n)}><g transform="translate(${f(b.p.x)},${f(b.p.y)}) scale(${f(b.H)}) rotate(${f(T.inc * 57)})"><path d="${T.d}" fill="#000" opacity=".5" transform="scale(1.2,-.16) skewX(35)"/><path d="${T.d}" fill="${haut}" transform="translate(.02,-.02)"/><path d="${T.d}" fill="url(#${id}tb)"/><path d="${T.d}" fill="url(#${id}tbm)" opacity=".7"/><path d="${T.d}" fill="${fog}" opacity="${f(bru)}"/></g></g>` };
+    }
     const d = a.type === 'sapin' ? sapin(a.seed) : a.type === 'roseau' ? roseau(a.seed) : a.type === 'touffe' ? touffe(a.seed) : arbreMort(a.seed);
     const sw = a.sway ? Math.sin(a.t * 1.3 + a.seed) * a.sway : 0;
     const rimP = rim && a.type === 'mort' && b.d < 40 ? `<path d="${d}" fill="${rim}" opacity="${f(.5 * (1 - b.d / 40))}" transform="translate(-.006,0)"/>` : '';
     return { d: b.d, svg: `<g${attrFlou(id, n)}><g transform="translate(${f(b.p.x)},${f(b.p.y)}) scale(${f(b.H * (a.flip ? -1 : 1))},${f(b.H)}) skewX(${f(sw)})">${rimP}<path d="${d}" fill="${col}"/></g></g>` };
   }).filter(Boolean);
 }
-function rendActeurs(c, id, acteurs, dens, t) {
-  return (acteurs || []).map(a => {
+// Ré-éclairage d'un perso pour l'intégrer au décor : étalonnage (teinte + exposition de la scène à sa position)
+// + liseré de lumière (rim light) du côté de la source (lune, néon, éclair). L.dir = direction écran vers la lumière.
+function filtreLumiere(fid, L, k, expo) {
+  const o = Math.max(1.4, k * .02), [r, g, b] = L.teinte, e = expo, dx = -o * L.dir[0], dy = -o * L.dir[1];
+  return `<filter id="${fid}" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+    <feColorMatrix in="SourceGraphic" values="${f(r * e)} 0 0 0 ${f(L.lift || 0)}  0 ${f(g * e)} 0 0 ${f(L.lift || 0)}  0 0 ${f(b * e)} 0 ${f((L.lift || 0) * 1.5)}  0 0 0 1 0" result="g"/>
+    <feOffset in="SourceAlpha" dx="${f(dx)}" dy="${f(dy)}" result="o"/><feComposite in="SourceAlpha" in2="o" operator="out" result="e"/>
+    <feGaussianBlur in="e" stdDeviation="${f(o * .45)}" result="eb"/><feFlood flood-color="${L.rim}" flood-opacity="${f(clamp(L.rimOp * e, 0, 1))}"/>
+    <feComposite in2="eb" operator="in" result="rim"/><feMerge><feMergeNode in="g"/><feMergeNode in="rim"/></feMerge></filter>`;
+}
+function rendActeurs(c, id, acteurs, dens, t, L) {
+  return (acteurs || []).map((a, ia) => {
     const p = proj(c, a.X, a.Y || 0, a.Z); if (!p) return null;
     const ech = p.k * a.hauteur / a.refPx, n = nivFlou(c, p.d), bm = Math.round(clamp(brume(p.d, dens) / .85, 0, 1) * 10);
     let svg = a.rendu(p.x, p.y, ech);
+    if (L && a.eclairage !== false) {
+      const fid = `${id}lu${ia}`, expo = (L.expo ? L.expo(a.Z) : 1) * (a.expo ?? 1);
+      svg = `<defs>${filtreLumiere(fid, L, p.k, expo)}</defs><g filter="url(#${fid})">${svg}</g>`;
+    }
+    if (a.souffle) {                                     // buée de respiration (nuit froide)
+      const b = proj(c, a.X + (a.souffle[0] ?? .08), a.hauteur * .88, a.Z - .05); let v = '';
+      if (b) for (let i = 0; i < 3; i++) { const k = ((t / 1.8 + i * .12) % 1); if (k > .55) continue; const q = k / .55; v += `<ellipse cx="${f(b.x + q * b.k * .25 * (a.souffle[1] ?? 1))}" cy="${f(b.y - q * b.k * .12)}" rx="${f(b.k * (.04 + q * .14))}" ry="${f(b.k * (.03 + q * .08))}" fill="#c8d4f0" opacity="${f(.22 * (1 - q))}"/>`; }
+      if (v) svg += `<g filter="url(#${id}fl8)">${v}</g>`;
+    }
     if (bm > 0) svg = `<g filter="url(#${id}bm${bm})">${svg}</g>`;
     if (n > 0 && !a.net) svg = `<g${attrFlou(id, n)}>${svg}</g>`;
-    if (a.immersion) {                                   // dans l'eau (pieds à Y<0) : on coupe le corps à la surface (Y=0), ondulation + ronds + reflet sombre
-      const ps = proj(c, a.X, 0, a.Z), w = ps.k * (a.largeur || .9), cid = `${id}im${Math.round(a.X * 10)}_${Math.round(a.Z * 10)}`;
+    if (a.immersion) {                                   // dans l'eau (pieds à Y<0) : coupé à la surface (Y=0) + reflet inversé ondulant + ronds
+      const ps = proj(c, a.X, 0, a.Z), w = ps.k * (a.largeur || .9), cid = `${id}im${ia}`;
       let bord = `M-200,-400 L1280,-400 L1280,${f(ps.y)}`;
       for (let x = 1280; x >= -200; x -= 20) bord += ` L${x},${f(ps.y + Math.sin(x * .05 + t * 4) * ps.k * .008)}`;
       let ronds = ''; for (let i = 0; i < 3; i++) { const k = ((t * .5 + i / 3) % 1); ronds += `<ellipse cx="${f(ps.x)}" cy="${f(ps.y)}" rx="${f(w * (.6 + k * 1.4))}" ry="${f(w * (.6 + k * 1.4) * .12)}" fill="none" stroke="#9ab4ff" stroke-width="${f(Math.max(1, ps.k * .01))}" opacity="${f(.4 * (1 - k))}"/>`; }
-      svg = `<defs><clipPath id="${cid}"><path d="${bord}Z"/></clipPath></defs><g clip-path="url(#${cid})">${svg}</g>`
-        + `<ellipse cx="${f(ps.x)}" cy="${f(ps.y + w * .5)}" rx="${f(w * .7)}" ry="${f(w * .55)}" fill="#000" opacity=".35" filter="url(#${id}fl20)"/>${ronds}`;
+      const haut = `<g clip-path="url(#${cid})">${svg}</g>`;
+      const reflet = `<g opacity=".28" filter="url(#${id}df2)" transform="translate(0,${f(2 * ps.y)}) scale(1,-1)"><g transform="translate(${f(ps.x)},0) skewX(${f(Math.sin(t * 2.2) * 3)}) translate(${f(-ps.x)},0)">${haut}</g></g>`;
+      svg = `<defs><clipPath id="${cid}"><path d="${bord}Z"/></clipPath></defs>${reflet}${haut}${ronds}`;
+    } else if (a.ombre !== false) {                      // ombre de contact au sol
+      const ps = proj(c, a.X, a.Y || 0, a.Z), w = ps.k * (a.largeur || .45);
+      svg = `<ellipse cx="${f(ps.x + w * .25)}" cy="${f(ps.y + 2)}" rx="${f(w * 1.1)}" ry="${f(Math.max(3, w * .16))}" fill="#000" opacity="${f(.55 * (1 - brume(ps.d, dens)))}" filter="url(#${id}fl8)"/>` + svg;
     }
     return { d: p.d - (a.devant || 0), svg };
   }).filter(Boolean);
@@ -186,6 +241,14 @@ function monde(nom) {
   } else if (nom === 'desert') {
     const dunes = [5, 9, 15, 24, 38, 60, 95, 150].map((Z, i) => ({ Z, h: [1.1, 1.9, 2.8, 4, 6, 9, 13, 18][i], fr: .12 / (1 + i * .45) + r() * .03, ph: r() * 9 }));
     CACHE[k] = { dunes };
+  } else if (nom === 'cimetiere') {
+    for (let row = 0; row < 16; row++) for (let side of [-1, 1]) for (let j = 0; j < 4; j++) {
+      if (r() < .15) continue; const Z = 3 + row * 3.2 + (r() - .5) * .8, X = side * (2 + j * 1.9 + (r() - .5) * .6);
+      L.push({ X, Z, H: .9 + r() * .5, type: 'tombe', seed: Math.floor(r() * 40) });
+    }
+    for (let i = 0; i < 26; i++) { const side = r() < .5 ? -1 : 1; L.push({ X: side * (9 + r() * 14), Z: 4 + r() * 70, H: 6 + r() * 7, type: 'mort', seed: Math.floor(r() * 40), flip: r() < .5 }); }
+    for (let i = 0; i < 140; i++) L.push({ X: (r() - .5) * 20, Z: 1 + Math.pow(r(), 1.3) * 40, H: .25 + r() * .3, type: 'touffe', seed: Math.floor(r() * 10), sway: 3 });
+    CACHE[k] = { arbres: L };
   } else CACHE[k] = {};
   return CACHE[k];
 }
@@ -197,8 +260,8 @@ function foret(t, c, o) {
   for (let i = 0; i <= N; i++) { const Z = c.z + .3 + Math.pow(i / N, 2) * 120, X = M.chemin(Z); const a = proj(c, X - 1.1, 0, Z), b = proj(c, X + 1.1, 0, Z); if (a && b) chemin.push([a, b, Z]); }
   const cheminSvg = chemin.length > 1 ? `<path d="M${chemin.map(q => `${f(q[0].x)},${f(q[0].y)}`).join('L')}L${chemin.slice().reverse().map(q => `${f(q[1].x)},${f(q[1].y)}`).join('L')}Z" fill="url(#${id}ch)"/>` : '';
   const arbres = rendArbres(c, id, M.arbres.map(a => ({ ...a, t })), fog, dens, '#010102', '#46557e');
-  const acteurs = rendActeurs(c, id, o.acteurs, dens, t);
-  return ciel(c, t, { id, lune: [700, 330], ciel: ['#020308', '#1e2a48'] }) + rayons(id, 700, 330, 9, .14)
+  const acteurs = rendActeurs(c, id, o.acteurs, dens, t, o.L);
+  return ciel(c, t, { id, lune: [700, 330], ciel: ['#020308', '#1e2a48'] , eclair: o.eclair }) + rayons(id, 700, 330, 9, .14)
     + montagnes(c, [{ Z: 900, h: 140, fr: .004, col: '#0a0d18' }, { Z: 450, h: 70, fr: .009, col: '#070910' }], fog, .0016)
     + sol(c, id, '#030305', '#141a28') + `<defs>${C.lineaire(`${id}ch`, [[0, '#262d44'], [.25, '#10131c'], [1, '#050608']])}</defs>${cheminSvg}`
     + bancsBrume(c, t, id, '#8090b8', 6, .14) + trier([...arbres, ...acteurs]) + particules(c, t, id, 'lucioles', 45)
@@ -218,14 +281,21 @@ function fleuve(t, c, o) {
   const rive = `<path d="M-100,${f(c.cy + 4)} ${riveP.map(p => `L${f(p[0])},${f(p[1])}`).join(' ')} L1180,${f(c.cy + 4)}Z" fill="${mix('#06080e', fog, .55)}"/>`;
   const berge = (() => { const pts = []; for (let Z = c.z + .5; Z < c.z + 100; Z += 2) { const p = proj(c, -9 - Math.sin(Z * .1) * 2, 0, Z); if (p) pts.push(p); } const q = proj(c, -60, 0, c.z + 100); return pts.length ? `<path d="M-300,1920 ${pts.map(p => `L${f(p.x)},${f(p.y)}`).join(' ')} L${f(q ? q.x : -300)},${f(c.cy)} L-300,${f(c.cy)}Z" fill="#05060b"/>` : ''; })();
   const arbres = rendArbres(c, id, M.arbres.map(a => ({ ...a, t })), fog, dens, '#04050a', '#6a7cac');
-  const acteurs = rendActeurs(c, id, o.acteurs, dens, t);
-  return ciel(c, t, { id, lune: [mx, my] }) + rayons(id, mx, my, 6, .06) + rive
+  const acteurs = rendActeurs(c, id, o.acteurs, dens, t, o.L);
+  return ciel(c, t, { id, lune: [mx, my] , eclair: o.eclair }) + rayons(id, mx, my, 6, .06) + rive
     + `<defs>${C.lineaire(`${id}eau`, [[0, '#1a2338'], [.08, '#0c1222'], [1, '#03050a']])}</defs><rect x="-200" y="${f(c.cy)}" width="1480" height="${f(2000 - c.cy)}" fill="url(#${id}eau)"/>`
     + reflet + rides + berge + bancsBrume(c, t, id, '#90a0c8', 5, .18) + trier([...arbres, ...acteurs]) + particules(c, t, id, 'poussiere', 40);
 }
 
 function desert(t, c, o) {
   const id = o.id, fog = '#20263c', dens = o.brume ?? .012, M = monde('desert');
+  // versant éclairé : bande claire sous la crête là où la pente monte vers la lune (à gauche), ombre franche ailleurs
+  const versants = (pts, d) => {
+    const ep = clamp(260 / d, 8, 120), op = .45 * (1 - brume(d, dens)); let out = '';
+    for (let q = 1; q < pts.length; q++) { const [x0, y0] = pts[q - 1], [x1, y1] = pts[q], pente = (y1 - y0) / (x1 - x0);
+      if (pente > .02) out += `<path d="M${f(x0)},${f(y0)} L${f(x1)},${f(y1)} L${f(x1)},${f(y1 + ep * clamp(pente * 4, .2, 1))} L${f(x0)},${f(y0 + ep * clamp(pente * 4, .2, 1))}Z" fill="#7d8cc4" opacity="${f(op * clamp(pente * 3, .2, 1))}"/>`; }
+    return `<g filter="url(#${id}fl8)">${out}</g>`;
+  };
   const liste = M.dunes.map((du, i) => {
     const Z = du.Z; if (Z - c.z < .5) return null;
     const pts = []; let first = null;
@@ -235,10 +305,10 @@ function desert(t, c, o) {
     const gid = `${id}du${i}`;
     let ondes = '';
     if (Z - c.z < 30) for (let j = 1; j < 5; j++) ondes += `<path d="M${pts.map(p => `${f(p[0])},${f(p[1] + j * (16 - (Z - c.z) * .4) * (1 + Math.sin(p[0] * .02 + j) * .3))}`).join('L')}" stroke="${mix(lum, '#000', .4)}" stroke-width="${f(Math.max(1, 3 - (Z - c.z) * .08))}" fill="none" opacity=".5"/>`;
-    return { d: Z - c.z, svg: `<defs>${C.lineaire(gid, [[0, lum], [.12, mix(lum, omb, .55)], [.5, omb], [1, omb]], 0, 0, 0, 1)}</defs><path d="M-150,1950 ${pts.map(p => `L${f(p[0])},${f(p[1])}`).join(' ')} L1230,1950Z" fill="url(#${gid})"/><path d="M${pts.map(p => `${f(p[0])},${f(p[1])}`).join('L')}" stroke="#8a9ad0" stroke-opacity="${f(.35 * (1 - brume(Z - c.z, dens)))}" stroke-width="2" fill="none"/>${ondes}` };
+    return { d: Z - c.z, svg: `<defs>${C.lineaire(gid, [[0, lum], [.12, mix(lum, omb, .55)], [.5, omb], [1, omb]], 0, 0, 0, 1)}</defs><path d="M-150,1950 ${pts.map(p => `L${f(p[0])},${f(p[1])}`).join(' ')} L1230,1950Z" fill="url(#${gid})"/><path d="M${pts.map(p => `${f(p[0])},${f(p[1])}`).join('L')}" stroke="#8a9ad0" stroke-opacity="${f(.35 * (1 - brume(Z - c.z, dens)))}" stroke-width="2" fill="none"/>${versants(pts, Z - c.z)}${ondes}` };
   }).filter(Boolean);
-  const acteurs = rendActeurs(c, id, o.acteurs, dens, t);
-  return ciel(c, t, { id, lune: [300, 300], ciel: ['#020308', '#121a33'], voieLactee: true }) + rayons(id, 300, 300, 5, .05)
+  const acteurs = rendActeurs(c, id, o.acteurs, dens, t, o.L);
+  return ciel(c, t, { id, lune: [300, 300], ciel: ['#020308', '#121a33'], voieLactee: true , eclair: o.eclair }) + rayons(id, 300, 300, 5, .05)
     + sol(c, id, '#04050a', '#161b2e') + trier([...liste, ...acteurs]) + particules(c, t, id, 'sable', 90) + bancsBrume(c, t, id, '#8090b8', 3, .08);
 }
 
@@ -278,21 +348,66 @@ function couloir(t, c, o) {
     const p = proj(c, 0, Hc - .05, lz), q = proj(c, 0, 0, lz); if (!p || !q) return;
     lum += `<ellipse cx="${f(p.x)}" cy="${f(p.y)}" rx="${f(p.k * .9)}" ry="${f(p.k * .25)}" fill="#dfe8ff" opacity="${f(.35 * a * (1 - brume(p.d, dens)))}" filter="url(#${id}fl20)" style="mix-blend-mode:screen"/>`;
     lum += `<path d="M${f(p.x - p.k * .35)},${f(p.y)} L${f(p.x + p.k * .35)},${f(p.y)} L${f(q.x + q.k * 1.1)},${f(q.y)} L${f(q.x - q.k * 1.1)},${f(q.y)}Z" fill="#cfd8ff" opacity="${f(.07 * a * (1 - brume(p.d, dens)))}" filter="url(#${id}fl20)" style="mix-blend-mode:screen"/>`;
-    lum += `<ellipse cx="${f(q.x)}" cy="${f(q.y)}" rx="${f(q.k * .45)}" ry="${f(q.k * .5)}" fill="#dfe8ff" opacity="${f(.16 * a * (1 - brume(q.d, dens)))}" filter="url(#${id}fl20)" style="mix-blend-mode:screen"/>`;
+    lum += `<ellipse cx="${f(q.x)}" cy="${f(q.y)}" rx="${f(q.k * .45)}" ry="${f(q.k * .5)}" fill="#dfe8ff" opacity="${f(.16 * a * (1 - brume(q.d, dens)) * clamp((q.d - 2) / 4, 0, 1))}" filter="url(#${id}fl20)" style="mix-blend-mode:screen"/>`;
   });
-  const acteurs = rendActeurs(c, id, o.acteurs, dens, t);
+  const acteurs = rendActeurs(c, id, o.acteurs, dens, t, { ...o.L, expo: Z => o.L.expo(Z) * clamp(.25 + eclair(Z) * .8, .2, 1.15) });
   return s + lum + trier(acteurs) + particules(c, t, id, 'poussiere', 60);
 }
 
-const SCENES = { foret, fleuve, desert, couloir };
-const BRUMES = { foret: '#1c2438', fleuve: '#1a2236', desert: '#20263c', couloir: '#030306' };
+// lumière appliquée aux persos selon la scène (+ éclair : flash blanc qui sculpte les silhouettes)
+function lumiereScene(nom, o) {
+  const e = o.eclair || 0;
+  const base = {
+    foret: { teinte: [.62, .7, .92], rim: '#a8bcff', rimOp: .85, dir: [.7, -.7] },
+    cimetiere: { teinte: [.6, .66, .86], rim: '#b8c8ff', rimOp: .8, dir: [-.6, -.8] },
+    fleuve: { teinte: [.6, .68, .9], rim: '#b8c8ff', rimOp: .8, dir: [.3, -1] },
+    desert: { teinte: [.66, .7, .9], rim: '#c0ccff', rimOp: .9, dir: [-.8, -.6] },
+    couloir: { teinte: [.85, .9, 1], rim: '#eef3ff', rimOp: .75, dir: [0, -1] },
+  }[nom];
+  const L = { ...base, ...(o.lumiere || {}) };
+  const ex = L.expo;
+  L.expo = Z => (ex ? ex(Z) : 1) * (1 + e * 1.1);
+  if (e > 0) { L.rim = mix(L.rim, '#ffffff', e); L.rimOp = Math.min(1, L.rimOp + e * .5); }
+  return L;
+}
+function cimetiere(t, c, o) {
+  const id = o.id, fog = '#1a2032', dens = o.brume ?? .035, M = monde('cimetiere');
+  // allée centrale + chapelle au fond (fenêtre allumée = point de fuite)
+  const al = [], N = 30; for (let i = 0; i <= N; i++) { const Z = c.z + .3 + Math.pow(i / N, 2) * 90, a = proj(c, -.9, 0, Z), b = proj(c, .9, 0, Z); if (a && b) al.push([a, b]); }
+  const allee = al.length > 1 ? `<path d="M${al.map(q => `${f(q[0].x)},${f(q[0].y)}`).join('L')}L${al.slice().reverse().map(q => `${f(q[1].x)},${f(q[1].y)}`).join('L')}Z" fill="url(#${id}al)"/>` : '';
+  const ch = (X, Y, Z) => proj(c, X, Y, Z), Zc = 75;
+  const P = [[-4, 0], [-4, 6], [0, 9.5], [4, 6], [4, 0]].map(([x, y]) => ch(x, y, Zc)), T = [[-1.3, 6], [-1.3, 13], [0, 15.5], [1.3, 13], [1.3, 6]].map(([x, y]) => ch(x, y, Zc - .1));
+  const fen = ch(0, 3.2, Zc - .2), col = mix('#05060a', fog, brume(Zc - c.z, dens) * .8);
+  const chapelle = P[0] ? `<path d="M${P.map(p => `${f(p.x)},${f(p.y)}`).join('L')}Z" fill="${col}"/><path d="M${T.map(p => `${f(p.x)},${f(p.y)}`).join('L')}Z" fill="${col}"/>
+    <ellipse cx="${f(fen.x)}" cy="${f(fen.y)}" rx="${f(fen.k * 2.2)}" ry="${f(fen.k * 2.4)}" fill="#ff9a40" opacity="${f(.22 * (.8 + .2 * Math.sin(t * 9)))}" filter="url(#${id}fl20)"/>
+    <path d="M${f(fen.x - fen.k * .5)},${f(fen.y + fen.k * .9)} L${f(fen.x - fen.k * .5)},${f(fen.y - fen.k * .4)} A${f(fen.k * .5)},${f(fen.k * .5)} 0 0,1 ${f(fen.x + fen.k * .5)},${f(fen.y - fen.k * .4)} L${f(fen.x + fen.k * .5)},${f(fen.y + fen.k * .9)}Z" fill="#ffb060" opacity="${f(.85 + .15 * Math.sin(t * 13))}"/>` : '';
+  // grille en fer forgé au premier plan, si la caméra est derrière (Z < 2)
+  let grille = ''; if (c.z < 1.6) { for (let X = -8; X <= 8; X += .14) { if (Math.abs(X) < .45) continue; const a = proj(c, X, 0, 1.8), b = proj(c, X, 1.9 + (Math.abs(X * 10) % 3 === 0 ? .15 : 0), 1.8); if (a && b) grille += `<path d="M${f(a.x)},${f(a.y)} L${f(b.x)},${f(b.y)}" stroke="#040406" stroke-width="${f(a.k * .025)}"/><path d="M${f(b.x)},${f(b.y - a.k * .08)} l${f(-a.k * .03)},${f(a.k * .08)} l${f(a.k * .06)},0Z" fill="#040406"/>`; }
+    for (const Y of [.25, 1.7]) for (const [x0, x1] of [[-8, -.45], [.45, 8]]) { const a = proj(c, x0, Y, 1.8), b = proj(c, x1, Y, 1.8); if (a && b) grille += `<path d="M${f(a.x)},${f(a.y)} L${f(b.x)},${f(b.y)}" stroke="#040406" stroke-width="${f(a.k * .03)}"/>`; }
+    const nf = nivFlou(c, 1.8 - c.z); grille = `<g${attrFlou(id, nf)}>${grille}</g>`; }
+  const objs = rendArbres(c, id, M.arbres.map(a => ({ ...a, t })), fog, dens, '#020203', '#56658e');
+  const acteurs = rendActeurs(c, id, o.acteurs, dens, t, o.L);
+  return ciel(c, t, { id, lune: [300, 300], ciel: ['#020308', '#1a2440'], eclair: o.eclair }) + rayons(id, 300, 300, 7, .1)
+    + montagnes(c, [{ Z: 700, h: 90, fr: .006, col: '#0a0d18' }], fog, .0016) + sol(c, id, '#040406', '#161c2c')
+    + `<defs>${C.lineaire(`${id}tb`, [[0, '#3a4050'], [.35, '#1e2129'], [1, '#08090c']])}${C.lineaire(`${id}tbm`, [[0, '#000', 0], [.7, '#0e140c', .2], [1, '#0a1008', .9]], 0, 0, 1, 1)}${C.lineaire(`${id}al`, [[0, '#2a3048'], [.3, '#12141c'], [1, '#07080b']])}</defs>${allee}${chapelle}`
+    + bancsBrume(c, t, id, '#8494c0', 8, .2) + trier([...objs, ...acteurs]) + bancsBrume(c, t + 7, id, '#8494c0', 3, .12) + particules(c, t, id, 'poussiere', 30) + grille;
+}
+
+const SCENES = { foret, fleuve, desert, couloir, cimetiere };
+const BRUMES = { foret: '#1c2438', fleuve: '#1a2236', desert: '#20263c', couloir: '#030306', cimetiere: '#1a2032' };
 function scene(nom, t, cam, o = {}) {
   const id = 'd3' + (o.id ?? 0) + '_', c = cam.cx ? cam : camera(cam);
-  const contenu = SCENES[nom](t, c, { ...o, id });
-  return `<defs>${defsCommunes(id, BRUMES[nom])}</defs><g transform="rotate(${f(c.roll)} 540 960)">${contenu}</g>`;
+  const L = lumiereScene(nom, o);
+  let contenu = SCENES[nom](t, c, { ...o, id, L });
+  if (o.pluie) contenu += pluie(c, t, id, o.pluie, o.vent ?? .25);
+  if (o.eclair) contenu += `<rect x="-200" y="-200" width="1480" height="2320" fill="#c8d4ff" opacity="${f(o.eclair * .35)}" style="mix-blend-mode:screen"/>`;
+  if (o.pluie) contenu += `<rect x="-200" y="-200" width="1480" height="2320" fill="#0a1020" opacity=".18"/>`;
+  const mv = c.flouMvt || 0;                         // flou de bougé (panoramique fouetté) : flou directionnel
+  const defsMv = mv > .5 ? `<filter id="${id}mv" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="${f(mv)} ${f(mv * .08)}"/></filter>` : '';
+  return `<defs>${defsCommunes(id, BRUMES[nom])}${defsMv}</defs><g${defsMv ? ` filter="url(#${id}mv)"` : ''}><g transform="rotate(${f(c.roll)} 540 960)">${contenu}</g></g>`;
 }
 
 // hauteurs de référence des persos (px à échelle 1, vue pied) pour les placer en mètres
 const REF = { zeyroPied: 1144, zeyroDos: 1144, ghoulaPied: 974, femmePied: 1008, enfantPied: 802, ghoula4: 303 };
 
-module.exports = { scene, camera, epaule, proj, REF, mix, hauteurDune, monde };
+module.exports = { scene, camera, epaule, proj, REF, mix, hauteurDune, monde, eclairs };
