@@ -1,69 +1,45 @@
-[deep, ominous, slow] Cette créature a vidé des villages entiers… en Algérie.
-
-[pause]
-
-[whispers, menacing] Et cette nuit… elle a choisi Zeyro.
+[deep, ominous, slow] Cette créature a vidé des villages en Algérie. [whispers, menacing] Cette nuit… elle a choisi Zeyro.
 
 [long pause]
 
-[storytelling, mysterious] La Ghoula. Une ogresse du Sahara. Elle peut prendre n'importe quel visage… celui d'une belle femme… [slower] celui de ta mère. Mais elle obéit à trois règles. [darker] Et si tu les connais pas… t'es son dîner.
+[mysterious] La Ghoula prend tous les visages. [darker] Mais elle a trois règles.
 
 [long pause]
 
-[firm, slow] Règle numéro un. Elle t'appelle avec la voix de quelqu'un que tu aimes. [whispers] Tu réponds jamais.
+[firm] Un : elle imite la voix de ceux que tu aimes. [whispers] Tu réponds jamais.
 
 [long pause]
 
-[firm, slow] Règle numéro deux. Elle peut tout changer… sauf ses pieds. [tense] Des sabots d'âne. [whispers] Regarde toujours les pieds.
+[firm] Deux : elle peut tout changer… sauf ses pieds. [tense] Des sabots d'âne.
 
 [long pause]
 
-[firm, slow] Règle numéro trois. Si tu la frappes… un seul coup. [emphasis] Jamais deux. [whispers] Au deuxième… elle se relève.
+[firm] Trois : tu la frappes une seule fois. [whispers] Au deuxième coup… elle se relève.
 
 [long pause]
 
-[calm storytelling] L'été. Zeyro est au bled, chez sa grand-mère, au bord du désert. [amused] Lui, les légendes… ça le fait bâiller.
+[tense, quiet] Minuit, au bled. Zeyro cherche du réseau sur la dune… [whispers] quand derrière lui…
 
 [long pause]
 
-[tense, quiet] Minuit. Le réseau capte enfin. Zeyro monte sur la dune pour envoyer un vocal… [whispers] quand derrière lui…
+[tense, slow] Une femme magnifique sort de l'ombre.
 
 [long pause]
 
-[whispers, chilling] La voix de sa mère. [slow] Exactement.
+[whispers, suspenseful] Zeyro baisse les yeux.
 
 [long pause]
 
-[tense] Silence. Puis… des pas dans le sable. [slower] Une femme magnifique sort de l'ombre.
+[fast, intense] Elle fonce sur lui. [amused] Lui… il marche. [building] Une pelle. [shouting] Un seul coup !
 
 [long pause]
 
-[suspenseful, slow] Zeyro baisse les yeux. [whispers] Sous la robe… des sabots d'âne.
+[proud] Zeyro a battu la Ghoula. [slow, ominous, whispering] Enfin… c'est ce qu'il croyait.
 
 [long pause]
 
-[fast, intense] Elle se transforme. Les dents. Les yeux jaunes. Elle court plus vite qu'un cheval. [beat, amused] Zeyro, lui… il marche.
+[very slow, whispers] Double tour. Et sur le carrelage… [pause] clac… [pause] clac… [pause] clac.
 
 [long pause]
 
-[intense, building] Contre le mur du cimetière… une pelle. Elle bondit. [shouting] Il frappe ! [pause] [whispers] Une seule fois.
-
-[long pause]
-
-[proud, epic] Règle numéro trois… validée. Zeyro a battu la Ghoula.
-
-[long pause]
-
-[slow, ominous, whispering] Enfin… c'est ce qu'il croyait.
-
-[long pause]
-
-[very slow, tense] Il rentre. Elle ferme la porte derrière lui. Double tour. [whispers] Et sur le carrelage… on entend… [pause] clac… [pause] clac… [pause] clac.
-
-[long pause]
-
-[whispers, terrified] Règle numéro deux. [slow] Regarde toujours… les pieds.
-
-[long pause]
-
-[energetic, direct to camera] Zeyro : zéro. Les légendes : un. [beat] Il a perdu… cette fois. Commente la légende qu'il doit affronter… pour se venger.
+[energetic, direct to camera] Zeyro : zéro. Légendes : un. Commente sa prochaine légende… pour qu'il se venge.

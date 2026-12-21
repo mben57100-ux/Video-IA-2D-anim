@@ -1,16 +1,12 @@
-[bored, unimpressed, slow] Une ogresse du désert… [sighs] Sérieux. [nonchalant] Tranquille.
+[bored, unimpressed, slow] Une ogresse du désert… [sighs] Tranquille.
 
 [long pause]
 
-[yawns] Mémé… [lazy, amused] la Ghoula, c'est l'histoire que tu racontais pour qu'on finisse nos assiettes.
+[calm, flat, without turning] Ma mère elle est à Lyon. [beat] Et elle m'appelle jamais « mon cœur ».
 
 [long pause]
 
-[calm, without turning, flat] Ma mère elle est à Lyon. [beat] Et elle m'appelle jamais « mon cœur ».
-
-[long pause]
-
-[unbothered, dry humor] Jolis sabots. [beat] Tu les as eus en promo ?
+[unbothered, dry humor] Jolis sabots. [beat] En promo ?
 
 [long pause]
 
@@ -18,8 +14,8 @@
 
 [long pause]
 
-[proud but chill] Vue. Frappée. Rangée. [relaxed] Tu peux dormir, Mémé.
+[proud but chill] Vue. Frappée. Rangée.
 
 [long pause]
 
-[bored, deadpan, slight echo] Bon… [sighs] quelqu'un a du réseau ?
+[bored, deadpan] Bon… [sighs] quelqu'un a du réseau ?

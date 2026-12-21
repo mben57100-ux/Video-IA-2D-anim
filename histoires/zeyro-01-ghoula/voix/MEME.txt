@@ -1,12 +1,8 @@
-[old woman, worried, warm] Zeyro, mon fils… la nuit, tu sors pas. [whispers] La Ghoula, elle rôde.
+[old woman, worried, low] La nuit, tu sors pas. [whispers] La Ghoula, elle rôde.
 
 [long pause]
 
-[serious, low whisper] Rigole. [slow] Mais si elle t'appelle… tu réponds pas.
-
-[long pause]
-
-[sweet, smiling] Alors mon fils ? [curious] Tu l'as vue ?
+[sweet, smiling] Alors mon fils… [curious] tu l'as vue ?
 
 [long pause]
 
