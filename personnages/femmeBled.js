@@ -22,6 +22,16 @@ function oeil(pid, cx, cy, cote, u, o, e) {
   const rg = o.regard || [0, 0], gx = clamp(rg[0], -1, 1) * (w / 2 - ir), gy = clamp(rg[1], -1, 1) * h * .3;
   const forme = `M${f(-w / 2)},0 C${f(-w * .25)},${f(-h)} ${f(w * .3)},${f(-h)} ${f(w / 2)},${f(-h * .15)} C${f(w * .3)},${f(h * .7)} ${f(-w * .3)},${f(h * .7)} ${f(-w / 2)},0Z`, cl = `${pid}o${cote > 0 ? 'd' : 'g'}`;
   const jaune = e.jaune || 0;
+  if (e.creux) {
+    const k = e.creux;
+    return `<g transform="translate(${f(cx)},${f(cy)}) scale(${cote},1)">
+      <ellipse cx="0" cy="${f(.01 * u)}" rx="${f(w * .75)}" ry="${f(h * 1.9)}" fill="#1a060a" opacity="${f(.6 * k)}"/>
+      <path d="${forme}" fill="#000" transform="scale(1.15,${f(1 + .5 * k)})"/>
+      <path d="M${f(-w * .1)},${f(h * .5)} C${f(-w * .14)},${f(h * 2)} ${f(-w * .05)},${f(h * 3.5)} ${f(-w * .02)},${f(h * (3 + 3 * k))}" stroke="#4a0204" stroke-width="${f(u * .018)}" stroke-linecap="round" fill="none" opacity="${f(k)}"/>
+      <path d="M${f(w * .12)},${f(h * .5)} C${f(w * .1)},${f(h * 1.6)} ${f(w * .16)},${f(h * 2.4)} ${f(w * .14)},${f(h * (2 + 2 * k))}" stroke="#0a0204" stroke-width="${f(u * .012)}" stroke-linecap="round" fill="none" opacity="${f(k)}"/>
+      <circle cx="${f(clamp((o.regard || [0])[0], -1, 1) * w * .15)}" cy="0" r="${f(.03 * u)}" fill="#fff6d8" opacity=".3"/>
+      <circle cx="${f(clamp((o.regard || [0])[0], -1, 1) * w * .15)}" cy="0" r="${f(.011 * u)}" fill="#fff"/></g>`;
+  }
   return `<g transform="translate(${f(cx)},${f(cy)}) scale(${cote},1)"><defs><clipPath id="${cl}"><path d="${forme}"/></clipPath></defs>
     <path d="${forme}" fill="${jaune > .5 ? '#1a1408' : '#efe6d8'}"/>
     <g clip-path="url(#${cl})"><g transform="scale(${cote},1)"><circle cx="${f(gx)}" cy="${f(gy)}" r="${f(ir)}" fill="${jaune > .5 ? '#f0c020' : '#3a2412'}"/>
@@ -42,17 +52,41 @@ const EXPR = {
   sourire: { ouv: .75, pup: .5, sl: .02, bouche: 'sourire' },
 };
 
+// veines violettes qui partent des yeux et des coins de la bouche + craquelures de la peau
+function veinesVisage(u, dech) {
+  const r = C.rng(404); let v = '';
+  const src = [[-.18, .5], [.18, .5], [-.4, .82], [.4, .82], [0, .2]];
+  for (let i = 0; i < 26; i++) {
+    const [sx, sy] = src[i % src.length], a = r() * Math.PI * 2, L = (.08 + r() * .2) * dech;
+    let x = sx * u, y = sy * u, d = `M${f(x)},${f(y)}`;
+    for (let k = 0; k < 4; k++) { x += Math.cos(a + (r() - .5) * 1.2) * L * u / 4; y += Math.sin(a + (r() - .5) * 1.2) * L * u / 4; d += ` L${f(x)},${f(y)}`; }
+    v += `<path d="${d}" stroke="${i % 3 ? '#3a0a2a' : '#1a0410'}" stroke-width="${f(u * (.004 + r() * .006))}" fill="none" opacity="${f(clamp(dech * 1.4, 0, .9))}"/>`;
+  }
+  if (dech > .5) for (let i = 0; i < 6; i++) { const x = (r() - .5) * .7 * u, y = (.15 + r() * .8) * u; v += `<path d="M${f(x)},${f(y)} l${f((r() - .5) * .08 * u)},${f(.05 * u)} l${f((r() - .5) * .06 * u)},${f(.05 * u)} l${f((r() - .5) * .05 * u)},${f(.04 * u)}" stroke="#0a0404" stroke-width="${f(u * .008)}" fill="none" opacity="${f((dech - .5) * 2)}"/>`; }
+  return v;
+}
+
+// mèches grises et sales qui s'échappent du foulard quand la Ghoula sort
+function mechesGrises(u, t, dech) {
+  if (dech < .45) return '';
+  const r = C.rng(77), k = clamp((dech - .45) * 2.5, 0, 1); let s = '';
+  for (let i = 0; i < 16; i++) { const sd = i % 2 ? 1 : -1, x0 = sd * (.3 + r() * .15) * u, y0 = (.05 + r() * .25) * u, L = (.6 + r() * 1.1) * u * k, sw = Math.sin(t * 2 + i) * .03 * u;
+    s += `<path d="${C.effile([x0, y0], [x0 + sd * .05 * u, y0 + L * .3], [x0 - sd * .08 * u + sw, y0 + L * .7], [x0 + sd * (r() - .3) * .2 * u + sw, y0 + L], (.05 + r() * .04) * u, .005 * u, 10, .8)}" fill="${['#8a867a', '#5a574e', '#aaa69a', '#3e3c36'][i % 4]}" opacity=".95"/>`; }
+  return s;
+}
+
 function tete(pid, u, t, o, P, vieille) {
   const e = { ...(EXPR[o.expr] || EXPR.douce) }, dech = o.dechire || 0, sour = clamp(o.sourire || 0, 0, 1);
   e.peauP = P.peau; e.peauS = P.peauS; e.rides = vieille; e.khol = !vieille; e.jaune = dech > .35 ? (dech - .35) * 2 : 0;
   if (dech > .5) e.vide = true;
+  if (dech > .4) e.creux = clamp((dech - .4) / .4, 0, 1);
   const d = C.lisse([[0, 0], [.33 * u, .06 * u], [.45 * u, .38 * u], [.42 * u, .7 * u], [.3 * u, .95 * u], [.12 * u, 1.07 * u], [0, 1.1 * u], [-.12 * u, 1.07 * u], [-.3 * u, .95 * u], [-.42 * u, .7 * u], [-.45 * u, .38 * u], [-.33 * u, .06 * u]]);
   const yb = .85 * u;
   // bouche : douce / pincée / sourire → sourire trop large (dents pointues) → déchirure jusqu'aux oreilles
   const large = Math.max(sour, dech);
   let bouche;
   if (large > .05) {
-    const hw = lerp(.09, .44, large) * u, ouv = lerp(.01, .16, large) * u, lev = lerp(.0, .12, large) * u;
+    const hw = lerp(.09, .44, large) * u, ouv = (lerp(.01, .16, large) + Math.max(0, dech - .5) * .2) * u, lev = lerp(.0, .12, large) * u;
     const ext = `M${f(-hw)},${f(yb - lev)} Q0,${f(yb + ouv * 2.2)} ${f(hw)},${f(yb - lev)} Q0,${f(yb + ouv * .3)} ${f(-hw)},${f(yb - lev)}Z`;
     let dents = '';
     if (large > .3) { const n = 12; for (let i = 0; i < n; i++) { const k = i / (n - 1), x = lerp(-hw * .85, hw * .85, k), yt = yb - lev * (1 - Math.pow(2 * k - 1, 2)) * .2 + ouv * .25, L = ouv * (.6 + .3 * Math.sin(i * 2.3)); dents += `<path d="M${f(x - hw * .05)},${f(yt)} L${f(x)},${f(yt + L)} L${f(x + hw * .05)},${f(yt)}Z" fill="#e8e0c8"/>`; } }
@@ -73,7 +107,7 @@ function tete(pid, u, t, o, P, vieille) {
     svg: `<path d="${d}" fill="url(#${pid}sk)" stroke="#2a1608" stroke-width="${f(u * .012)}"/>
       <g clip-path="url(#${pid}hc)"><rect x="${f(-.6 * u)}" y="0" width="${f(1.2 * u)}" height="${f(1.2 * u)}" fill="url(#${pid}om)"/>
         <ellipse cx="${f(-.24 * u)}" cy="${f(.68 * u)}" rx="${f(.07 * u)}" ry="${f(.04 * u)}" fill="#b0503a" opacity="${vieille ? .18 : .3}"/><ellipse cx="${f(.24 * u)}" cy="${f(.68 * u)}" rx="${f(.07 * u)}" ry="${f(.04 * u)}" fill="#b0503a" opacity="${vieille ? .18 : .3}"/>
-        ${dech > 0 ? `<path d="${d}" fill="#6a7a5a" opacity="${f(dech * .55)}"/>` : ''}</g>
+        ${dech > 0 ? `<path d="${d}" fill="#6a7a5a" opacity="${f(dech * .55)}"/>` + veinesVisage(u, dech) : ''}</g>
       ${rides}${oeil(pid, -.18 * u, .5 * u, -1, u, o, e)}${oeil(pid, .18 * u, .5 * u, 1, u, o, e)}${sourc(-1)}${sourc(1)}
       <path d="M${f(-.01 * u)},${f(.56 * u)} Q${f(-.045 * u)},${f(.68 * u)} ${f(-.03 * u)},${f(.71 * u)} Q0,${f(.73 * u)} ${f(.035 * u)},${f(.7 * u)}" fill="none" stroke="#6a3a1a" stroke-width="${f(u * .012)}" stroke-linecap="round"/>
       ${bouche}${tatouage}`,
@@ -108,7 +142,9 @@ function cheveux(pid, u, t, P, vent, devant) {
 // robe kabyle : rayures horizontales colorées + galons en zigzag, ceinture tissée
 function robe(pid, u, y0, y1, P, largeBas, t) {
   const [a, b, c2, d2] = P.robe;
-  const forme = `M${f(-.3 * u)},${f(y0)} Q${f(-.7 * u)},${f(y0 + .05 * u)} ${f(-.78 * u)},${f(y0 + .4 * u)} L${f(-largeBas * u)},${f(y1)} L${f(largeBas * u)},${f(y1)} L${f(.78 * u)},${f(y0 + .4 * u)} Q${f(.7 * u)},${f(y0 + .05 * u)} ${f(.3 * u)},${f(y0)}Z`;
+  const rr = C.rng(17); let ourlet = '';
+  for (let i = 0; i <= 24; i++) { const k = i / 24, x = lerp(-largeBas, largeBas, k) * u; ourlet += ` L${f(x + Math.sin(t * 1.3 + k * 6) * .012 * u)},${f(y1 + (Math.sin(k * 23) * .025 + (rr() - .3) * .04) * u)}`; }
+  const forme = `M${f(-.3 * u)},${f(y0)} Q${f(-.7 * u)},${f(y0 + .05 * u)} ${f(-.78 * u)},${f(y0 + .4 * u)} L${f(-largeBas * u)},${f(y1 - .05 * u)}${ourlet} L${f(.78 * u)},${f(y0 + .4 * u)} Q${f(.7 * u)},${f(y0 + .05 * u)} ${f(.3 * u)},${f(y0)}Z`;
   const H = y1 - y0; let bandes = '';
   const galon = (yy, hh) => {                                    // bande décorative kabyle : liserés + zigzag + losanges
     let g = `<rect x="${f(-1.5 * u)}" y="${f(yy)}" width="${f(3 * u)}" height="${f(hh)}" fill="${c2}"/>`;
@@ -119,10 +155,23 @@ function robe(pid, u, y0, y1, P, largeBas, t) {
     return g;
   };
   bandes += galon(y0 + H * .2, H * .09) + galon(y0 + H * .52, H * .07) + galon(y1 - H * .14, H * .1);
-  return `<defs><clipPath id="${pid}rb"><path d="${forme}"/></clipPath>${C.lineaire(`${pid}rbo`, [[0, '#000', 0], [.6, '#000', .1], [1, '#000', .55]], 0, 0, 1, 0)}</defs>
+  // plis du tissu : creux sombres et crêtes claires qui suivent la chute de la robe
+  for (let i = 0; i < 7; i++) { const x0 = (-.55 + i * .18) * u, x1 = x0 * largeBas * 1.25 + Math.sin(t * 1.1 + i) * .02 * u, d = `M${f(x0)},${f(y0 + .35 * u)} C${f(x0 + .03 * u)},${f(y0 + H * .4)} ${f(x1 - .04 * u)},${f(y0 + H * .7)} ${f(x1)},${f(y1 + .05 * u)}`;
+    bandes += `<path d="${d}" stroke="#000" stroke-width="${f(u * (.06 + (i % 3) * .02))}" opacity=".22" fill="none" filter="url(#${pid}rpf)"/><path d="${d}" stroke="#fff" stroke-width="${f(u * .02)}" opacity=".08" fill="none" transform="translate(${f(.05 * u)},0)" filter="url(#${pid}rpf)"/>`; }
+  bandes += `<rect x="${f(-1.5 * u)}" y="${f(y1 - H * .12)}" width="${f(3 * u)}" height="${f(H * .14)}" fill="url(#${pid}rbt)"/>`;
+  for (let i = 0; i < 26; i++) { const x = (rr() * 2 - 1) * largeBas * u; bandes += `<path d="M${f(x)},${f(y1)} l${f((rr() - .5) * .03 * u)},${f((.03 + rr() * .06) * u)}" stroke="${c2}" stroke-width="${f(u * .006)}" opacity=".8"/>`; }
+  return `<defs><clipPath id="${pid}rb"><path d="${forme}"/></clipPath>${C.lineaire(`${pid}rbo`, [[0, '#000', 0], [.6, '#000', .1], [1, '#000', .55]], 0, 0, 1, 0)}${C.lineaire(`${pid}rbt`, [[0, '#3a2a1a', 0], [1, '#3a2a1a', .6]])}${C.flou(`${pid}rpf`, u * .012)}</defs>
     <path d="${forme}" fill="${a}" stroke="#1a0c06" stroke-width="${f(u * .014)}"/><g clip-path="url(#${pid}rb)">${bandes}<rect x="${f(-1.5 * u)}" y="${f(y0)}" width="${f(3 * u)}" height="${f(H)}" fill="url(#${pid}rbo)"/></g>
     <path d="M${f(-.25 * u)},${f(y0 + .02 * u)} Q0,${f(y0 + .3 * u)} ${f(.25 * u)},${f(y0 + .02 * u)}" stroke="${a}" stroke-width="${f(u * .04)}" fill="none"/>
     ${[-.12, -.04, .04, .12].map((x, i) => `<circle cx="${f(x * u)}" cy="${f(y0 + (.2 + (i % 2) * .04) * u)}" r="${f(.03 * u)}" fill="${i % 2 ? '#c8402a' : '#c8c4b8'}" stroke="#3a2a1a" stroke-width="${f(u * .006)}"/>`).join('')}`;
+}
+
+// main qui pend le long de la robe : paume, 4 doigts longs et maigres, ongles foncés
+function mainPend(x, y, u, s, P) {
+  let d = `<path d="M${f(-.07 * u)},0 C${f(-.09 * u)},${f(.08 * u)} ${f(-.08 * u)},${f(.16 * u)} ${f(-.05 * u)},${f(.2 * u)} L${f(.05 * u)},${f(.2 * u)} C${f(.08 * u)},${f(.15 * u)} ${f(.08 * u)},${f(.07 * u)} ${f(.07 * u)},0Z" fill="${P.peau}" stroke="#2a1608" stroke-width="${f(u * .008)}"/>`;
+  [-.04, -.013, .013, .04].forEach((dx, i) => { const L = [.17, .21, .2, .15][i] * u; d += `<path d="M${f(dx * u * 1.1)},${f(.18 * u)} q${f(dx * .3 * u)},${f(L * .6)} ${f(dx * .2 * u)},${f(L)}" stroke="#2a1608" stroke-width="${f(u * .034)}" stroke-linecap="round" fill="none"/><path d="M${f(dx * u * 1.1)},${f(.18 * u)} q${f(dx * .3 * u)},${f(L * .6)} ${f(dx * .2 * u)},${f(L)}" stroke="${P.peau}" stroke-width="${f(u * .024)}" stroke-linecap="round" fill="none"/><circle cx="${f(dx * u * 1.1 + dx * .2 * u)}" cy="${f(.18 * u + L)}" r="${f(.011 * u)}" fill="#2a1a14"/>`; });
+  d += `<path d="M${f(-s * .065 * u)},${f(.03 * u)} q${f(-s * .04 * u)},${f(.1 * u)} ${f(-s * .01 * u)},${f(.17 * u)}" stroke="#2a1608" stroke-width="${f(u * .03)}" stroke-linecap="round" fill="none"/>`;
+  return `<g transform="translate(${f(x)},${f(y)})">${d}</g>`;
 }
 
 function femmeBled(x, y, echelle = 1, t = 0, o = {}) {
@@ -135,34 +184,49 @@ function femmeBled(x, y, echelle = 1, t = 0, o = {}) {
       <g transform="translate(0,${f(ty)})">${vieille ? '' : cheveux(pid, u, t, P, vent, false)}</g>
       <g transform="scale(${f(1 + E.resp * .01)},1)">${robe(pid, u, y0, .1 * u, P, .95, t)}</g>
       <path d="M${f(-.13 * u)},${f(y0 - .3 * u)} L${f(-.14 * u)},${f(y0 + .06 * u)} L${f(.14 * u)},${f(y0 + .06 * u)} L${f(.13 * u)},${f(y0 - .3 * u)}Z" fill="${P.peauS}"/>
-      <g transform="translate(0,${f(ty - E.resp * .01 * u)}) rotate(${f(E.rot)} 0 ${f(1.1 * u)})">${T.svg}${vieille ? foulard(pid, u, t, P) : cheveux(pid, u, t, P, vent, true)}
+      <g transform="translate(0,${f(ty - E.resp * .01 * u)}) rotate(${f(E.rot)} 0 ${f(1.1 * u)})">${T.svg}${vieille ? foulard(pid, u, t, P) + mechesGrises(u, t, o.dechire || 0) : cheveux(pid, u, t, P, vent, true)}
         ${vieille ? '' : `<circle cx="${f(-.45 * u)}" cy="${f(.68 * u)}" r="${f(.035 * u)}" fill="none" stroke="#d8b040" stroke-width="${f(u * .012)}"/><circle cx="${f(.45 * u)}" cy="${f(.68 * u)}" r="${f(.035 * u)}" fill="none" stroke="#d8b040" stroke-width="${f(u * .012)}"/>`}</g>
       ${o.lumiere ? `<path d="M${f(.3 * u)},${f(ty)} Q${f(.6 * u)},${f(ty + .6 * u)} ${f(.8 * u)},${f(y0 + .4 * u)}" stroke="${o.lumiere}" stroke-width="${f(u * .03)}" fill="none" opacity=".6" filter="url(#${pid}rim)"/><defs>${C.flou(`${pid}rim`, u * .02)}</defs>` : ''}</g>`;
   }
   // vue en pied : longue robe jusqu'au sol, sabots d'âne qui dépassent (o.sabots !== false)
   const hip = -3.1 * u, y0 = -5.0 * u, ty = y0 - .2 * u - 1.1 * u;
-  const sab = o.sabots === false ? '' : [-1, 1].map(s => sabot(s * .2 * u, 0, u * .9, s)).join('');
-  const bras = [-1, 1].map(s => `<path d="${C.effile([s * .72 * u, y0 + .3 * u], [s * .85 * u, y0 + 1.1 * u], [s * .8 * u, y0 + 1.7 * u], [s * .74 * u, y0 + 2.2 * u], .26 * u, .16 * u, 10, 1)}" fill="${P.robe[0]}" stroke="#1a0c06" stroke-width="${f(u * .012)}"/><ellipse cx="${f(s * .74 * u)}" cy="${f(y0 + 2.3 * u)}" rx="${f(.07 * u)}" ry="${f(.1 * u)}" fill="${P.peau}" stroke="#2a1608" stroke-width="${f(u * .01)}"/>`).join('');
+  const sab = o.sabots === false ? '' : [-1, 1].map(s => sabot(s * .21 * u, 0, u * .95, s, { jambe: 4.5 })).join('');
+  const bras = [-1, 1].map(s => `<path d="${C.effile([s * .72 * u, y0 + .3 * u], [s * .85 * u, y0 + 1.1 * u], [s * .8 * u, y0 + 1.7 * u], [s * .74 * u, y0 + 2.2 * u], .26 * u, .16 * u, 10, 1)}" fill="${P.robe[0]}" stroke="#1a0c06" stroke-width="${f(u * .012)}"/>${mainPend(s * .74 * u, y0 + 2.2 * u, u, s, P)}`).join('');
   return `<g transform="translate(${f(x + E.dx)},${f(y + E.dy)}) rotate(${f(E.rot * .3)} 0 0)"><defs>${T.defs}</defs>
     <g transform="translate(0,${f(ty)}) scale(.86)">${vieille ? '' : cheveux(pid, u, t, P, vent, false)}</g>
-    ${sab}${robe(pid, u, y0, -.18 * u, P, 1.05, t)}${bras}
+    ${sab}${robe(pid, u, y0, -.42 * u, P, 1.05, t)}${bras}
     <path d="M${f(-.12 * u)},${f(y0 - .25 * u)} L${f(-.13 * u)},${f(y0 + .06 * u)} L${f(.13 * u)},${f(y0 + .06 * u)} L${f(.12 * u)},${f(y0 - .25 * u)}Z" fill="${P.peauS}"/>
     <g transform="translate(0,${f(ty)}) rotate(${f(E.rot)} 0 ${f(1.1 * u)}) translate(0,${f(1.1 * u)}) scale(.84) translate(0,${f(-1.1 * u)})">${T.svg}${vieille ? foulard(pid, u, t, P) : cheveux(pid, u, t, P, vent, true)}</g></g>`;
 }
 
-// sabot d'âne vu de 3/4 profil (x, y = sol, u = taille) : paturon poilu, couronne, paroi de corne inclinée et striée
-function sabot(x, y, u, s = 1) {
-  const w = .22 * u, h = .2 * u;
-  const paroi = `M${f(-w * .55)},${f(-h)} L${f(w * .35)},${f(-h * 1.05)} L${f(w)},0 L${f(-w * .8)},0 Q${f(-w * .75)},${f(-h * .5)} ${f(-w * .55)},${f(-h)}Z`;
-  let stries = ''; for (let i = 1; i < 6; i++) { const k = i / 6; stries += `<path d="M${f(lerp(-w * .55, w * .35, k))},${f(-h * (1 + .05 * k))} L${f(lerp(-w * .8, w, k))},0" stroke="#1a1612" stroke-width="${f(u * .006)}" opacity=".6"/>`; }
-  let poils = ''; for (let i = 0; i < 16; i++) { const k = i / 15, px = lerp(-w * .6, w * .4, k); poils += `<path d="M${f(px)},${f(-h * 1.05)} q${f(-w * .05)},${f(-h * .3)} ${f(w * .03 + Math.sin(i * 3) * w * .04)},${f(-h * (.5 + .3 * ((i * 7) % 3) / 3))}" stroke="${i % 3 ? '#5a4c40' : '#7a6a5a'}" stroke-width="${f(u * .018)}" stroke-linecap="round" fill="none"/>`; }
-  return `<g transform="translate(${f(x)},${f(y)}) scale(${s},1)">
-    <path d="M${f(-w * .58)},${f(-h)} C${f(-w * .5)},${f(-h * 1.6)} ${f(-w * .35)},${f(-h * 2.2)} ${f(-w * .3)},${f(-h * 2.8)} L${f(w * .2)},${f(-h * 2.8)} C${f(w * .25)},${f(-h * 2.1)} ${f(w * .5)},${f(-h * 1.5)} ${f(w * .42)},${f(-h * 1.05)}Z" fill="#4e4136" stroke="#1a140e" stroke-width="${f(u * .008)}"/>
-    ${[...Array(10)].map((_, i) => `<path d="M${f(-w * .4 + i * w * .07)},${f(-h * (1.3 + (i % 4) * .35))} q${f(w * .03)},${f(h * .2)} ${f(w * .01)},${f(h * .35)}" stroke="#6e5e50" stroke-width="${f(u * .008)}" fill="none"/>`).join('')}${poils}
-    <path d="${paroi}" fill="#2c2622" stroke="#050403" stroke-width="${f(u * .01)}"/>${stries}
-    <path d="M${f(-w * .45)},${f(-h * .9)} L${f(-w * .65)},${f(-h * .1)}" stroke="#8a8078" stroke-width="${f(u * .014)}" opacity=".6" stroke-linecap="round"/>
-    <path d="M${f(-w * .8)},0 L${f(w)},0 L${f(w * .95)},${f(h * .06)} L${f(-w * .78)},${f(h * .06)}Z" fill="#6a6058"/>
-    <path d="M${f(-w * .6)},${f(-h * 1.02)} Q${f(-w * .1)},${f(-h * 1.15)} ${f(w * .4)},${f(-h * 1.08)}" stroke="#1a1410" stroke-width="${f(u * .02)}" fill="none"/></g>`;
+// sabot d'âne réaliste (x, y = sol, u = taille) : jambe grise maigre et poilue qui monte sous la robe (o.jambe en hauteurs de sabot),
+// boulet osseux, fanons de poils sales qui retombent, corne noire striée, fendue et ébréchée, boue et sang séché
+function sabot(x, y, u, s = 1, o = {}) {
+  const w = .2 * u, h = .2 * u, J = (o.jambe ?? 3.2) * h, r = C.rng(31 + (s > 0 ? 1 : 0));
+  const d = `<defs>${C.lineaire('sbC', [[0, '#4a4440'], [.3, '#1c1816'], [.7, '#0a0807'], [1, '#2a2420']], 0, 0, 1, 0)}${C.lineaire('sbJ', [[0, '#6a6258'], [.5, '#8a8274'], [1, '#3e3830']], 0, 0, 1, 0)}${C.flou('sbF', u * .01)}</defs>`;
+  // jambe : canon fin + boulet
+  const jambe = `<path d="M${f(-w * .2)},${f(-J)} C${f(-w * .22)},${f(-J * .6)} ${f(-w * .3)},${f(-h * 2.2)} ${f(-w * .46)},${f(-h * 1.7)} Q${f(-w * .58)},${f(-h * 1.35)} ${f(-w * .48)},${f(-h * 1.15)} L${f(w * .48)},${f(-h * 1.15)} Q${f(w * .58)},${f(-h * 1.35)} ${f(w * .44)},${f(-h * 1.7)} C${f(w * .28)},${f(-h * 2.2)} ${f(w * .22)},${f(-J * .6)} ${f(w * .2)},${f(-J)}Z" fill="url(#sbJ)" stroke="#16120e" stroke-width="${f(u * .008)}"/>`;
+  let poils = '';
+  for (let i = 0; i < 26; i++) { const k = r(), px = (k - .5) * w * .7, py = -J + r() * (J - h * 1.6); poils += `<path d="M${f(px)},${f(py)} q${f((r() - .5) * w * .1)},${f(h * .12)} ${f((r() - .5) * w * .08)},${f(h * (.15 + r() * .15))}" stroke="${r() < .5 ? '#3a342c' : '#9a9284'}" stroke-width="${f(u * .005)}" fill="none" opacity=".8"/>`; }
+  // fanons : longs poils sales qui retombent sur la couronne
+  let fanons = '';
+  for (let i = 0; i < 48; i++) { const k = r(), px = lerp(-w * .6, w * .6, k), L = h * (.25 + r() * .55), sw = (r() - .5) * w * .25;
+    fanons += `<path d="M${f(px * .8)},${f(-h * 1.75)} Q${f(px + sw)},${f(-h * 1.45)} ${f(px * 1.1 + sw * 1.6)},${f(-h * 1.65 + L * 1.2)}" stroke="${['#2a241e', '#4a4034', '#1a1612', '#7a6e5e', '#121010'][i % 5]}" stroke-width="${f(u * (.003 + r() * .006))}" stroke-linecap="round" fill="none"/>`; }
+  // corne : vue de 3/4 face, s'évase vers le sol, pince arrondie, bord ébréché
+  let bord = ''; for (let i = 0; i <= 10; i++) { const k = i / 10; bord += ` L${f(lerp(w * .84, -w * .84, k))},${f(-(i % 3 === 1 ? .03 : 0) * h - r() * .03 * h)}`; }
+  const corne = `M${f(-w * .56)},${f(-h * 1.2)} Q0,${f(-h * 1.32)} ${f(w * .56)},${f(-h * 1.2)} C${f(w * .66)},${f(-h * .8)} ${f(w * .8)},${f(-h * .3)} ${f(w * .84)},0${bord} C${f(-w * .8)},${f(-h * .3)} ${f(-w * .66)},${f(-h * .8)} ${f(-w * .56)},${f(-h * 1.2)}Z`;
+  let stries = '';
+  for (let i = 1; i < 9; i++) { const k = i / 9, xa = lerp(-w * .55, w * .55, k), xb = lerp(-w * .82, w * .82, k); stries += `<path d="M${f(xa)},${f(-h * 1.22)} L${f(xb)},0" stroke="#000" stroke-width="${f(u * .004)}" opacity=".45"/>`; }
+  for (let i = 1; i < 4; i++) stries += `<path d="M${f(-w * (.62 + i * .09))},${f(-h * (1 - i * .24))} Q0,${f(-h * (1.08 - i * .24))} ${f(w * (.62 + i * .09))},${f(-h * (1 - i * .24))}" stroke="#000" stroke-width="${f(u * .005)}" fill="none" opacity=".35"/>`;
+  const fente = `<path d="M${f(w * .15)},${f(-h * 1.05)} l${f(w * .04)},${f(h * .3)} l${f(-w * .05)},${f(h * .25)} l${f(w * .06)},${f(h * .3)} l${f(-w * .02)},${f(h * .2)}" stroke="#000" stroke-width="${f(u * .01)}" fill="none"/>`;
+  return `<g transform="translate(${f(x)},${f(y)}) scale(${s},1)">${d}
+    <ellipse cx="0" cy="${f(h * .02)}" rx="${f(w * 1.25)}" ry="${f(h * .14)}" fill="#000" opacity=".6" filter="url(#sbF)"/>
+    ${jambe}${poils}
+    <circle cx="${f(-w * .12)}" cy="${f(-h * 1.45)}" r="${f(w * .09)}" fill="#5a0e0a" opacity=".8"/><path d="M${f(-w * .12)},${f(-h * 1.4)} q${f(w * .02)},${f(h * .3)} 0,${f(h * .5)}" stroke="#4a0806" stroke-width="${f(u * .008)}" opacity=".8"/>
+    <path d="${corne}" fill="url(#sbC)" stroke="#030202" stroke-width="${f(u * .01)}"/>${stries}${fente}
+    <path d="M${f(-w * .45)},${f(-h * .95)} C${f(-w * .6)},${f(-h * .6)} ${f(-w * .75)},${f(-h * .3)} ${f(-w * .8)},${f(-h * .08)}" stroke="#d8d0c4" stroke-width="${f(u * .016)}" stroke-linecap="round" fill="none" opacity=".35"/>
+    <path d="M${f(-w * .84)},${f(-h * .12)} Q0,${f(-h * .02)} ${f(w * .84)},${f(-h * .12)} L${f(w * .84)},0 L${f(-w * .84)},0Z" fill="#4a3a28" opacity=".55"/>
+    ${fanons}</g>`;
 }
 
 module.exports = { femmeBled, sabot };

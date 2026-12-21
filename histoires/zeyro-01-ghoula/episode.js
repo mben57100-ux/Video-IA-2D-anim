@@ -251,18 +251,70 @@ function regle(n, titre, sous, k, etat, ke = 0) {
     <text x="120" y="232" font-family="Inter Display, Inter" font-weight="700" font-size="44" fill="${rouge ? '#ff6a6a' : '#c8c8d0'}">${sous}</text>
     ${etat ? `<g transform="translate(0,150)">${tampon(etat === 'ok', ke)}</g>` : ''}</g>`;
 }
+// petit HUD de score (barre VS métal) — o: y, s, op, clign
 function score(z, l, o = {}) {
   const y = o.y ?? 120, s = o.s ?? 1, cl = o.clign ?? 1;
   return `<g transform="translate(540,${y}) scale(${f(s)})" opacity="${f(o.op ?? 1)}">
-    <rect x="-420" y="-70" width="840" height="140" rx="26" fill="#08080c" opacity=".9" stroke="#ffffff" stroke-opacity=".25" stroke-width="4"/>
-    <rect x="-420" y="-70" width="300" height="140" rx="26" fill="#d8641a"/><rect x="120" y="-70" width="300" height="140" rx="26" fill="#b01010"/>
-    <text x="-270" y="18" text-anchor="middle" ${FONT} font-size="54" fill="#fff">ZEYRO</text>
-    <text x="270" y="18" text-anchor="middle" ${FONT} font-size="46" fill="#fff">LÉGENDES</text>
-    <text x="0" y="34" text-anchor="middle" ${FONT} font-size="104" fill="#fff" opacity="${f(cl)}">${z} – ${l}</text></g>`;
+    <defs>${C.lineaire('hsO', [[0, '#ffb04a'], [1, '#b8460a']])}${C.lineaire('hsR', [[0, '#ff3a3a'], [1, '#7a0606']])}${C.lineaire('hsM', [[0, '#ffffff'], [.5, '#d6d8de'], [.52, '#9a9ca6'], [1, '#f4f4f8']])}</defs>
+    <path d="M-500,-62 L-40,-62 L-80,62 L-500,62Z" fill="#000" opacity=".5" transform="translate(6,10)"/><path d="M40,-62 L500,-62 L500,62 L80,62Z" fill="#000" opacity=".5" transform="translate(6,10)"/>
+    <path d="M-500,-62 L-40,-62 L-80,62 L-500,62Z" fill="url(#hsO)" stroke="#fff" stroke-opacity=".55" stroke-width="4"/>
+    <path d="M40,-62 L500,-62 L500,62 L80,62Z" fill="url(#hsR)" stroke="#fff" stroke-opacity=".55" stroke-width="4"/>
+    <text x="-470" y="20" ${FONT} font-size="52" fill="#fff" letter-spacing="2">ZEYRO</text>
+    <text x="470" y="20" text-anchor="end" ${FONT} font-size="46" fill="#fff" letter-spacing="1">LÉGENDES</text>
+    <g opacity="${f(cl)}"><text x="-150" y="38" text-anchor="middle" ${FONT} font-size="112" fill="url(#hsM)" stroke="#000" stroke-width="8" paint-order="stroke">${z}</text>
+    <text x="150" y="38" text-anchor="middle" ${FONT} font-size="112" fill="url(#hsM)" stroke="#000" stroke-width="8" paint-order="stroke">${l}</text></g>
+    <g transform="rotate(45)"><rect x="-46" y="-46" width="92" height="92" fill="#0a0a0e" stroke="#fff" stroke-width="5"/></g>
+    <text x="0" y="17" text-anchor="middle" ${FONT} font-style="italic" font-size="50" fill="#fff">VS</text></g>`;
 }
-function bouton(t, k) {
+
+// grand écran VS (générique de début et tableau final)
+// o: z, l (score affiché), slam (instant où le dernier chiffre tombe), perdant ('z'|'l'|null), id
+function ecranVS(t, t0, o = {}) {
+  const id = o.id || 'vs', k = easeOut(k01(t, t0, t0 + .32)), q = Math.floor(t * 30);
+  const sl = o.slam ?? -1, ds = t - sl, slamK = sl > 0 && ds >= 0 ? easeOut(k01(ds, 0, .16)) : 1;
+  const sh = (1 - k01(t, t0 + .28, t0 + .6)) * 16 + (sl > 0 && ds >= 0 ? (1 - k01(ds, 0, .45)) * 26 : 0);
+  const jx = (hash(q, 11) * 2 - 1) * sh, jy = (hash(q, 12) * 2 - 1) * sh;
+  // couture diagonale : (0,1130) → (1080,790)
+  const yS = x => 1130 - x * 340 / 1080;
+  const offH = (1 - k) * 1300;
+  const defs = `<defs>${C.lineaire(id + 'o', [[0, '#ff9a2a'], [.55, '#c2440a'], [1, '#3a0e02']])}${C.lineaire(id + 'r', [[0, '#3a0000'], [.45, '#a00a0a'], [1, '#ff2a2a']])}
+    ${C.lineaire(id + 'm', [[0, '#ffffff'], [.48, '#e2e4ea'], [.5, '#8a8c96'], [.75, '#d0d2da'], [1, '#ffffff']])}
+    <clipPath id="${id}cH"><path d="M0,0 H1080 V${yS(1080)} L0,${yS(0)}Z"/></clipPath><clipPath id="${id}cB"><path d="M0,${yS(0)} L1080,${yS(1080)} V1920 H0Z"/></clipPath>
+    <filter id="${id}gr" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values=".12"/><feComponentTransfer><feFuncR type="linear" slope=".7"/><feFuncG type="linear" slope=".7"/><feFuncB type="linear" slope=".8"/></feComponentTransfer></filter>
+    ${C.flou(id + 'gl', 14)}</defs>`;
+  // rayures de vitesse dans chaque moitié
+  const raies = (n, sd, col) => Array.from({ length: n }, (_, i) => { const yy = hash(i, sd) * 1920, w = 2 + hash(i, sd + 1) * 8, xx = ((t * (900 + hash(i, sd + 2) * 900) + hash(i, sd + 3) * 2000) % 2400) - 600; return `<rect x="${f(xx)}" y="${f(yy)}" width="${f(200 + hash(i, sd + 4) * 400)}" height="${f(w)}" fill="${col}" opacity="${f(.06 + hash(i, sd + 5) * .14)}" transform="rotate(-17.5 540 960)"/>`; }).join('');
+  const zPerd = o.perdant === 'z' && ds > .1, lPerd = o.perdant === 'l' && ds > .1;
+  const zey = lum(id + 'zl', heros(420, 1200, 1.85, t, { id: 90, vue: 'buste', expr: zPerd ? 'inquiet' : 'narquois', regard: [.4, .1] }), { teinte: [1, .92, .86], rim: '#ffd090', dx: 9 });
+  const gho = lum(id + 'gl2', ghoula(640, 2240, 2.0, t, { id: 91, vue: 'buste', open: lPerd ? .2 : .55 + .15 * Math.sin(t * 3), tremble: .4, mains: true, clignote: .5 }), { teinte: [.95, .9, .95], rim: '#ff5a5a', dx: -10 });
+  const haut = `<g transform="translate(${f(-offH)},0)" clip-path="url(#${id}cH)"><rect width="1080" height="1920" fill="url(#${id}o)"/>${raies(18, 20, '#fff')}
+    <text x="1040" y="${f(yS(1040) - 40)}" text-anchor="end" ${FONT} font-size="150" fill="#000" opacity=".18" transform="rotate(-17.5 1040 ${f(yS(1040) - 40)})">ZEYRO</text>
+    <g ${zPerd ? `filter="url(#${id}gr)"` : ''}>${zey}</g>
+    <text x="60" y="330" ${FONT} font-size="140" fill="#fff" stroke="#000" stroke-width="12" paint-order="stroke" letter-spacing="3" transform="rotate(-6 60 330)">ZEYRO</text>
+    <text x="68" y="400" ${FONT} font-size="40" fill="#ffe6c0" letter-spacing="8" transform="rotate(-6 60 330)">LE BLASÉ</text></g>`;
+  const bas = `<g transform="translate(${f(offH)},0)" clip-path="url(#${id}cB)"><rect width="1080" height="1920" fill="url(#${id}r)"/>${raies(18, 40, '#000')}
+    <g ${lPerd ? `filter="url(#${id}gr)"` : ''}>${gho}</g>
+    <text x="1010" y="1870" text-anchor="end" ${FONT} font-size="120" fill="#fff" stroke="#000" stroke-width="12" paint-order="stroke" letter-spacing="2" transform="rotate(-6 1010 1870)">LA GHOULA</text>
+    <text x="1010" y="1770" text-anchor="end" ${FONT} font-size="36" fill="#ffc0c0" letter-spacing="8" transform="rotate(-6 1010 1870)">LÉGENDE D'ALGÉRIE</text></g>`;
+  // couture lumineuse + braises
+  const ok = k01(t, t0 + .2, t0 + .4);
+  const couture = `<g opacity="${f(ok)}"><path d="M-20,${f(yS(-20))} L1100,${f(yS(1100))}" stroke="#fff6d0" stroke-width="40" filter="url(#${id}gl)" opacity=".8"/>
+    <path d="M-20,${f(yS(-20))} L1100,${f(yS(1100))}" stroke="#fff" stroke-width="9"/></g>`
+    + Array.from({ length: 46 }, (_, i) => { const a = hash(i, 61), x = a * 1080, life = ((t * (.5 + hash(i, 62)) + hash(i, 63)) % 1), yy = yS(x) - life * (200 + hash(i, 64) * 500) * (hash(i, 65) > .5 ? 1 : -1); return `<circle cx="${f(x + Math.sin(t * 3 + i) * 12)}" cy="${f(yy)}" r="${f(2 + hash(i, 66) * 5)}" fill="${hash(i, 67) > .5 ? '#ffd27a' : '#ff5a2a'}" opacity="${f(ok * (1 - life))}"/>`; }).join('');
+  // bloc central : VS + score métal
+  const cy = yS(540), ap = easeOut(k01(t, t0 + .25, t0 + .45));
+  const chiffre = (v, x, slam) => { const sc = slam ? lerp(2.6, 1, slamK) : 1; return `<g transform="translate(${x},70) scale(${f(sc)})"><text x="0" y="0" text-anchor="middle" ${FONT} font-size="190" fill="#000" opacity=".55" transform="translate(8,12)">${v}</text><text x="0" y="0" text-anchor="middle" ${FONT} font-size="190" fill="url(#${id}m)" stroke="#111" stroke-width="10" paint-order="stroke">${v}</text></g>`; };
+  const centre = `<g transform="translate(540,${f(cy)}) rotate(-17.5) scale(${f(ap)})">
+    <path d="M-330,-120 L330,-120 L290,120 L-370,120Z" fill="#07070a" opacity=".92" stroke="#fff" stroke-opacity=".7" stroke-width="5"/>
+    ${chiffre(o.z ?? 0, -205, o.slamSur === 'z')}${chiffre(o.l ?? 0, 205, o.slamSur === 'l')}
+    <g transform="rotate(17.5)"><circle r="92" fill="#fff"/><circle r="80" fill="#0a0a0e"/><text x="0" y="30" text-anchor="middle" ${FONT} font-style="italic" font-size="92" fill="#fff">VS</text></g></g>`;
+  const ep = o.ep ? `<g opacity="${f(k01(t, t0 + .4, t0 + .6))}" transform="translate(540,${f(cy + 250)}) rotate(-6)"><rect x="-260" y="-44" width="520" height="80" rx="8" fill="#fff"/><text x="0" y="16" text-anchor="middle" ${FONT} font-size="48" fill="#000" letter-spacing="2">${o.ep}</text></g>` : '';
+  const logo = `<g opacity="${f(k01(t, t0 + .3, t0 + .5))}"><text x="540" y="120" text-anchor="middle" ${FONT} font-size="44" fill="#fff" letter-spacing="4" opacity=".9">ZEYRO <tspan font-style="italic" fill="#ffd27a">vs</tspan> LES LÉGENDES</text></g>`;
+  return `${defs}<rect width="1080" height="1920" fill="#000"/><g transform="translate(${f(jx)},${f(jy)})">${haut}${bas}${couture}${centre}${ep}</g>${logo}`;
+}
+function bouton(t, k, y = 1240) {
   const p = 1 + .06 * Math.sin(t * 9);
-  return `<g transform="translate(540,1240) scale(${f(easeOut(k) * p)})">
+  return `<g transform="translate(540,${y}) scale(${f(easeOut(k) * p)})">
     <rect x="-430" y="-80" width="860" height="160" rx="80" fill="#fe2c55"/>
     <path d="M-350,-34 h96 a24,24 0 0 1 24,24 v52 a24,24 0 0 1 -24,24 h-50 l-30,28 v-28 h-16 a24,24 0 0 1 -24,-24 v-52 a24,24 0 0 1 24,-24Z" fill="#fff"/>
     <circle cx="-322" cy="8" r="8" fill="#fe2c55"/><circle cx="-298" cy="8" r="8" fill="#fe2c55"/><circle cx="-274" cy="8" r="8" fill="#fe2c55"/>
@@ -270,13 +322,12 @@ function bouton(t, k) {
     <text x="40" y="50" text-anchor="middle" ${FONT} font-size="50" fill="#fff">PROCHAINE LÉGENDE</text></g>`;
 }
 
-// sous-titres : 1 à 3 mots, mot prononcé en jaune, mots-clés en rouge, couleur par voix
-const CLE = /^(ghoula|zeyro|zeyroooo|sabots?|coup|maman|coeur|regles?|minuit|pelle|deux|zero|legendes|clac|tranquille|ane|pieds|voix|une?|trois|seule?|frappe|the|promo|rangee|frappee|vue|lyon|villages|algerie|aaaaaaaah)$/;
+// sous-titres style chaîne Zeyro' : 2 mots, MAJUSCULES très grasses, mot déjà dit blanc, mot à venir gris, ombre douce
 const CHUNKS = (() => {
   const out = []; let cur = null;
   for (const w of TL.words) {
     if (!/[a-zA-Z0-9À-ÿ]/.test(w.w)) continue;
-    const fin = cur && (cur.mots.length >= 3 || cur.clip !== w.clip || cur.mots.reduce((a, m) => a + m.w.length, 0) + w.w.length > 17 || /[.!?…,]$/.test(cur.mots[cur.mots.length - 1].w));
+    const fin = cur && (cur.mots.length >= 2 || cur.clip !== w.clip || cur.mots.reduce((a, m) => a + m.w.length, 0) + w.w.length > 14 || /[.!?…,]$/.test(cur.mots[cur.mots.length - 1].w));
     if (!cur || fin) { cur = { clip: w.clip, mots: [] }; out.push(cur); }
     cur.mots.push(w);
   }
@@ -284,14 +335,22 @@ const CHUNKS = (() => {
   return out;
 })();
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-function sousTitres(t, y = 1330) {
+function sousTitres(t, y = 1150) {
   const c = CHUNKS.find(c => t >= c.t0 && t < c.t1); if (!c) return '';
-  const v = c.clip[0], cri = c.clip === 'G1' || c.clip === 'G7' || c.clip === 'G4';
-  const base = v === 'G' ? '#ff4a4a' : v === 'M' ? '#ffd9a8' : '#ffffff';
-  const nch = c.mots.reduce((a, m) => a + m.w.length + 1, 0), fs = Math.min(cri ? 112 : 84, 1500 / nch), pop = 1 + .18 * (1 - easeOut(k01(t, c.t0, c.t0 + .12)));
-  const q = Math.floor(t * 30), sx = cri ? (hash(q, 5) * 2 - 1) * 10 : 0, sy = cri ? (hash(q, 6) * 2 - 1) * 8 : 0;
-  const spans = c.mots.map(m => { const actif = t >= m.t0 - .03 && t < m.t1 + .05, cle = CLE.test(norm(m.w)); const col = actif ? (v === 'G' ? '#ffffff' : '#ffd400') : cle ? (v === 'G' ? '#ff1a1a' : '#ff3b3b') : base; return `<tspan fill="${col}">${esc(m.w.toUpperCase().replace(/…/g, '…'))}</tspan>`; }).join(' ');
-  return `<g transform="translate(${f(540 + sx)},${f(y + sy)}) scale(${f(pop)})"><text x="0" y="0" text-anchor="middle" ${FONT} font-size="${fs}" stroke="#000" stroke-width="${cri ? 18 : 14}" stroke-linejoin="round" paint-order="stroke" letter-spacing="1">${spans}</text></g>`;
+  const cri = c.clip === 'G1' || c.clip === 'G7' || c.clip === 'G4';
+  const txt = m => esc(m.w.toUpperCase().replace(/[«»"]/g, '').trim());
+  const nch = c.mots.reduce((a, m) => a + txt(m).length + 1, 0), fs = Math.min(cri ? 150 : 128, 1700 / Math.max(1, nch));
+  const pop = 1 + .07 * (1 - easeOut(k01(t, c.t0, c.t0 + .1)));
+  const q = Math.floor(t * 30), sx = cri ? (hash(q, 5) * 2 - 1) * 8 : 0, sy = cri ? (hash(q, 6) * 2 - 1) * 6 : 0;
+  const spans = c.mots.map(m => `<tspan fill="url(#${t >= m.t0 - .03 ? 'stB' : 'stG'})">${txt(m)}</tspan>`).join(' ');
+  const defs = `<defs><linearGradient id="stB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f4f4f6"/><stop offset="1" stop-color="#c9c9d0"/></linearGradient>
+    <linearGradient id="stG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b4b4bc"/><stop offset="1" stop-color="#6e6e78"/></linearGradient>
+    <filter id="stO" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="9"/></filter></defs>`;
+  const base = `x="0" y="0" text-anchor="middle" font-family="Inter Display, Inter" font-weight="900" font-size="${f(fs)}" letter-spacing="-1"`;
+  return `${defs}<g transform="translate(${f(540 + sx)},${f(y + sy)}) scale(${f(pop)})">
+    <text ${base} y="10" fill="#000" opacity=".75" filter="url(#stO)">${c.mots.map(txt).join(' ')}</text>
+    <text ${base} fill="none" stroke="#000" stroke-opacity=".55" stroke-width="5" stroke-linejoin="round">${c.mots.map(txt).join(' ')}</text>
+    <text ${base}>${spans}</text></g>`;
 }
 
 // =====================================================================
@@ -306,7 +365,7 @@ const PLANS = [
     const t0 = -.1, e = C.effetsScreamer(t, t0);
     const fond = `<rect width="1080" height="1920" fill="#020204"/>${D.scene('desert', t, { x: 0, y: 1.6, z: 0, f: 1100, cy: 1000, focus: 3, ouverture: 1 }, { id: 'a', acteurs: [] })}`;
     const recul = easeIn(k01(t, 1.2, 1.75)), op = 1 - k01(t, 1.55, 1.75);
-    const g = lum('g1l', ghoula(540, 2080, 2.05, t, { id: 1, vue: 'buste', screamer: t0, open: .7 + parle(t, 'G1') * .3, tremble: .8, mains: true }), { teinte: [.9, .95, 1.1], rim: '#ffffff', dx: -10 });
+    const g = lum('g1l', ghoula(540, 2080, 2.05, t, { id: 1, vue: 'buste', clignote: .6, screamer: t0, open: .7 + parle(t, 'G1') * .3, tremble: .8, mains: true }), { teinte: [.9, .95, 1.1], rim: '#ffffff', dx: -10 });
     return { c: fond + `<rect width="1080" height="1920" fill="#000" opacity=".55"/><g opacity="${f(op)}">${zoomSur(g, 540, 900, 1 - recul * .7)}</g>`, fx: { ...e, chroma: Math.max(e.chroma, 6 * (1 - k01(t, .8, 1.6))) } };
   }],
   // ---- N1 : grue désert → Zeyro de dos sur la crête
@@ -314,25 +373,11 @@ const PLANS = [
     const k = k01(t, A('N1'), A('TITRE')), e = easeInOut(k);
     const cam = D.epaule({ x: lerp(-.6, .1, e), y: lerp(5.5, 1.75, e), z: lerp(-4, -.2, e), f: 1150, cy: lerp(420, 980, e), focus: 5, ouverture: .9 }, t, .5);
     const X = .25, Y = D.hauteurDune(0, X) - .05;
-    const acteurs = [ZEY({ X, Z: 5, Y, refPx: D.REF.zeyroDos, souffle: [.05, 1], rendu: (x, y, s) => heros(x, y, s, t, { id: 2, vue: 'dos', pose: 0 }) })];
+    const acteurs = [ZEY({ X, Z: 5, Y, refPx: D.REF.zeyroDos, souffle: [.05, 1], rendu: (x, y, s) => heros(x, y, s, t, { id: 2, vue: 'dos', lampe: false, pose: 0 }) })];
     return { c: D.scene('desert', t, cam, { id: 'b', acteurs }), zoom: .02 * k };
   }],
-  // ---- TITRE : générique-éclair
-  [A('TITRE'), t => {
-    const k = k01(t, A('TITRE'), A('TITRE') + .25), sl = easeOut(k), q = Math.floor(t * 30);
-    const sh = (1 - k01(t, A('TITRE') + .2, A('TITRE') + .6)) * 14;
-    const fond = `<defs>${C.radial('tg', [[0, '#6a0a0a'], [.6, '#1a0204'], [1, '#000']], { cx: .5, cy: .45, r: .8 })}</defs><rect width="1080" height="1920" fill="url(#tg)"/>`
-      + D.scene('desert', t, { x: 0, y: 1.2, z: 0, f: 1100, cy: 1250, focus: 30, ouverture: .5 }, { id: 'c', acteurs: [] }).replace(/^/, '<g opacity=".35">') + '</g>';
-    const titre = `<g transform="translate(${f((hash(q, 1) * 2 - 1) * sh)},${f((hash(q, 2) * 2 - 1) * sh)})">
-      <g transform="translate(540,760) scale(${f(lerp(2.4, 1, sl))})" opacity="${f(clamp(k * 3, 0, 1))}">
-        <text x="0" y="0" text-anchor="middle" ${FONT} font-size="190" fill="#ff7a1a" stroke="#000" stroke-width="16" paint-order="stroke" letter-spacing="4">ZEYRO</text>
-        <text x="0" y="120" text-anchor="middle" ${FONT} font-style="italic" font-size="96" fill="#fff" stroke="#000" stroke-width="12" paint-order="stroke">vs</text>
-        <text x="0" y="250" text-anchor="middle" ${FONT} font-size="122" fill="#ff2020" stroke="#000" stroke-width="14" paint-order="stroke">LES LÉGENDES</text></g>
-      <g opacity="${f(k01(t, A('TITRE') + .3, A('TITRE') + .5))}"><rect x="200" y="1110" width="680" height="96" rx="12" fill="#fff"/>
-        <text x="540" y="1178" text-anchor="middle" ${FONT} font-size="58" fill="#000">ÉP. 1 : LA GHOULA</text></g>
-      ${score(0, 0, { y: 1380, s: .8, op: k01(t, A('TITRE') + .5, A('TITRE') + .7) })}</g>`;
-    return { c: fond + titre, fx: { flash: t < A('TITRE') + 2 / 30 ? .9 : 0 }, sansSous: true };
-  }],
+  // ---- TITRE : écran VS
+  [A('TITRE'), t => ({ c: ecranVS(t, A('TITRE'), { id: 'vt', z: 0, l: 0, ep: 'ÉP. 1' }), fx: { flash: t < A('TITRE') + 2 / 30 ? .9 : 0 }, sansSous: true })],
   // ---- Z1 : zoom lent jusqu'au gros plan, paupières lourdes, sourire en coin
   [A('Z1'), t => {
     const k = k01(t, A('Z1'), A('N2')), tq = W('Z1', 'tranquille');
@@ -376,7 +421,7 @@ const PLANS = [
     }
     const k = k01(t, A('M1'), bl);
     const meme = lum('m1m', femmeBled(540, 1590, 1.3, t, { id: 6, age: 'vieille', expr: 'serieuse', parle: parle(t, 'M1'), regard: [-.3, 0] }), { teinte: [1, .88, .76], rim: '#ffd890', dx: 6, op: .8 });
-    const zd = flouG('m1f', 7, lum('m1zl', heros(190, 3150, 1.7, t, { id: 7, vue: 'dos', pose: 0 }), { teinte: [.55, .45, .45], rim: '#ffb070', dx: 9 }));
+    const zd = flouG('m1f', 7, lum('m1zl', heros(190, 3150, 1.7, t, { id: 7, vue: 'dos', lampe: false, pose: 0 }), { teinte: [.55, .45, .45], rim: '#ffb070', dx: 9 }));
     return { c: zoomSur(porteMeme(t, 'crepuscule', meme, { id: 1 }) + zd, 540, 1000, 1.02 + k * .06) };
   }],
   // ---- N6 : la dune de nuit → vue 1re personne : le téléphone levé, 1 barre ; G2 : mise au point qui bascule sur la silhouette
@@ -386,7 +431,7 @@ const PLANS = [
       const k = k01(t, A('N6'), sw);
       const cam = D.epaule({ x: lerp(-1.6, -1.1, k), y: 1.1, z: lerp(-.5, .3, k), f: 1100, cy: 1080, focus: 5, ouverture: .9 }, t, .5);
       const X = .25, Y = D.hauteurDune(0, X) - .05;
-      return { c: D.scene('desert', t, cam, { id: 'i', acteurs: [ZEY({ X, Z: 5, Y, refPx: D.REF.zeyroDos, rendu: (x, y, s) => heros(x, y, s, t, { id: 8, vue: 'dos', pose: 0 }) })] }) };
+      return { c: D.scene('desert', t, cam, { id: 'i', acteurs: [ZEY({ X, Z: 5, Y, refPx: D.REF.zeyroDos, rendu: (x, y, s) => heros(x, y, s, t, { id: 8, vue: 'dos', lampe: false, pose: 0 }) })] }) };
     }
     // vue 1re personne (continue pendant G2)
     const fp = k01(t, A('G2') + .2, A('G2') + 1.4), foc = lerp(.5, 9, easeInOut(fp));
@@ -441,7 +486,7 @@ const PLANS = [
     if (t < t0) {
       const d = easeIn(k01(t, A('G4'), t0));
       c += zoomSur(lum('g4f', femmeBled(540, 1960, 2.55, t, { id: 15, age: 'jeune', vent: 1, dechire: d, tremble: .6 }), NUIT), 540, 860, 1.12 + d * .25, -8);
-    } else c += `<rect width="1080" height="1920" fill="#000" opacity=".5"/>` + lum('g4g', ghoula(540, 2080, 2.05, t, { id: 16, vue: 'buste', screamer: t0, open: .6 + parle(t, 'G4') * .4, tremble: .6, mains: true }), { teinte: [.85, .9, 1.1], rim: '#fff', dx: -10 });
+    } else c += `<rect width="1080" height="1920" fill="#000" opacity=".5"/>` + lum('g4g', ghoula(540, 2080, 2.05, t, { id: 16, vue: 'buste', clignote: .6, screamer: t0, open: .6 + parle(t, 'G4') * .4, tremble: .6, mains: true }), { teinte: [.85, .9, 1.1], rim: '#fff', dx: -10 });
     return { c, fx: e };
   }],
   // ---- N9 : elle fonce / il marche → les mains attrapent la pelle → elle bondit → CLANG
@@ -449,11 +494,13 @@ const PLANS = [
     const tp = W('N9', 'une') - .15, ts = W('N9', 'seul') - .2, ti = W('N9', 'coup');
     if (t < tp) {
       const k = k01(t, A('N9'), tp);
-      const cam = D.epaule({ x: .05, y: 1.25, z: 0, f: 1100, cy: 980, focus: 3.5, ouverture: .9 }, t, 1.2);
-      const m = easeIn(k), Zg = lerp(5.3, 3.4, m), Yg = lerp(D.hauteurDune(0, .4) - .12, 0, clamp(m * 2.2, 0, 1));
+      // caméra basse, la Ghoula est visible dès la 1re image (devant la dune) et avance par à-coups d'araignée
+      const cam = D.epaule({ x: .1, y: .7, z: lerp(0, .3, k), f: 1100, cy: 1060, focus: 3.2, ouverture: .9 }, t, 1.1);
+      const sacc = x => { const n = 4, i = Math.floor(x * n), r = x * n - i; return (i + easeInOut(clamp(r * 1.8, 0, 1))) / n; };
+      const m = sacc(k), Zg = lerp(4.4, 2.9, m), Xg = lerp(.5, -.15, m) + Math.sin(t * 7) * .02;
       const acteurs = [
-        { X: .4, Z: Zg, Y: Yg, hauteur: .55, refPx: D.REF.ghoula4, largeur: .7, rendu: (x, y, s) => ghoula(x, y, s, t * 1.8, { id: 17, vue: 'quatrePattes', open: .7, tremble: .5 }) },
-        ZEY({ X: -.4, Z: lerp(2.0, 2.5, k), refPx: D.REF.zeyroDos, rendu: (x, y, s) => heros(x, y, s, t, { id: 18, vue: 'dos', pose: Math.floor(t * 10) % 8 }) })];
+        { X: Xg, Z: Zg, Y: 0, hauteur: .55, refPx: D.REF.ghoula4, largeur: .7, rendu: (x, y, s) => `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(160 * s)}" ry="${f(22 * s)}" fill="#000" opacity=".45"/>` + ghoula(x, y, s, t * 1.8, { id: 17, vue: 'quatrePattes', open: .7, tremble: .5, clignote: .7 }) },
+        ZEY({ X: -.45, Z: lerp(2.0, 2.4, k), refPx: D.REF.zeyroDos, rendu: (x, y, s) => heros(x, y, s, t, { id: 18, vue: 'dos', pose: Math.floor(t * 10) % 8, lampe: false }) })];
       return { c: D.scene('desert', t, cam, { id: 'q', acteurs }) };
     }
     if (t < ts) {   // vue 1re personne : la pelle
@@ -466,7 +513,7 @@ const PLANS = [
     // elle bondit vers la caméra → impact
     const kb = easeIn(k01(t, ts, ti)), fige = t >= ti, tf = fige ? ti : t;
     let c = fondDesert(tf, 's', 0, 1000) + `<rect width="1080" height="1920" fill="#000" opacity=".3"/>`;
-    c += zoomSur(lum('n9g', ghoula(540, 2000, 1.7, tf, { id: 19, vue: 'buste', open: .9, mains: true, tremble: .6 }), NUIT), 540, 900, lerp(.45, 1.45, kb) * (fige ? 1 + (t - ti) * .15 : 1));
+    c += zoomSur(lum('n9g', ghoula(540, 2000, 1.7, tf, { id: 19, vue: 'buste', clignote: .6, open: .9, mains: true, tremble: .6 }), NUIT), 540, 900, lerp(.45, 1.45, kb) * (fige ? 1 + (t - ti) * .15 : 1));
     if (fige) {
       const d = t - ti;
       c += `<g opacity="${f(1 - k01(d, .5, .9))}">${Array.from({ length: 28 }, (_, i) => { const a = i / 28 * Math.PI * 2 + hash(i, 3), r0 = 220 + hash(i, 4) * 120; return `<path d="M${f(540 + Math.cos(a) * r0)},${f(820 + Math.sin(a) * r0)} L${f(540 + Math.cos(a) * 1400)},${f(820 + Math.sin(a) * 1400)}" stroke="#fff" stroke-width="${f(4 + hash(i, 5) * 10)}" opacity=".7"/>`; }).join('')}</g>`;
@@ -481,14 +528,14 @@ const PLANS = [
     const k = k01(t, A('G5'), A('Z4'));
     let sol = `<defs>${C.radial('sb', [[0, '#3a4266'], [.6, '#1a1e34'], [1, '#05060c']], { cx: .3, cy: .25, r: 1 })}</defs><rect width="1080" height="1920" fill="url(#sb)"/>`;
     for (let i = 0; i < 26; i++) sol += `<path d="M-50,${f(i * 80 + 20)} ${Array.from({ length: 12 }, (_, j) => `Q${f(j * 100 + 50)},${f(i * 80 + 20 + Math.sin(i + j) * 18)} ${f(j * 100 + 100)},${f(i * 80 + 20 + Math.sin(i * 1.3 + j * .7) * 10)}`).join(' ')}" stroke="#6a78a8" stroke-width="3" fill="none" opacity=".25"/>`;
-    const g = lum('g5l', ghoula(540, 2150, 2.2, t, { id: 20, vue: 'buste', mains: true, open: .25 + parle(t, 'G5') * .55, tremble: .35, penche: -12, regard: [0, -1] }), NUIT);
+    const g = lum('g5l', ghoula(540, 2150, 2.2, t, { id: 20, vue: 'buste', clignote: .6, mains: true, open: .25 + parle(t, 'G5') * .55, tremble: .35, penche: -12, regard: [0, -1] }), NUIT);
     return { c: zoomSur(sol + `<ellipse cx="560" cy="1700" rx="520" ry="200" fill="#000" opacity=".4"/>` + lum('g5p', pelle(220, 1250, 1.1, -60, { id: 4, sale: true }), NUIT) + g, 540, 1100, 1.15 - k * .12) };
   }],
   // ---- Z4 : contre-plongée sur Zeyro, il jette la pelle → RÈGLE 3 ✔
   [A('Z4'), t => {
     const k = k01(t, A('Z4'), A('N10')), lance = A('Z4') + .5, ok = W('Z4', 'fois');
     const cam = D.epaule({ x: 0, y: .25, z: lerp(-.2, .2, k), f: 1000, cy: 1560, roll: -5, focus: 2, ouverture: .9 }, t, .4);
-    const acteurs = [ZEY({ X: -.05, Z: 1.45, refPx: D.REF.zeyroPied, souffle: [.06, 1], rendu: (x, y, s) => heros(x, y, s, t, { id: 21, vue: 'pied', expr: 'blase', poches: t > lance + .3, parle: parle(t, 'Z4'), regard: [.4, -.3] }) })];
+    const acteurs = [ZEY({ X: -.05, Z: 1.45, refPx: D.REF.zeyroPied, souffle: [.06, 1], rendu: (x, y, s) => heros(x, y, s, t, { id: 21, vue: 'pied', lampe: false, expr: 'blase', poches: t > lance + .3, parle: parle(t, 'Z4'), regard: [.4, -.3] }) })];
     let c = D.scene('desert', t, cam, { id: 't', acteurs });
     if (t > lance) { const d = t - lance; c += lum('z4p', pelle(600 + d * 700, 900 - d * 900 + d * d * 500, .9, d * 720, { id: 5, sale: true }), NUIT); }
     return { c, ui: regle(3, 'UN SEUL COUP', 'Il a pas frappé deux fois.', k01(t, ok - .2, ok + .05), 'ok', k01(t, ok + .2, ok + .45)) };
@@ -497,7 +544,7 @@ const PLANS = [
   [A('N10'), t => {
     const k = k01(t, A('N10'), A('M2')), cr = W('N10', 'croyait'), en = W('N10', 'enfin');
     const cam = D.epaule({ x: .2, y: 1.55, z: lerp(0, 2.5, k), f: 1100, cy: 950, focus: lerp(3.5, 5.5, k), ouverture: .8 }, t, .5);
-    const acteurs = [ZEY({ X: .1, Z: lerp(3.4, 6.6, k), refPx: D.REF.zeyroDos, rendu: (x, y, s) => heros(x, y, s, t, { id: 22, vue: 'dos', pose: Math.floor(t * 9) % 8 }) })];
+    const acteurs = [ZEY({ X: .1, Z: lerp(3.4, 6.6, k), refPx: D.REF.zeyroDos, rendu: (x, y, s) => heros(x, y, s, t, { id: 22, vue: 'dos', lampe: false, pose: Math.floor(t * 9) % 8 }) })];
     const vis = t < en ? 1 : t < cr ? (Math.floor(t * 8) % 2) : 1 - k01(t, cr, cr + .15);
     const sc = t < cr ? score(1, 0, { y: 200, op: k01(t, A('N10') + .2, A('N10') + .4) * vis }) : score(1, 0, { y: 200, op: vis });
     return { c: D.scene('bled', t, cam, { id: 'u', heure: 'nuit', acteurs }), ui: sc };
@@ -506,7 +553,7 @@ const PLANS = [
   [A('M2'), t => {
     const k = k01(t, A('M2'), A('Z5'));
     const meme = lum('m2m', femmeBled(540, 1590, 1.3, t, { id: 23, age: 'vieille', expr: 'douce', parle: parle(t, 'M2'), regard: [-.3, 0] }), { teinte: [.85, .76, .72], rim: '#ffcf80', dx: 7 });
-    const zd = flouG('m2f', 7, lum('m2zl', heros(190, 3150, 1.7, t, { id: 24, vue: 'dos', pose: 0 }), { teinte: [.4, .38, .48], rim: '#ffb070', dx: 9 }));
+    const zd = flouG('m2f', 7, lum('m2zl', heros(190, 3150, 1.7, t, { id: 24, vue: 'dos', lampe: false, pose: 0 }), { teinte: [.4, .38, .48], rim: '#ffb070', dx: 9 }));
     return { c: zoomSur(porteMeme(t, 'nuit', meme, { id: 2 }) + zd, 540, 1000, 1.03 + k * .05) };
   }],
   // ---- Z5 : gros plan de Zeyro fier, clin d'œil
@@ -537,7 +584,8 @@ const PLANS = [
     const k = k01(t, A('G6'), A('G7')), dch = easeIn(k01(t, A('G6') + .4, B('G6')));
     const m = lum('g6l', femmeBled(540, 1960, 2.55, t, { id: 27, age: 'vieille', expr: 'calme', dechire: dch, parle: dch < .05 ? parle(t, 'G6') : 0, tremble: dch * .3 }), { teinte: lerp(.95, .7, dch) === 0 ? [1, 1, 1] : [lerp(.95, .75, dch), lerp(.82, .8, dch), lerp(.72, .7, dch)], rim: '#ffcf80', dx: 8 });
     const fond = porteMeme(t, 'nuit', '', { id: 4 });
-    return { c: flouG('g6b', 12, zoomSur(fond, 540, 960, 1.6)) + `<rect width="1080" height="1920" fill="#000" opacity="${f(dch * .4)}"/>` + zoomSur(m, 540, 860, 1.12 + easeIn(k) * .35) };
+    const q = Math.floor(t * 24), sac = dch > .45 && hash(q, 77) > .78, jr = sac ? (hash(q, 78) * 2 - 1) * 9 : 0, jx = sac ? (hash(q, 79) * 2 - 1) * 40 : 0;
+    return { c: flouG('g6b', 12, zoomSur(fond, 540, 960, 1.6)) + `<rect width="1080" height="1920" fill="#000" opacity="${f(dch * .4)}"/>` + `<g transform="translate(${f(jx)},0)">${zoomSur(m, 540, 860, 1.12 + easeIn(k) * .35, jr)}</g>`, fx: { chroma: sac ? 12 : 0 } };
   }],
   // ---- G7 : screamer final → noir
   [A('G7'), t => {
@@ -546,16 +594,12 @@ const PLANS = [
     const noir = k01(t, B('G7') + .15, B('G7') + .35);
     return { c: `<rect width="1080" height="1920" fill="#000"/>` + zoomSur(m, 540, 1150, 1.15 + s * .75) + `<rect width="1080" height="1920" fill="#000" opacity="${f(noir)}"/>`, fx: e };
   }],
-  // ---- N12 : tableau des scores 0 – 1 + bouton commentaire
+  // ---- N12 : écran VS final 0 – 0 → 0 – 1 (le chiffre tombe), Zeyro en gris, bouton commentaire
   [A('N12'), t => {
-    const k = k01(t, A('N12'), A('N12') + .3), lg = W('N12', 'legendes'), cm = W('N12', 'commente');
-    const fond = `<defs>${C.radial('sc', [[0, '#3a0606'], [1, '#000']], { cx: .5, cy: .4, r: .8 })}</defs><rect width="1080" height="1920" fill="url(#sc)"/>`
-      + Array.from({ length: 40 }, (_, i) => { const y = (1920 - ((t * (40 + hash(i, 1) * 60) + hash(i, 2) * 1920) % 2000)); return `<circle cx="${f(hash(i, 3) * 1080 + Math.sin(t + i) * 20)}" cy="${f(y)}" r="${f(2 + hash(i, 4) * 4)}" fill="#ff6a2a" opacity="${f(.3 + hash(i, 5) * .5)}"/>`; }).join('');
-    const pts = t < lg ? '0 – 0' : '0 – 1', pk = 1 + .25 * (1 - easeOut(k01(t, lg, lg + .2)));
-    const portraits = `<g transform="translate(270,900)">${lum('n12z', heros(0, 260, .9, t, { id: 29, vue: 'buste', expr: t < lg ? 'blase' : 'inquiet' }), { teinte: [.9, .9, .95], rim: '#ff8a3a', dx: 6 })}</g>
-      <g transform="translate(810,900)">${lum('n12g', ghoula(0, 280, .8, t, { id: 30, vue: 'buste', open: .4 }), { teinte: [.9, .9, .95], rim: '#ff2a2a', dx: -6 })}</g>`;
-    const sc = score(t < lg ? 0 : 0, t < lg ? 0 : 1, { y: 520, s: 1.15 * (t > lg ? pk : 1), op: easeOut(k) });
-    return { c: fond + portraits, ui: sc + (t > cm ? bouton(t, k01(t, cm, cm + .25)) : ''), sousY: 1560, fx: { flash: t > lg && t < lg + 1 / 30 ? .6 : 0 } };
+    const lg = W('N12', 'legendes'), cm = W('N12', 'commente');
+    const c = ecranVS(t, A('N12'), { id: 'vf', z: 0, l: t < lg ? 0 : 1, slam: lg, slamSur: 'l', perdant: 'z' });
+    const fx = { flash: t > lg && t < lg + 2 / 30 ? .8 : 0, chroma: t > lg ? 10 * (1 - k01(t, lg, lg + .4)) : 0 };
+    return { c, ui: t > cm ? bouton(t, k01(t, cm, cm + .25), 1610) : '', sansSous: t > cm, sousY: 1630, fx };
   }],
   // ---- Z6 : post-générique : dans la cage de la grotte, Zeyro blasé, téléphone levé
   [A('N12') + (B('N12') - A('N12')) + .3, t => {
@@ -574,7 +618,7 @@ function image(t) {
   const r = PLANS[i][1](t);
   const fx = { chroma: 0, flash: 0, secousse: 0, ...(r.fx || {}) };
   let svg = C.cadre(r.c, t, { id: 0, zoom: r.zoom || 0, chroma: fx.chroma, flash: fx.flash, secousse: fx.secousse });
-  const ui = (r.ui || '') + (r.sansSous ? '' : sousTitres(t, r.sousY || 1480));
+  const ui = (r.ui || '') + (r.sansSous ? '' : sousTitres(t, r.sousY || 1150));
   const noir = t > DUR - .25 ? `<rect width="1080" height="1920" fill="#000" opacity="${f(k01(t, DUR - .25, DUR))}"/>` : '';
   return svg.replace(/<\/svg>\s*$/, ui + noir + '</svg>');
 }

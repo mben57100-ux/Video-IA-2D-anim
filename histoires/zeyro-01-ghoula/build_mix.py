@@ -109,7 +109,11 @@ add(sfx, A("Z3"), whoosh(.25, 800, 5000), .4); add(sfx, W("Z3", "promo") + .1, d
 # transformation / screamer 2
 t0 = A("G4") + .35; add(sfx, A("G4"), riser(.35), .5); add(sfx, t0, hit(1.8, 40), 1.2); add(sfx, t0, scream(1.5, 290), .65)
 # elle fonce, il marche, la pelle, CLANG
-for k in range(10): add(sfx, A("N9") + k * .14, step(), .35, .3)
+_tp = W("N9", "une") - .15
+for i in range(4):   # 4 à-coups d'araignée : craquements d'os + frottement sur le sable
+    tb = A("N9") + (_tp - A("N9")) * i / 4
+    for j in range(5): add(sfx, tb + j * .045 + R.random() * .02, click(), .45, .25)
+    add(sfx, tb, bandnoise(.25, 200, 2500) * env(.25, .01, .15), .3, .25)
 for k in range(4): add(sfx, A("N9") + k * .5, step(), .55, -.2)
 tp = W("N9", "une") - .15; add(sfx, tp + .15, bandnoise(.4, 300, 3000) * env(.4, .02, .2), .4)
 ts = W("N9", "seul") - .2; add(sfx, ts, riser(W("N9", "coup") - ts), .5)
