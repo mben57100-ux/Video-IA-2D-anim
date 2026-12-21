@@ -372,6 +372,92 @@ function couloir(t, c, o) {
   return s + lum + trier(acteurs) + particules(c, t, id, 'poussiere', 60);
 }
 
+
+// GARE (Japon, nuit d'hiver) : quai à gauche (X −3 → 1,8), voies en contrebas (Y −1,1), quai d'en face (X 6,2 → 9,5),
+// auvent + néons (un qui grésille), piliers, distributeurs lumineux, banc, panneaux, neige qui tombe sur les voies.
+// o.train : Z du train (phare qui arrive) ; o.neonsOff : extinction progressive 0..1 ; o.flash : flash du phare
+function gare(t, c, o) {
+  const id = o.id, fog = '#05070e', dens = o.brume ?? .03, Zmax = 80, ROOF = 3.4, BORD = 1.8, FOSSE = -1.1, FACE = 6.2;
+  const neonZ = []; for (let z = 2; z < 60; z += 5) neonZ.push(z);
+  const off = o.neonsOff || 0;
+  const allume = neonZ.map((z, i) => { let a = 1; if (i === 3) a = hash(Math.floor(t * 11), 91) < .3 ? .15 : 1; else if (hash(Math.floor(t * 13), i + 7) < .03) a = .3; return a * clamp(1 - (off * 1.4 - i * .05), 0, 1); });
+  const eclair = z => { let L = .1; neonZ.forEach((lz, i) => { L += allume[i] / (1 + ((z - lz) / 3.2) ** 2); }); return clamp(L, 0, 1.3); };
+  const surf = (base, lit, z, k = 1) => mix(mix(base, lit, clamp(eclair(z) * k, 0, 1)), fog, brume(Math.max(0, z - c.z), dens));
+  const quad = (pts, col, extra = '') => { const P = pts.map(p => proj(c, ...p)); if (P.some(p => !p)) return ''; return `<path d="M${P.map(p => `${f(p.x)},${f(p.y)}`).join('L')}Z" fill="${col}"${extra}/>`; };
+  const ligne = (a, b, col, w) => { const A = proj(c, ...a), B = proj(c, ...b); if (!A || !B) return ''; return `<path d="M${f(A.x)},${f(A.y)} L${f(B.x)},${f(B.y)}" stroke="${col}" stroke-width="${f(Math.max(1, A.k * w))}"/>`; };
+  const items = [];
+  // fond : ciel de nuit, ville lointaine
+  let fond = ciel(c, t, { id, lune: [880, c.cy - 700], ciel: ['#020309', '#151b30'], pasDeLune: !!o.pasDeLune });
+  let ville = ''; for (let i = 0; i < 40; i++) { const X = 12 + hash(i, 3) * 60, Z = 40 + hash(i, 4) * 60, H = 6 + hash(i, 5) * 30, w = 3 + hash(i, 6) * 6; const a = proj(c, X, 0, Z), b = proj(c, X + w, H, Z); if (!a || !b) continue; ville += `<rect x="${f(a.x)}" y="${f(b.y)}" width="${f(b.x - a.x)}" height="${f(a.y - b.y)}" fill="${mix('#0a0d18', fog, .3)}"/>`; for (let j = 0; j < 6; j++) if (hash(i * 9 + j, 8) < .4) { const q = proj(c, X + w * hash(i * 9 + j, 9), H * hash(i * 9 + j, 10), Z); if (q) ville += `<rect x="${f(q.x)}" y="${f(q.y)}" width="${f(q.k * .5)}" height="${f(q.k * .4)}" fill="#ffcf7a" opacity=".55"/>`; } }
+  fond += sol(c, id, '#05060a', '#0e1220') + ville;
+  const z0 = Math.max(c.z + .2, 0);
+  for (let z = Zmax - 1; z >= Math.floor(z0); z--) {
+    const za = Math.max(z, c.z + .2), zb = z + 1; if (zb <= za) continue;
+    const zm = (za + zb) / 2; let g = '';
+    // fosse des voies : sol en ballast + traverses + rails
+    g += quad([[BORD, FOSSE, za], [FACE, FOSSE, za], [FACE, FOSSE, zb], [BORD, FOSSE, zb]], surf('#07080b', '#2a2c30', zm, .6));
+    g += quad([[FACE, FOSSE, za], [FACE, 0, za], [FACE, 0, zb], [FACE, FOSSE, zb]], surf('#06070a', '#33363e', zm, .5));
+    for (let k = 0; k < 2; k++) { const tz = z + k * .5 + .1; if (tz < c.z + .25) continue; g += quad([[2.9, FOSSE + .02, tz], [5.1, FOSSE + .02, tz], [5.1, FOSSE + .02, tz + .22], [2.9, FOSSE + .02, tz + .22]], surf('#0c0a08', '#4a3a2c', zm, .6)); }
+    for (const X of [3.45, 4.55]) g += quad([[X - .04, FOSSE + .16, za], [X + .04, FOSSE + .16, za], [X + .04, FOSSE + .16, zb], [X - .04, FOSSE + .16, zb]], surf('#15171c', '#c8ccd8', zm, .9));
+    // quai d'en face + mur + bord jaune
+    g += quad([[FACE, 0, za], [9.5, 0, za], [9.5, 0, zb], [FACE, 0, zb]], surf('#08090d', '#3a3d46', zm, .55));
+    g += quad([[FACE, .002, za], [FACE + .3, .002, za], [FACE + .3, .002, zb], [FACE, .002, zb]], surf('#3a3010', '#e8c020', zm, .7));
+    g += quad([[9.5, 0, za], [9.5, 2.6, za], [9.5, 2.6, zb], [9.5, 0, zb]], surf('#07080c', '#2e3240', zm, .45));
+    // notre quai : béton, bande podotactile jaune, ligne blanche
+    g += quad([[-3, 0, za], [BORD, 0, za], [BORD, 0, zb], [-3, 0, zb]], surf('#06070a', z % 2 ? '#38404c' : '#343b46', zm));
+    g += quad([[1.25, .002, za], [1.55, .002, za], [1.55, .002, zb], [1.25, .002, zb]], surf('#3a3010', '#f0c820', zm));
+    g += quad([[1.7, .003, za], [1.78, .003, za], [1.78, .003, zb], [1.7, .003, zb]], surf('#303030', '#f4f4f4', zm));
+    // mur carrelé à gauche + plinthe + auvent
+    g += quad([[-3, 0, za], [-3, ROOF, za], [-3, ROOF, zb], [-3, 0, zb]], surf('#05070a', z % 2 ? '#3a5562' : '#36505c', zm, .8));
+    for (const Y of [.4, .8, 1.6, 2.0, 2.4, 2.8]) g += ligne([-2.999, Y, za], [-2.999, Y, zb], surf('#030406', '#26363e', zm, .8), .008);
+    g += ligne([-2.999, 0, za], [-2.999, ROOF, za], surf('#030406', '#26363e', zm, .8), .008);
+    g += ligne([-3, 1.2, za], [-3, 1.2, zb], surf('#0a0b10', '#2a6aa8', zm), .03);
+    g += quad([[-3, ROOF, za], [3.2, ROOF, za], [3.2, ROOF, zb], [-3, ROOF, zb]], surf('#030305', '#161a22', zm, .6));
+    g += quad([[3.2, ROOF - .35, za], [3.2, ROOF, za], [3.2, ROOF, zb], [3.2, ROOF - .35, zb]], surf('#050508', '#2a2c34', zm, .6));
+    items.push({ d: zb - c.z + .001, svg: `<g${attrFlou(id, nivFlou(c, Math.max(.4, zm - c.z)))}>${g}</g>` });
+  }
+  // piliers
+  for (let Z = 4; Z < 70; Z += 7) { if (Z < c.z + .4) continue; const col = surf('#07080c', '#6a6e7a', Z); let g = quad([[.45, 0, Z], [.8, 0, Z], [.8, ROOF, Z], [.45, ROOF, Z]], col) + quad([[.45, 0, Z], [.45, ROOF, Z], [.45, ROOF, Z + .35], [.45, 0, Z + .35]], mix(col, '#000', .35));
+    items.push({ d: Z - c.z, svg: `<g${attrFlou(id, nivFlou(c, Z - c.z))}>${g}</g>` }); }
+  // distributeurs (boîtes lumineuses), banc, affiches
+  const boite = (X0, X1, Y1, Z0, Z1, face, cote) => quad([[X1, 0, Z0], [X1, Y1, Z0], [X1, Y1, Z1], [X1, 0, Z1]], cote) + quad([[X0, 0, Z0], [X1, 0, Z0], [X1, Y1, Z0], [X0, Y1, Z0]], face);
+  for (const [Z, teinte] of [[12, '#ff3a4a'], [13.3, '#3aa8ff'], [27, '#ffd23a']]) { if (Z < c.z + .5) continue;
+    let g = boite(-3, -2.25, 1.85, Z, Z + 1.15, surf('#0a0a0e', '#3a3c46', Z), surf('#101018', '#c8d0e0', Z, .5));
+    for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) { const Y = .9 + r * .22, Zc = Z + .12 + k * .25; g += quad([[-2.249, Y, Zc], [-2.249, Y + .14, Zc], [-2.249, Y + .14, Zc + .16], [-2.249, Y, Zc + .16]], ['#e04040', '#40a0e0', '#f0d040', '#60d080', '#f08040'][(r * 4 + k) % 5]); }
+    const q = proj(c, -2.2, 1.2, Z + .6); if (q) g += `<ellipse cx="${f(q.x)}" cy="${f(q.y)}" rx="${f(q.k * 1.3)}" ry="${f(q.k * 1.4)}" fill="${teinte}" opacity="${f(.22 * (1 - brume(q.d, dens)))}" filter="url(#${id}fl20)" style="mix-blend-mode:screen"/>`;
+    items.push({ d: Z - c.z, svg: `<g${attrFlou(id, nivFlou(c, Z - c.z))}>${g}</g>` }); }
+  if (!o.sansBanc) for (const Z of [5.5, 20]) { if (Z < c.z + .5) continue; const bois = surf('#0c0805', '#8a5a34', Z), pied = surf('#050507', '#40444e', Z);
+    let g = quad([[-2.7, .45, Z], [-2.1, .45, Z], [-2.1, .45, Z + 1.8], [-2.7, .45, Z + 1.8]], bois) + quad([[-2.1, .38, Z], [-2.1, .45, Z], [-2.1, .45, Z + 1.8], [-2.1, .38, Z + 1.8]], mix(bois, '#000', .3));
+    g += quad([[-2.75, .5, Z], [-2.75, 1.0, Z], [-2.75, 1.0, Z + 1.8], [-2.75, .5, Z + 1.8]], mix(bois, '#000', .15));
+    for (const zz of [Z + .1, Z + 1.65]) g += ligne([-2.2, 0, zz], [-2.2, .4, zz], pied, .05);
+    items.push({ d: Z - c.z + .2, svg: `<g${attrFlou(id, nivFlou(c, Z - c.z))}>${g}</g>` }); }
+  for (const [Z, txt] of [[8, 'ポスター'], [16, '注意'], [34, '']]) { if (Z < c.z + .5) continue; let g = quad([[-2.99, .9, Z], [-2.99, 2.2, Z], [-2.99, 2.2, Z + .9], [-2.99, .9, Z + .9]], surf('#0c0c10', Z === 16 ? '#e8e0c0' : '#c04848', Z, .7));
+    items.push({ d: Z - c.z + .5, svg: `<g${attrFlou(id, nivFlou(c, Z - c.z))}>${g}</g>` }); }
+  // panneaux suspendus « のりば » et nom de la gare en face
+  for (const Z of [9, 30]) { if (Z < c.z + 1) continue; const a = proj(c, -1, 3.0, Z), b = proj(c, 1, 2.55, Z); if (!a || !b) continue;
+    const g = `${ligne([-.7, ROOF, Z], [-.7, 3, Z], '#222', .015)}${ligne([.7, ROOF, Z], [.7, 3, Z], '#222', .015)}<rect x="${f(a.x)}" y="${f(a.y)}" width="${f(b.x - a.x)}" height="${f(b.y - a.y)}" fill="${surf('#06080c', '#1c2a3a', Z)}" stroke="${surf('#101010', '#c8d0e0', Z)}" stroke-width="${f(a.k * .015)}"/>
+      <rect x="${f(a.x + (b.x - a.x) * .04)}" y="${f(a.y + (b.y - a.y) * .15)}" width="${f((b.y - a.y) * .7)}" height="${f((b.y - a.y) * .7)}" fill="#f0c020"/>
+      <text x="${f(a.x + (b.x - a.x) * .55)}" y="${f(a.y + (b.y - a.y) * .7)}" text-anchor="middle" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-weight="700" font-size="${f((b.y - a.y) * .55)}" fill="${surf('#303030', '#ffffff', Z)}">のりば 1・2</text>`;
+    items.push({ d: Z - c.z - .1, svg: `<g${attrFlou(id, nivFlou(c, Z - c.z))}>${g}</g>` }); }
+  { const Z = 14; const a = proj(c, 9.49, 2.3, Z), b = proj(c, 9.49, 1.5, Z + 3.5); if (a && b && Z > c.z + 1) { const g = quad([[9.49, 1.5, Z], [9.49, 2.3, Z], [9.49, 2.3, Z + 3.5], [9.49, 1.5, Z + 3.5]], surf('#0a0a0e', '#f4f4f4', Z, .8)) + quad([[9.48, 1.5, Z], [9.48, 1.6, Z], [9.48, 1.6, Z + 3.5], [9.48, 1.5, Z + 3.5]], '#2a8a4a');
+    const m = proj(c, 9.48, 1.95, Z + 1.75); items.push({ d: Z - c.z, svg: g + (m ? `<text x="${f(m.x)}" y="${f(m.y + m.k * .12)}" text-anchor="middle" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-weight="900" font-size="${f(m.k * .38)}" fill="#111" transform="translate(${f(m.x)},${f(m.y)}) scale(.45,1) translate(${f(-m.x)},${f(-m.y)})">さっぽろ</text>` : '') }); } }
+  // train (phare) au loin sur la voie
+  if (o.train != null) { const Z = o.train, p = proj(c, 4, .2, Z); if (p) { const q = proj(c, 4, -.6, Z); items.push({ d: Z - c.z, svg: `<rect x="${f(p.x - p.k * 1.5)}" y="${f(p.y - p.k * 1.5)}" width="${f(p.k * 3)}" height="${f(q.y - p.y + p.k * 1.5)}" fill="#0a0c12"/><ellipse cx="${f(p.x)}" cy="${f(p.y)}" rx="${f(p.k * 3 + 60)}" ry="${f(p.k * 2 + 40)}" fill="#fff6d8" opacity=".55" filter="url(#${id}fl40)" style="mix-blend-mode:screen"/><circle cx="${f(p.x - p.k * .7)}" cy="${f(p.y)}" r="${f(p.k * .22 + 3)}" fill="#fff"/><circle cx="${f(p.x + p.k * .7)}" cy="${f(p.y)}" r="${f(p.k * .22 + 3)}" fill="#fff"/>` }); } }
+  // néons sous l'auvent + halos + cônes
+  let lum = '';
+  neonZ.forEach((lz, i) => { if (lz < c.z + .3) return; const a = allume[i];
+    lum += quad([[-.4, ROOF - .02, lz - .08], [.4, ROOF - .02, lz - .08], [.4, ROOF - .02, lz + .08], [-.4, ROOF - .02, lz + .08]], mix('#20222a', '#f4fbff', a));
+    const p = proj(c, 0, ROOF - .05, lz), q = proj(c, 0, 0, lz); if (!p || !q) return;
+    lum += `<ellipse cx="${f(p.x)}" cy="${f(p.y)}" rx="${f(p.k * 1.1)}" ry="${f(p.k * .3)}" fill="#e6f0ff" opacity="${f(.4 * a * (1 - brume(p.d, dens)))}" filter="url(#${id}fl20)" style="mix-blend-mode:screen"/>`;
+    lum += `<path d="M${f(p.x - p.k * .4)},${f(p.y)} L${f(p.x + p.k * .4)},${f(p.y)} L${f(q.x + q.k * 1.4)},${f(q.y)} L${f(q.x - q.k * 1.4)},${f(q.y)}Z" fill="#d8e4ff" opacity="${f(.06 * a * (1 - brume(p.d, dens)))}" filter="url(#${id}fl20)" style="mix-blend-mode:screen"/>`; });
+  const acteurs = rendActeurs(c, id, o.acteurs, dens, t, { ...o.L, expo: Z => o.L.expo(Z) * clamp(.3 + eclair(Z) * .75, .25, 1.15) });
+  // neige : tombe surtout au-dessus des voies (hors auvent)
+  let neige = ''; for (let i = 0; i < 160; i++) { const L = 30, Z = c.z + .8 + (((hash(i, 71) * L - c.z) % L) + L) % L, X = 3.3 + hash(i, 72) * 9 - (hash(i, 77) < .2 ? 4 : 0), ph = (t * (.12 + hash(i, 73) * .1) + hash(i, 74)) % 1, Y = 5 - ph * 6.5 + Math.sin(t + i) * .1;
+    const p = proj(c, X + Math.sin(t * .8 + i) * .2, Y, Z); if (!p || p.y < -20 || p.y > 1940) continue; neige += `<circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f(Math.max(1.2, p.k * .02))}" fill="#eef3ff" opacity="${f(.75 * (1 - brume(p.d, .04)))}"${attrFlou(id, nivFlou(c, p.d))}/>`; }
+  const flash = o.flash ? `<rect x="-200" y="-200" width="1480" height="2320" fill="#fff8e0" opacity="${f(o.flash)}" style="mix-blend-mode:screen"/>` : '';
+  return fond + trier([...items, ...acteurs]) + lum + neige + flash;
+}
+
 // lumière appliquée aux persos selon la scène (+ éclair : flash blanc qui sculpte les silhouettes)
 function lumiereScene(nom, o) {
   const e = o.eclair || 0;
@@ -381,6 +467,7 @@ function lumiereScene(nom, o) {
     fleuve: { teinte: [.6, .68, .9], rim: '#b8c8ff', rimOp: .8, dir: [.3, -1] },
     desert: { teinte: [.66, .7, .9], rim: '#c0ccff', rimOp: .9, dir: [-.8, -.6] },
     couloir: { teinte: [.85, .9, 1], rim: '#eef3ff', rimOp: .75, dir: [0, -1] },
+    gare: { teinte: [.82, .86, .98], rim: '#e6efff', rimOp: .8, dir: [.2, -1] },
     bled: o.heure === 'crepuscule' ? { teinte: [1.05, .82, .7], rim: '#ffb070', rimOp: .9, dir: [-.8, -.5] } : { teinte: [.62, .68, .9], rim: '#a8bcff', rimOp: .8, dir: [.7, -.7] },
   }[nom];
   const L = { ...base, ...(o.lumiere || {}) };
@@ -455,8 +542,8 @@ function bled(t, c, o) {
     + bancsBrume(c, t, id, nuit ? '#8090b8' : '#f0a070', 4, .1) + trier([...objs, ...arbres, ...acteurs]) + particules(c, t, id, nuit ? 'poussiere' : 'sable', 50);
 }
 
-const SCENES = { foret, fleuve, desert, couloir, cimetiere, bled };
-const BRUMES = { foret: '#1c2438', fleuve: '#1a2236', desert: '#20263c', couloir: '#030306', cimetiere: '#1a2032', bled: '#1a2032' };
+const SCENES = { foret, fleuve, desert, couloir, cimetiere, bled, gare };
+const BRUMES = { foret: '#1c2438', fleuve: '#1a2236', desert: '#20263c', couloir: '#030306', cimetiere: '#1a2032', bled: '#1a2032', gare: '#05070e' };
 function scene(nom, t, cam, o = {}) {
   const id = 'd3' + (o.id ?? 0) + '_', c = cam.cx ? cam : camera(cam);
   const L = lumiereScene(nom, o);
