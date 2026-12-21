@@ -162,33 +162,41 @@ function tekeTeke(x, y, echelle = 1, t = 0, o = {}) {
     ${fx}<g mask="url(#${pid}fd)">${U.svg}${bras}${cou}</g>${teteG}${mains}</g>`;
 }
 
-// vue rampante de face : tête basse, coudes au sol qui frappent à tour de rôle, cheveux qui traînent, traînée de sang
+// vue rampante de face : buste relevé sur les coudes, tête haute qui tressaute, épaules qui roulent à chaque appui,
+// cheveux qui pendent jusqu'au sol, corps qui se perd dans l'ombre derrière, traînée de sang
 function rampe(pid, x, y, u, t, o, E, H, skate) {
-  const ph = t * Math.PI * 2 * (o.cadence ?? 2.2), sac = C.saccade(t, 77, .9);
-  const teteY = -1.78 * u + Math.abs(Math.sin(ph)) * .05 * u + sac[1] * .03 * u;
+  const cad = o.cadence ?? 2.2, ph = t * Math.PI * 2 * cad, sac = C.saccade(t, 77, .9 * (cad > 0 ? 1 : .3));
+  const sw = Math.sin(ph) * .07 * u * (cad > 0 ? 1 : 0), bob = Math.abs(Math.cos(ph)) * .06 * u * (cad > 0 ? 1 : 0);
+  const epY = -1.3 * u + bob, teteY = epY - 1.08 * u + sac[1] * .03 * u;
   let s = '';
-  if (!skate) s += `<path d="M${f(-.7 * u)},${f(.05 * u)} C${f(-.9 * u)},${f(-.2 * u)} ${f(-.5 * u)},${f(-.5 * u)} 0,${f(-.55 * u)} C${f(.5 * u)},${f(-.5 * u)} ${f(.9 * u)},${f(-.2 * u)} ${f(.7 * u)},${f(.05 * u)}Z" fill="#3a020a" opacity=".85"/>`;
+  // traînée de sang + ombre
+  if (!skate) s += `<ellipse cx="0" cy="${f(-.12 * u)}" rx="${f(1.0 * u)}" ry="${f(.16 * u)}" fill="#3a020a" opacity=".8"/><path d="M${f(-.35 * u)},${f(-.2 * u)} C${f(-.4 * u)},${f(-.4 * u)} ${f(-.2 * u)},${f(-.55 * u)} 0,${f(-.6 * u)} C${f(.2 * u)},${f(-.55 * u)} ${f(.4 * u)},${f(-.4 * u)} ${f(.35 * u)},${f(-.2 * u)}Z" fill="#2a0206" opacity=".7"/>`;
   const planche = skate ? `<g><rect x="${f(-1.0 * u)}" y="${f(-.1 * u)}" width="${f(2.0 * u)}" height="${f(.16 * u)}" rx="${f(.08 * u)}" fill="#c8402a" stroke="#1a0a06" stroke-width="${f(u * .015)}"/><rect x="${f(-.95 * u)}" y="${f(-.12 * u)}" width="${f(1.9 * u)}" height="${f(.05 * u)}" rx="${f(.03 * u)}" fill="#1a1a1a"/>
     ${[-.65, .65].map(k => `<rect x="${f(k * u - .12 * u)}" y="${f(.04 * u)}" width="${f(.24 * u)}" height="${f(.06 * u)}" fill="#9aa0aa"/><circle cx="${f(k * u - .12 * u)}" cy="${f(.14 * u)}" r="${f(.09 * u)}" fill="#f0e8c0" stroke="#3a3420" stroke-width="${f(u * .012)}"/><circle cx="${f(k * u + .12 * u)}" cy="${f(.14 * u)}" r="${f(.09 * u)}" fill="#f0e8c0" stroke="#3a3420" stroke-width="${f(u * .012)}"/>`).join('')}</g>` : '';
-  // buste couché derrière la tête (épaules + dos)
-  const U = uniforme(pid, u * .85, -1.05 * u, -.25 * u, .62 * u);
-  s += `<g transform="translate(0,${f(-.1 * u)})">${U.svg}</g>`;
-  // bras : épaule → coude au sol (écarté) → avant-bras vers la caméra, main griffant le sol
+  // buste relevé (uniforme) qui se fond dans le noir vers le sol
+  const U = uniforme(pid, u, epY, -.05 * u, .6 * u);
+  const buste = `<g transform="translate(${f(sw * .6)},0) rotate(${f(Math.sin(ph) * 3 * (cad > 0 ? 1 : 0))} 0 ${f(-.1 * u)})">${U.svg}<rect x="${f(-.8 * u)}" y="${f(epY + .5 * u)}" width="${f(1.6 * u)}" height="${f(-epY)}" fill="url(#${pid}rbf)"/></g>`;
+  const cou = `<path d="M${f(-.13 * u + sw)},${f(epY - .3 * u)} L${f(.13 * u + sw)},${f(epY - .3 * u)} L${f(.2 * u + sw * .6)},${f(epY + .05 * u)} L${f(-.2 * u + sw * .6)},${f(epY + .05 * u)}Z" fill="#6a6e7c"/>`;
+  // cheveux qui pendent jusqu'au sol, derrière et devant les épaules
+  const hautT = -teteY / u - .05;
+  const cheveux = C.meches(mechesArriere(1).map(m => ({ ...m, e: [m.e[0] * 1.35, Math.min(m.e[1], hautT)], c2: [m.c2[0] * 1.2, Math.min(m.c2[1], hautT - .3)] })), u, t, NOIR, { reflet: '#5a6280', refletOp: .25, amp: .03 });
+  const devant = C.meches(mechesCotes().map(m => ({ ...m, e: [m.e[0] * 1.1, Math.min(m.e[1] + .5, hautT)] })), u, t, NOIR, { trait: '#000', reflet: '#6a7290', refletOp: .25 });
+  // bras : épaule → coude planté au sol → avant-bras vers la caméra, main qui griffe le béton
   let bras = '';
   for (const sd of [-1, 1]) {
-    const c = Math.sin(ph + (sd > 0 ? 0 : Math.PI)), lift = (skate ? .6 + .4 * Math.sin(t * 9 + sd) : Math.max(0, c)) * .28 * u;
-    const sx = sd * .5 * u, sy = -1.0 * u, ex = sd * 1.05 * u, ey = -.12 * u - lift, hx = sd * (.72 * u - lift * .3), hy = .18 * u - lift * .5;
-    bras += `<path d="${C.effile([sx, sy], [sd * .85 * u, sy + .25 * u], [ex, ey - .4 * u], [ex, ey], .22 * u, .17 * u, 10, 0)}" fill="#10141f" stroke="#020204" stroke-width="${f(u * .012)}"/>`;
-    bras += `<path d="${C.effile([ex, ey], [ex - sd * .05 * u, ey + .1 * u], [hx + sd * .15 * u, hy - .05 * u], [hx, hy], .13 * u, .1 * u, 10, 0)}" fill="${PEAU.moyen}" stroke="#2a2d3a" stroke-width="${f(u * .012)}"/>`;
-    bras += `<circle cx="${f(ex)}" cy="${f(ey)}" r="${f(.09 * u)}" fill="#10141f" stroke="#020204" stroke-width="${f(u * .01)}"/>`;
-    bras += C.main(pid, hx, hy, u * .85, sd * 150 + (lift > .05 * u ? sd * 10 : 0), { peau: PEAU.moyen, t, pli: lift > .05 * u ? .4 : .9, cote: -sd });
-    if (!skate && lift < .02 * u) bras += `<ellipse cx="${f(ex)}" cy="${f(ey + .05 * u)}" rx="${f(.2 * u)}" ry="${f(.04 * u)}" fill="#000" opacity=".5"/>`;
+    const c = Math.sin(ph + (sd > 0 ? 0 : Math.PI)), lift = (skate ? .5 + .4 * Math.sin(t * 9 + sd) : cad > 0 ? Math.max(0, c) : 0) * .32 * u;
+    const sx = sd * .52 * u + sw, sy = epY + .12 * u, ex = sd * 1.0 * u + sw * .3, ey = -.1 * u - lift, hx = sd * (.62 * u) + sw * .2, hy = .22 * u - lift * .6;
+    bras += `<path d="${C.effile([sx, sy], [sd * .85 * u, sy + .3 * u], [ex + sd * .05 * u, ey - .45 * u], [ex, ey], .24 * u, .18 * u, 10, 0)}" fill="url(#${pid}mch)" stroke="#020204" stroke-width="${f(u * .012)}"/>`;
+    bras += `<circle cx="${f(ex)}" cy="${f(ey)}" r="${f(.1 * u)}" fill="#141a2a" stroke="#020204" stroke-width="${f(u * .01)}"/>`;
+    bras += `<path d="${C.effile([ex, ey], [ex - sd * .08 * u, ey + .08 * u], [hx + sd * .12 * u, hy - .08 * u], [hx, hy], .17 * u, .12 * u, 10, 0)}" fill="${PEAU.moyen}" stroke="#2a2d3a" stroke-width="${f(u * .012)}"/>`;
+    bras += `<path d="M${f(ex - sd * .02 * u)},${f(ey + .06 * u)} Q${f((ex + hx) / 2)},${f((ey + hy) / 2 + .02 * u)} ${f(hx + sd * .04 * u)},${f(hy - .06 * u)}" stroke="#4a4e5e" stroke-width="${f(u * .008)}" fill="none" opacity=".7"/>`;
+    bras += C.main(pid, hx, hy, u * .8, sd * 160, { peau: PEAU.moyen, t, pli: lift > .05 * u ? .35 : .95, cote: -sd });
+    if (!skate && lift < .03 * u) bras += `<ellipse cx="${f(ex)}" cy="${f(ey + .07 * u)}" rx="${f(.22 * u)}" ry="${f(.045 * u)}" fill="#000" opacity=".55"/>`;
   }
-  const cheveux = C.meches(mechesArriere(.75).map(m => ({ ...m, e: [m.e[0] * 1.5, Math.min(m.e[1], 1.85)] })), u, t, NOIR, { reflet: '#5a6280', refletOp: .25, amp: .04 });
-  const tt = `<g transform="translate(${f(sac[0] * .03 * u)},${f(teteY)}) rotate(${f(E.rot + 8 * Math.sin(t * .6) + sac[2] * 10)} 0 ${f(.6 * u)})">${H.svg}${frange(u, pid)}${C.meches(mechesCotes(), u, t, NOIR, { trait: '#000' })}</g>`;
-  return `<g transform="${C.transfo(x, y, E, -1.1 * u)}"><defs>${H.defs}${U.defs}${C.defsMain(pid)}</defs>
-    <ellipse cx="0" cy="${f(.04 * u)}" rx="${f(1.5 * u)}" ry="${f(.13 * u)}" fill="#000" opacity=".55"/>
-    ${s}<g transform="translate(${f(sac[0] * .03 * u)},${f(teteY)})">${cheveux}</g>${planche}${bras}${tt}</g>`;
+  const tt = `<g transform="translate(${f(sw + sac[0] * .03 * u)},${f(teteY)}) rotate(${f(E.rot + 6 * Math.sin(t * .6) + sac[2] * 10)} 0 ${f(1.1 * u)})">${H.svg}${frange(u, pid)}</g>`;
+  return `<g transform="${C.transfo(x, y, E, epY - .5 * u)}"><defs>${H.defs}${U.defs}${C.defsMain(pid)}${C.lineaire(`${pid}rbf`, [[0, '#000', 0], [1, '#000', .85]])}${C.lineaire(`${pid}mch`, [[0, '#0c101a'], [.5, '#1c2438'], [1, '#0a0d16']], 0, 0, 1, 0)}</defs>
+    <ellipse cx="0" cy="${f(.06 * u)}" rx="${f(1.45 * u)}" ry="${f(.14 * u)}" fill="#000" opacity=".6"/>
+    ${s}<g transform="translate(${f(sw)},${f(teteY)})">${cheveux}</g>${planche}${buste}${cou}${tt}<g transform="translate(${f(sw)},${f(teteY)})">${devant}</g>${bras}</g>`;
 }
 
 module.exports = { tekeTeke, faux };

@@ -212,7 +212,7 @@ function sousTitres(t, y = 1400) {
 const GARE = { teinte: [.8, .86, 1], rim: '#dfe8ff', dx: -8 };
 const fondGare = (t, id, x = -.6, cy = 980, o = {}) => D.scene('gare', t, { x, y: 1.55, z: 0, f: 1000, cy, focus: .6, ouverture: 2.4 }, { id, acteurs: [], ...o });
 const ZEY = o => ({ hauteur: 1.72, refPx: D.REF.zeyroPied, ...o });
-const TK4 = o => ({ hauteur: .9, refPx: 300, largeur: 1, expo: 1.35, ...o });
+const TK4 = o => ({ hauteur: 1.0, refPx: 440, largeur: 1, expo: 1.35, ...o });
 const zeyB = (id, t, o = {}, L = GARE) => lum(id, heros(o.x ?? 540, o.y ?? 1990, o.s ?? 2.6, t, { id: o.pid ?? 3, vue: 'buste', ...o }), L);
 const tkB = (id, t, o = {}, L = GARE) => lum(id, tekeTeke(o.x ?? 540, o.y ?? 2050, o.s ?? 2.6, t, { id: o.pid ?? 40, vue: 'buste', ...o }), L);
 
@@ -220,8 +220,7 @@ const tkB = (id, t, o = {}, L = GARE) => lum(id, tekeTeke(o.x ?? 540, o.y ?? 205
 function scenePiege(t, k, id) {
   const tk = tkB(id + 'k', t, { pid: 41, x: 760, y: 1880, s: 2.15, faux: true, sourire: 1, sang: .4, open: .25 + parle(t, 'T1') * .5 + parle(t, 'T3') * .5, penche: -16, regard: [-1, .4], tremble: .15 }, { teinte: [.85, .9, 1.05], rim: '#e6f0ff', dx: -9 });
   const z = zeyB(id + 'z', t, { pid: 42, x: 380, y: 2010, s: 2.35, expr: 'blase', regard: [.5, .9] });
-  const tel = telephone(250, 1560, .82, -10, t, { ecran: 'tiktok', id: 9 });
-  return fondGare(t, id + 'f', -1.2, 1000) + `<rect width="1080" height="1920" fill="#000" opacity=".25"/>` + zoomSur(tk + z + tel, 560, 900, 1 + k * .12);
+  return fondGare(t, id + 'f', -1.2, 1000) + `<rect width="1080" height="1920" fill="#000" opacity=".25"/>` + zoomSur(tk + z, 560, 900, 1 + k * .12);
 }
 // panneau lumineux des départs (LED orange)
 function panneauDeparts(t, etat) {
@@ -290,15 +289,15 @@ const PLANS = [
     }
     const k = k01(t, dep, A('N3')), tekes = TL.words.filter(w => w.clip === 'N2' && norm(w.w) === 'teke').map(w => w.t0);
     const coup = tekes.some(x => t > x && t < x + .12);
-    const cam = D.epaule({ x: -.3, y: .45, z: 0, f: 1000, cy: 1150, focus: 4, ouverture: 1 }, t, .5);
-    const acteurs = [TK4({ X: .2, Z: lerp(10, 3.2, easeInOut(k)), rendu: (x, y, s2) => tekeTeke(x, y, s2, t, { id: 45, vue: 'rampe', open: .3, cadence: 1.6 }) })];
+    const cam = D.epaule({ x: -1, y: .45, z: 0, f: 1000, cy: 1150, focus: 4, ouverture: 1 }, t, .5);
+    const acteurs = [TK4({ X: -.9, Z: lerp(10, 3.2, easeInOut(k)), rendu: (x, y, s2) => tekeTeke(x, y, s2, t, { id: 45, vue: 'rampe', open: .3, cadence: 1.6 }) })];
     return { c: D.scene('gare', t, cam, { id: 'd', acteurs }), fx: { secousse: coup ? .5 : 0 } };
   }],
   // ---- N3 / N4 / N5 : les 3 règles
   [A('N3'), t => {
     const k = k01(t, A('N3'), A('N4'));
     const cam = D.epaule({ x: -1, y: 1.6, z: 0, f: 1000, cy: 960, focus: 12, ouverture: .6 }, t, .5);
-    const acteurs = [TK4({ X: .5, Z: lerp(12, 5, k), rendu: (x, y, s2) => tekeTeke(x, y, s2, t, { id: 46, vue: 'rampe', open: .3, cadence: 4.5 }) })];
+    const acteurs = [TK4({ X: -1.1, Z: lerp(12, 5, k), rendu: (x, y, s2) => tekeTeke(x, y, s2, t, { id: 46, vue: 'rampe', open: .3, cadence: 4.5 }) })];
     return { c: D.scene('gare', t, cam, { id: 'e', acteurs }) + `<rect width="1080" height="1920" fill="#000" opacity=".3"/>`, ui: regle(1, 'NE COURS JAMAIS', 'Elle est plus rapide qu\'un train.', k01(t, A('N3'), A('N3') + .3)) };
   }],
   [A('N4'), t => {
@@ -327,14 +326,14 @@ const PLANS = [
   // ---- T2 : au ras du sol, elle approche par à-coups dans le noir
   [A('T2'), t => {
     const k = k01(t, A('T2') - .2, A('Z2')), sacc = x => { const n = 3, i = Math.floor(x * n), r = x * n - i; return (i + easeInOut(clamp(r * 2, 0, 1))) / n; };
-    const cam = D.epaule({ x: -.4, y: .3, z: 0, f: 1000, cy: 1200, focus: 4, ouverture: 1 }, t, .6);
-    const acteurs = [TK4({ X: .15, Z: lerp(9, 2.6, sacc(k)), rendu: (x, y, s2) => tekeTeke(x, y, s2, t, { id: 52, vue: 'rampe', open: .4 + parle(t, 'T2') * .4, cadence: 2.4 }) })];
+    const cam = D.epaule({ x: -1.05, y: .3, z: 0, f: 1000, cy: 1200, focus: 4, ouverture: 1 }, t, .6);
+    const acteurs = [TK4({ X: -.9, Z: lerp(9, 2.6, sacc(k)), rendu: (x, y, s2) => tekeTeke(x, y, s2, t, { id: 52, vue: 'rampe', open: .4 + parle(t, 'T2') * .4, cadence: 2.4 }) })];
     return { c: D.scene('gare', t, cam, { id: 'i', acteurs, neonsOff: .25 }) };
   }],
   // ---- Z2 : il ne se retourne même pas → RÈGLE 1 ✔
   [A('Z2'), t => {
     const k = k01(t, A('Z2'), A('T3')), ok = W('Z2', 'jamais');
-    return { c: fondGare(t, 'j', -.2) + zoomSur(zeyB('z2', t, { pid: 53, expr: 'blase', parle: parle(t, 'Z2'), regard: [.3, .8] }) + telephone(820, 1760, .95, 12, t, { ecran: 'tiktok', id: 3 }), 540, 860, 1.05 + k * .08),
+    return { c: fondGare(t, 'j', -.2) + zoomSur(zeyB('z2', t, { pid: 53, expr: 'blase', parle: parle(t, 'Z2'), regard: [.3, .8] }), 540, 860, 1.05 + k * .08),
       ui: regle(1, 'NE COURS JAMAIS', 'Il a même pas bougé.', k01(t, ok - .4, ok - .1), 'ok', k01(t, ok + .1, ok + .35)) };
   }],
   // ---- T3 : le piège du début, en mouvement
@@ -372,7 +371,7 @@ const PLANS = [
     return { c: c + defs + sp + rouge, fx: { ...e, chroma: Math.max(e.chroma, 10) } };
   }],
   // ---- Z4 : « TikTok. » (il montre son écran)
-  [A('Z4'), t => ({ c: fondGare(t, 'n', -.3) + zoomSur(zeyB('z4', t, { pid: 56, expr: 'blase', parle: parle(t, 'Z4'), regard: [-.2, 0] }) + telephone(810, 1250, 1.1, 8, t, { ecran: 'tiktok', id: 4 }), 540, 900, 1.08) })],
+  [A('Z4'), t => ({ c: fondGare(t, 'n', -.3) + zoomSur(zeyB('z4', t, { pid: 56, expr: 'blase', parle: parle(t, 'Z4'), regard: [-.2, 0] }), 540, 900, 1.08) })],
   // ---- T5 : contre-plongée, elle lève la faux
   [A('T5'), t => {
     const k = k01(t, A('T5'), A('N7'));
@@ -405,10 +404,10 @@ const PLANS = [
   // ---- N8 : elle s'effondre, assise sur le quai, et pleure
   [A('N8'), t => {
     const k = k01(t, A('N8'), A('T7'));
-    const cam = D.epaule({ x: -.6, y: 1.3, z: lerp(0, .5, k), f: 1000, cy: 1020, focus: 3.6, ouverture: 1 }, t, .4);
+    const cam = D.epaule({ x: -1.3, y: 1.3, z: lerp(0, .5, k), f: 1000, cy: 1020, focus: 3.6, ouverture: 1 }, t, .4);
     const acteurs = [
-      TK4({ X: .55, Z: 3.7, rendu: (x, y, s2) => tekeTeke(x, y, s2, t, { id: 61, vue: 'rampe', pleure: t > W('N8', 'pleurer') - .2, sourire: .2, open: .1, cadence: 0 }) }),
-      ZEY({ X: -.45, Z: 3.4, rendu: (x, y, s2) => heros(x, y, s2, t, { id: 62, vue: 'pied', expr: 'blase', poches: true, regard: [.6, .4], lampe: false }) })];
+      TK4({ X: -.35, Z: 3.7, rendu: (x, y, s2) => tekeTeke(x, y, s2, t, { id: 61, vue: 'rampe', pleure: t > W('N8', 'pleurer') - .2, sourire: .2, open: .1, cadence: 0 }) }),
+      ZEY({ X: -1.85, Z: 3.4, rendu: (x, y, s2) => heros(x, y, s2, t, { id: 62, vue: 'pied', expr: 'blase', poches: true, regard: [.6, .4], lampe: false }) })];
     return { c: D.scene('gare', t, cam, { id: 's', acteurs }) };
   }],
   // ---- T7 : GP Teke Teke qui pleure
@@ -421,9 +420,9 @@ const PLANS = [
     const sk = W('Z7', 'skate') - .1;
     if (t < sk) return { c: fondGare(t, 'u', -.2) + zoomSur(zeyB('z7', t, { pid: 64, expr: 'blase', parle: parle(t, 'Z7'), regard: [.5, .5] }), 540, 860, 1.08) };
     const k = easeOut(k01(t, sk, sk + 1.2));
-    const cam = D.epaule({ x: -.2, y: .35, z: 0, f: 1000, cy: 1200, focus: 2.5, ouverture: 1 }, t, .3);
-    const acteurs = [TK4({ X: .35, Z: 3.2, rendu: (x, y, s2) => tekeTeke(x, y, s2, t, { id: 65, vue: 'rampe', pleure: k < .9, sourire: k > .9 ? 1 : .2, open: .1, cadence: 0 }) })];
-    const bx = lerp(-300, 470, k), roue = t * 900;
+    const cam = D.epaule({ x: -1.1, y: .35, z: 0, f: 1000, cy: 1200, focus: 2.5, ouverture: 1 }, t, .3);
+    const acteurs = [TK4({ X: -.55, Z: 3.2, rendu: (x, y, s2) => tekeTeke(x, y, s2, t, { id: 65, vue: 'rampe', pleure: k < .9, sourire: k > .9 ? 1 : .2, open: .1, cadence: 0 }) })];
+    const bx = lerp(-300, 640, k), roue = t * 900;
     const skate = `<g transform="translate(${f(bx)},1500) rotate(-4)"><rect x="-190" y="-26" width="380" height="34" rx="17" fill="#c8402a" stroke="#1a0a06" stroke-width="5"/><rect x="-180" y="-30" width="360" height="10" rx="5" fill="#1a1a1a"/>${[-120, 120].map(xx => `<circle cx="${xx}" cy="26" r="22" fill="#f0e8c0" stroke="#3a3420" stroke-width="5"/><path d="M${xx},6 L${xx},46" stroke="#3a3420" stroke-width="4" transform="rotate(${f(roue)} ${xx} 26)"/>`).join('')}</g>`;
     return { c: D.scene('gare', t, cam, { id: 'v', acteurs }) + skate };
   }],
@@ -432,8 +431,8 @@ const PLANS = [
     const z2 = W('N9', 'zeyro', 1) - .15, un = W('N9', 'un'), cm = W('N9', 'commente');
     if (t < z2) {
       const k = k01(t, A('N9'), z2);
-      const cam = D.epaule({ x: -.8, y: .5, z: 0, f: 1000, cy: 1150, focus: 3, ouverture: .8 }, t, 1.5);
-      const acteurs = [TK4({ X: lerp(.4, -.2, k), Z: lerp(8, 1.2, easeInOut(k)), rendu: (x, y, s2) => tekeTeke(x, y, s2, t, { id: 66, vue: 'skate', sourire: 1, open: .5 }) })];
+      const cam = D.epaule({ x: -1.1, y: .5, z: 0, f: 1000, cy: 1150, focus: 3, ouverture: .8 }, t, 1.5);
+      const acteurs = [TK4({ X: lerp(-.8, -1.2, k), Z: lerp(8, 1.2, easeInOut(k)), rendu: (x, y, s2) => tekeTeke(x, y, s2, t, { id: 66, vue: 'skate', sourire: 1, open: .5 }) })];
       return { c: D.scene('gare', t, cam, { id: 'w', acteurs, train: lerp(80, 30, k) }) + vitesse(t, 30, .35), fx: { chroma: 4 * k } };
     }
     const c = ecranVS(t, z2, { id: 'vf', z: t < un ? 0 : 1, l: 1, slam: un, slamSur: 'z', perdant: 'l', nom: 'TEKE TEKE', origine: 'LÉGENDE DU JAPON',
