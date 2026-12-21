@@ -57,3 +57,44 @@
 - Elle imite la voix de ceux que tu aimes.
 - Elle peut prendre n'importe quel visage, mais elle ne peut pas changer ses **sabots d'âne**.
 - On la tue d'**un seul coup**. Un deuxième coup la ressuscite. Elle supplie toujours « frappe encore ».
+
+---
+
+## Plan caméra (on varie tout le temps : jamais 2 plans pareils à la suite)
+
+Types de plans : **GP** gros plan visage · **TGP** très gros plan (yeux / bouche / pieds) · **PA** plan américain · **PL** plan large en 3D · **FPS** vue 1re personne (les mains de Zeyro, la lampe ou le téléphone) · **ÉP** par-dessus l'épaule · **PLONG / CONTRE** plongée / contre-plongée · **ZOOM** zoom rapide sur l'émotion (« crash zoom ») · **DUTCH** cadre penché.
+
+| # | Plan |
+|---|---|
+| 1 G1 | FPS dans la nuit noire → la Ghoula surgit plein cadre + **ZOOM** violent, secousse, aberration |
+| 2 N1 | PL désert en drone qui descend (grue) → Zeyro de dos sur la crête, mains dans les poches |
+| 4 Z1 | **ZOOM lent** jusqu'au GP : paupières lourdes, il mâche, sourire en coin |
+| 5–8 | Cartes RÈGLE : chacune entre avec un mini **ZOOM** + coup de basse ; TGP sabots pour la règle 2 |
+| 9 N6 | PL bled au coucher du soleil, travelling avant dans la rue → PA Zeyro qui traîne des pieds |
+| 10 M1 | Intérieur, ÉP de Zeyro vers Mémé (flou de profondeur sur l'épaule de Zeyro) |
+| 11 Z2 | **CONTRE** sur Zeyro affalé sur le tapis qui bâille, téléphone dans la main |
+| 12 M2 | **ZOOM** rapide sur les yeux de Mémé |
+| 13 N7 | PL dune la nuit, travelling latéral → **FPS** : le téléphone levé, « 1 barre » de réseau |
+| 14 G2 | **FPS** (écran du téléphone au premier plan), au loin dans le flou une silhouette, la mise au point bascule sur elle |
+| 15 N8 | **ZOOM lent** sur la nuque de Zeyro (ÉP), la silhouette derrière |
+| 16 Z3 | GP de Zeyro, il ne se retourne même pas, il lève juste les yeux → carte RÈGLE 1 ✔ |
+| 17 N9 | PL sur la crête, contre-jour de lune, la belle femme sort de l'ombre |
+| 18 G3 | GP de la femme, sourire un peu trop large (**DUTCH** léger) |
+| 19 N10 | **FPS** : le regard de Zeyro descend lentement le long de la robe → TGP sabots |
+| 20 Z4 | **ZOOM** comique sur Zeyro, un sourcil levé → RÈGLE 2 ✔ |
+| 21 G4 | Transformation plein cadre, **ZOOM** + flash (screamer n°2) |
+| 22 N11 | PL travelling latéral : elle court à quatre pattes sur les dunes / Zeyro marche tranquille (contraste) |
+| 23 N12 | **FPS** : les mains de Zeyro attrapent la pelle → elle bondit vers la caméra → CLANG, flash blanc, ralenti |
+| 24 G5 | **PLONG** sur la Ghoula au sol qui tend la main vers la caméra |
+| 25 Z5 | **CONTRE** sur Zeyro (héros), il jette la pelle, le vent dans le sweat → RÈGLE 3 ✔ |
+| 26 N13 | PL : il rentre au bled de nuit, mains dans les poches, score 1 – 0 qui clignote |
+| 27 N14 | **ZOOM** lent sur le score qui s'éteint, silence |
+| 28 M3 | ÉP de Zeyro : Mémé sur le pas de la porte bleue, lumière chaude derrière |
+| 29 Z6 | GP de Zeyro fier, clin d'œil |
+| 30 M4 | GP de Mémé, sourire calme (un peu trop calme) |
+| 31 N15 | TGP du verrou qui tourne → la caméra descend au ras du sol |
+| 32 N16 | TGP des **sabots** sur le carrelage, clac clac → RÈGLE 2 ✘ en rouge |
+| 33 G6 | **ZOOM** très lent sur le visage de Mémé qui se déchire en sourire géant |
+| 34 G7 | Screamer final plein cadre → noir |
+| 35 N17 | Tableau des scores **ZEYRO 0 – 1 LÉGENDES** + bouton commentaire |
+| 36 Z7 | Post-générique : **FPS** à travers les barreaux de la cage, puis GP de Zeyro blasé qui lève son téléphone |
