@@ -147,8 +147,10 @@ with wave.open(os.path.join(B, "voice.wav")) as f:
     v = np.frombuffer(f.readframes(f.getnframes()), np.int16).astype(np.float64) / 32767
 voice = np.zeros((N, 2)); voice[:len(v)] = np.stack([v, v], 1)
 venv = np.convolve(np.abs(voice[:, 0]), np.ones(2205) / 2205, "same")
-duck = 1 - .5 * np.clip(venv / .05, 0, 1)
-mix = voice * 1.0 + music * duck[:, None] + sfx * .5 * (1 - .25 * np.clip(venv / .05, 0, 1))[:, None]
+parle = np.clip(venv / .04, 0, 1)
+parle = np.convolve(parle, np.ones(int(.25 * SR)) / int(.25 * SR), "same").clip(0, 1)   # ducking doux, sans pompage
+duck = .6 * (1 - .7 * parle)                    # musique : -4 dB, et -15 dB sous la voix
+mix = voice * 1.0 + music * duck[:, None] + sfx * .38 * (1 - .55 * parle)[:, None]
 end = int(DUR * SR); mix = mix[:end]
 fade = int(.3 * SR); mix[-fade:] *= np.linspace(1, 0, fade)[:, None]
 mix /= max(1e-9, np.abs(voice).max()) / .8

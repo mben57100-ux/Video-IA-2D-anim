@@ -11,8 +11,8 @@ ORDRE = 'G1 N1 TITRE Z1 N2 N3 N4 N5 M1 N6 G2 Z2 N7 G3 N8 Z3 G4 N9 G5 Z4 N10 M2 Z
 GAP = {'G1': .15, 'N1': .35, 'TITRE': 0, 'Z1': .25, 'M1': .4, 'N6': .45, 'G2': .35, 'Z2': .35, 'N7': .4, 'N8': .25, 'Z3': .25, 'G4': .2, 'N9': .3,
        'G5': .4, 'Z4': .3, 'N10': .35, 'M2': .5, 'Z5': .2, 'N11': .4, 'G6': .35, 'G7': .2, 'N12': .9, 'Z6': .7}
 TITRE = 1.4        # durée du générique-éclair (sans voix)
-TEMPO = {'N': 1.22, 'Z': 1.14, 'G': 1.12, 'M': 1.15}   # accélération légère (rythme TikTok, ton conservé)
-MAXP = {'N': .26, 'Z': .32, 'G': .3, 'M': .3}   # pause interne max dans un bloc
+TEMPO = {'N': 1.3, 'Z': 1.22, 'G': 1.18, 'M': 1.22}   # accélération légère (rythme TikTok, ton conservé)
+MAXP = {'N': .2, 'Z': .26, 'G': .26, 'M': .26}   # pause interne max dans un bloc
 MAXP_BLOC = {'N11': .6}                         # « clac… clac… clac » : on garde les silences
 
 def load(p, tempo=1.0):
@@ -78,7 +78,7 @@ def mot_timings(rs, texte, t0):
     return [{'w': w, 't0': round(t0 + at(cum[k]), 3), 't1': round(t0 + at(cum[k + 1]), 3)} for k, w in enumerate(ws)]
 
 for c in ORDRE:
-    gap = GAP.get(c, .14) * .75
+    gap = GAP.get(c, .14) * .5
     voice.append(np.zeros(int(gap * SR), np.float32)); t += gap
     if c == 'TITRE':
         clips[c] = [t, t + TITRE]; voice.append(np.zeros(int(TITRE * SR), np.float32)); t += TITRE; continue
