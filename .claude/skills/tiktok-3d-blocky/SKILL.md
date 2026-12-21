@@ -32,7 +32,7 @@ Style tiré de l'analyse de 4 vidéos (77 à 130 s, plans et voix mesurés). Rep
 3. Écrire `histoires/<nom>.py` sur le modèle de `exemples/atchoum.py`.
 4. `python moteur/faire.py HISTOIRE PROJET apercu` → regarder `apercu.png` : visages cachés, texte coupé, objets devant la caméra, pieds dans le sol. Corriger (`apercu nom_du_plan` pour un seul plan).
 5. `… rendu` en tâche de fond (reprend où il s'est arrêté ; effacer `PROJET/images/<plan>` après modification d'un plan ou d'une voix).
-6. `… montage` → `video.mp4` 1080x1920, -14 LUFS. Vérifier quelques images extraites du MP4.
+6. `… montage` → `video.mp4` 1080x1920, environ -15 LUFS mesurés. ~3,5 s par image sur 4 cœurs : une vidéo de 75 s ≈ 1 h 45 de rendu. Vérifier quelques images extraites du MP4.
 7. Livrer le MP4 + description TikTok avec une question + hashtags. Pas de musique sauf demande : l'utilisateur l'ajoute.
 
 ## 4. Installation
