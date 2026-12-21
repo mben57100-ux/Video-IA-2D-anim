@@ -27,6 +27,7 @@ const EXPR = {
   blase:     { oeil: .58, pup: 1, si: -.01, se: -.02, bouche: 'coin', leve: .05, lourd: true },
   baille:    { oeil: .2, pup: 1, si: .04, se: .02, bouche: 'baille', lourd: true },
   narquois:  { oeil: .7, pup: 1, si: -.02, se: 0, bouche: 'coin', leve: .08, lourd: true },
+  dort:      { oeil: .06, pup: 1, si: .01, se: 0, bouche: 'neutre', lourd: true },
 };
 
 function oeilHumain(pid, cx, cy, cote, u, e, regard, t) {

@@ -559,4 +559,4 @@ function scene(nom, t, cam, o = {}) {
 // hauteurs de référence des persos (px à échelle 1, vue pied) pour les placer en mètres
 const REF = { zeyroPied: 1144, zeyroDos: 1144, ghoulaPied: 974, femmePied: 1008, enfantPied: 802, ghoula4: 303 };
 
-module.exports = { scene, camera, epaule, proj, REF, mix, hauteurDune, monde, eclairs };
+module.exports = { scene, camera, epaule, proj, REF, mix, hex, hauteurDune, monde, eclairs, rendActeurs, trier, defsCommunes, particules, brume, nivFlou, attrFlou, filtreLumiere };
