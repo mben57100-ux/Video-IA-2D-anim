@@ -51,6 +51,34 @@ function oeil(pid, cx, cy, cote, u, t, o, E) {
       <circle cx="${f(px)}" cy="${f(py)}" r="${f(.014 * u * (1 + E.scr * .5))}" fill="#fff"/></g>${sourcil}</g>`;
 }
 
+
+// sang sur le visage (o.sang 0..1) : entaille au front, larmes de sang épaisses, bouche qui déborde, gouttes qui tombent du menton
+function sangVisage(pid, u, t, force) {
+  const r = C.rng(303), F = force;
+  const coulee = (x0, y0, L, w, seed) => {
+    const rr = C.rng(seed), pts = []; let x = x0, y = y0; const n = 10;
+    for (let i = 0; i <= n; i++) { pts.push([x, y]); y += L / n; x += (rr() - .5) * .025 * u; }
+    const g = pts.map(([px, py], i) => [px - w * (1 - i / n * .6) / 2, py]), d = pts.map(([px, py], i) => [px + w * (1 - i / n * .6) / 2, py]).reverse();
+    const fin = pts[n];
+    return `<path d="M${g.concat(d).map(p => `${f(p[0])},${f(p[1])}`).join('L')}Z" fill="url(#${pid}sg)"/><circle cx="${f(fin[0])}" cy="${f(fin[1])}" r="${f(w * .55)}" fill="#7a0010"/>
+      <path d="M${pts.slice(1, n - 1).map(p => `${f(p[0] - w * .15)},${f(p[1])}`).join('L')}" stroke="#ff8a90" stroke-opacity=".45" stroke-width="${f(w * .18)}" fill="none"/>`;
+  };
+  const grow = k => .55 + .45 * ((t * .35 + k) % 1);
+  let s = '';
+  // entaille au front
+  s += `<path d="M${f(-.32 * u)},${f(.16 * u)} l${f(.06 * u)},${f(-.03 * u)} l${f(.05 * u)},${f(.04 * u)} l${f(.07 * u)},${f(-.04 * u)} l${f(.06 * u)},${f(.03 * u)} l${f(.05 * u)},${f(-.02 * u)}" stroke="#2a0004" stroke-width="${f(u * .03 * F)}" fill="none" stroke-linecap="round"/>`;
+  for (const [x, L, k] of [[-.28, .5, .1], [-.18, .35, .4], [-.1, .62, .7]]) s += coulee(x * u, .17 * u, L * u * grow(k) * F, .035 * u, 40 + k * 10);
+  // larmes de sang (épaisses)
+  for (const cote of [-1, 1]) for (const [dx, L, k] of [[-.03, .85, .2], [.04, .6, .55]]) s += coulee(cote * (.21 + dx) * u, .5 * u, L * u * grow(k + cote) * F, .045 * u, 60 + k * 10 + cote);
+  // bouche qui déborde sur le menton
+  for (const [x, L, k] of [[-.12, .55, .3], [.02, .75, .8], [.15, .45, .05]]) s += coulee(x * u, .88 * u, L * u * grow(k) * F, .05 * u, 80 + k * 10);
+  // éclaboussures
+  for (let i = 0; i < 14; i++) s += `<circle cx="${f((r() - .5) * .9 * u)}" cy="${f((.1 + r() * 1.0) * u)}" r="${f((.006 + r() * .018) * u * F)}" fill="#6a0010" opacity="${f(.6 + r() * .4)}"/>`;
+  // gouttes qui tombent du menton
+  for (let i = 0; i < 3; i++) { const k = (t * (.9 + i * .2) + i * .37) % 1, x = (-.08 + i * .09) * u; s += `<ellipse cx="${f(x)}" cy="${f((1.35 + k * 1.2) * u)}" rx="${f(.018 * u)}" ry="${f(.03 * u)}" fill="#8a0014" opacity="${f(F * (1 - k))}"/>`; }
+  return s;
+}
+
 function tete(pid, u, t, o, E) {
   const sourire = o.sourire ?? 1, open = E.open, d = C.teteMonstre(u, { open: open * .8, menton: .08, larg: .96, creux: .06 });
   const P = C.peau(pid, d, u, PEAU, o);
@@ -68,9 +96,9 @@ function tete(pid, u, t, o, E) {
   for (let i = 0; i < 6; i++) { const x = (r() - .5) * .7 * u, y = (.35 + r() * .5) * u; fissures += `<path d="M${f(x)},${f(y)} l${f((r() - .5) * .07 * u)},${f(.05 * u)} l${f((r() - .5) * .05 * u)},${f(.04 * u)}" stroke="#3a3c4a" stroke-width="${f(u * .005)}" fill="none" opacity=".5"/>`; }
   const sang = `<path d="M${f(.28 * u)},${f(.05 * u)} q${f(.02 * u)},${f(.25 * u)} ${f(-.03 * u)},${f(.45 * u)} q${f(.02 * u)},${f(.06 * u)} ${f(.04 * u)},0 q${f(.03 * u)},${f(-.2 * u)} ${f(.02 * u)},${f(-.45 * u)}Z" fill="#5a0610" opacity=".75"/>`;
   return {
-    defs: P.defs + bdefs + C.defsYeux(pid, u) + C.lineaire(`${pid}om`, [[0, '#000', 0], [.5, '#000', 0], [1, '#000', .6]], 0, 0, 1, .15) + C.lineaire(`${pid}hf`, [[0, '#1a1a22'], [1, '#050507']]),
+    defs: P.defs + bdefs + C.defsYeux(pid, u) + C.lineaire(`${pid}om`, [[0, '#000', 0], [.5, '#000', 0], [1, '#000', .6]], 0, 0, 1, .15) + C.lineaire(`${pid}hf`, [[0, '#1a1a22'], [1, '#050507']]) + C.lineaire(`${pid}sg`, [[0, '#4a0008'], [.5, '#a0001a'], [1, '#c8102a']], 0, 0, 1, 0),
     svg: `${P.fond}<g clip-path="url(#${pid}tc)">${fissures}${sang}</g>${P.creux}
-      <g clip-path="url(#${pid}tc)">${C.nez(u, .63, '#1a1c26')}${oeil(pid, -.21 * u, .44 * u, -1, u, t, o, E)}${oeil(pid, .21 * u, .44 * u, 1, u, t, o, E)}${bouche}<rect x="${f(-.6 * u)}" y="${f(-.2 * u)}" width="${f(1.2 * u)}" height="${f(2 * u)}" fill="url(#${pid}om)"/></g>${P.rim}`,
+      <g clip-path="url(#${pid}tc)">${C.nez(u, .63, '#1a1c26')}${oeil(pid, -.21 * u, .44 * u, -1, u, t, o, E)}${oeil(pid, .21 * u, .44 * u, 1, u, t, o, E)}${bouche}<rect x="${f(-.6 * u)}" y="${f(-.2 * u)}" width="${f(1.2 * u)}" height="${f(2 * u)}" fill="url(#${pid}om)"/></g>${P.rim}${o.sang ? sangVisage(pid, u, t, o.sang) : ''}`,
   };
 }
 

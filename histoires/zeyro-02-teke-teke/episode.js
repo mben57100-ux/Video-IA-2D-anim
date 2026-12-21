@@ -218,7 +218,7 @@ const tkB = (id, t, o = {}, L = GARE) => lum(id, tekeTeke(o.x ?? 540, o.y ?? 205
 
 // composition du début (et de T3) : Zeyro au téléphone, Teke Teke penchée derrière lui, faux levée
 function scenePiege(t, k, id) {
-  const tk = tkB(id + 'k', t, { pid: 41, x: 760, y: 1880, s: 2.15, faux: true, sourire: 1, open: .25 + parle(t, 'T1') * .5 + parle(t, 'T3') * .5, penche: -16, regard: [-1, .4], tremble: .15 }, { teinte: [.85, .9, 1.05], rim: '#e6f0ff', dx: -9 });
+  const tk = tkB(id + 'k', t, { pid: 41, x: 760, y: 1880, s: 2.15, faux: true, sourire: 1, sang: .4, open: .25 + parle(t, 'T1') * .5 + parle(t, 'T3') * .5, penche: -16, regard: [-1, .4], tremble: .15 }, { teinte: [.85, .9, 1.05], rim: '#e6f0ff', dx: -9 });
   const z = zeyB(id + 'z', t, { pid: 42, x: 380, y: 2010, s: 2.35, expr: 'blase', regard: [.5, .9] });
   const tel = telephone(250, 1560, .82, -10, t, { ecran: 'tiktok', id: 9 });
   return fondGare(t, id + 'f', -1.2, 1000) + `<rect width="1080" height="1920" fill="#000" opacity=".25"/>` + zoomSur(tk + z + tel, 560, 900, 1 + k * .12);
@@ -345,17 +345,38 @@ const PLANS = [
     return { c: fondGare(t, 'l', .2) + zoomSur(zeyB('z3', t, { pid: 54, expr: 'narquois', parle: parle(t, 'Z3'), regard: [-.6, 0] }), 560, 820, 1 + sn * .4),
       ui: regle(2, 'LIGNE MEISHIN', 'Bonne réponse.', k01(t, ok - .5, ok - .2), 'ok', k01(t, ok, ok + .25)) };
   }],
-  // ---- T4 : SCREAMER « COMMENT TU SAIS ÇA ?! »
+  // ---- T4 : SCREAMER « COMMENT TU SAIS ÇA ?! » — subliminal négatif, sang, éclaboussures sur l'objectif, glitch
   [A('T4'), t => {
-    const t0 = A('T4') + .02, e = C.effetsScreamer(t, t0);
-    return { c: fondGare(t, 'm', 1, 1000) + `<rect width="1080" height="1920" fill="#000" opacity=".55"/>` + tkB('t4', t, { pid: 55, y: 2120, s: 2.3, screamer: t0, sourire: 1, mains: 'griffes', tremble: .9 }, { teinte: [.9, .92, 1.05], rim: '#fff', dx: -10 }), fx: e };
+    const t0 = A('T4') + .12, e = C.effetsScreamer(t, t0), q = Math.floor(t * 30);
+    const tete = to => tkB('t4', t, { pid: 55, y: 2120, s: 2.3, screamer: t0, sourire: 1, mains: 'griffes', tremble: 1.3, sang: 1, ...to }, { teinte: [.95, .9, .95], rim: '#ff5050', dx: -10 });
+    if (t < t0) {   // noir, puis 2 images subliminales en négatif
+      const sub = t > t0 - .1 && t < t0 - .03;
+      return { c: `<rect width="1080" height="1920" fill="#000"/>` + (sub ? `<defs><filter id="neg" color-interpolation-filters="sRGB"><feColorMatrix values="-1 0 0 0 1  0 -1 0 0 1  0 0 -1 0 1  0 0 0 1 0"/></filter></defs><g filter="url(#neg)">${zoomSur(tete({ screamer: undefined, open: 1 }), 540, 1350, 1.25)}</g>` : ''), sansSous: true };
+    }
+    let c = fondGare(t, 'm', 1, 1000) + `<rect width="1080" height="1920" fill="#200004" opacity=".6"/>` + tete({});
+    const d = t - t0;
+    if (d < .5 && hash(q, 31) < .6) {   // glitch : bandes horizontales décalées
+      let g = ''; for (let i = 0; i < 6; i++) { const y = hash(q * 7 + i, 32) * 1920, h = 30 + hash(q * 7 + i, 33) * 160, dx = (hash(q * 7 + i, 34) - .5) * 160;
+        g += `<defs><clipPath id="gl${i}"><rect x="0" y="${f(y)}" width="1080" height="${f(h)}"/></clipPath></defs><g clip-path="url(#gl${i})" transform="translate(${f(dx)},0)">${c}</g>`; }
+      c += g;
+    }
+    // éclaboussures de sang sur l'objectif, qui coulent
+    let sp = '';
+    if (d > .17) for (let i = 0; i < 16; i++) {
+      const x = hash(i, 41) * 1080, y = hash(i, 42) * 1500, rr = 20 + hash(i, 43) * 90, k = easeOut(k01(d, .17, .25)), L = (d - .2) * (120 + hash(i, 44) * 380);
+      sp += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(rr * k)}" fill="url(#spg)"/>` + (L > 0 ? `<path d="M${f(x - rr * .25)},${f(y)} L${f(x - rr * .12)},${f(y + L)} Q${f(x)},${f(y + L + rr * .3)} ${f(x + rr * .12)},${f(y + L)} L${f(x + rr * .25)},${f(y)}Z" fill="#8a0012" opacity=".9"/>` : '');
+      for (let j = 0; j < 5; j++) sp += `<circle cx="${f(x + (hash(i * 5 + j, 45) - .5) * rr * 4)}" cy="${f(y + (hash(i * 5 + j, 46) - .5) * rr * 4)}" r="${f(rr * .15 * k)}" fill="#7a0010"/>`;
+    }
+    const defs = `<defs>${C.radial('spg', [[0, '#b0001c', .95], [.7, '#7a0010', .9], [1, '#4a0008', 0]])}</defs>`;
+    const rouge = d > .17 && d < .17 + 3 / 30 ? `<rect width="1080" height="1920" fill="#ff0018" opacity=".55" style="mix-blend-mode:screen"/>` : '';
+    return { c: c + defs + sp + rouge, fx: { ...e, chroma: Math.max(e.chroma, 10) } };
   }],
   // ---- Z4 : « TikTok. » (il montre son écran)
   [A('Z4'), t => ({ c: fondGare(t, 'n', -.3) + zoomSur(zeyB('z4', t, { pid: 56, expr: 'blase', parle: parle(t, 'Z4'), regard: [-.2, 0] }) + telephone(810, 1250, 1.1, 8, t, { ecran: 'tiktok', id: 4 }), 540, 900, 1.08) })],
   // ---- T5 : contre-plongée, elle lève la faux
   [A('T5'), t => {
     const k = k01(t, A('T5'), A('N7'));
-    return { c: fondGare(t, 'o', .5, 1450) + `<rect width="1080" height="1920" fill="#000" opacity=".35"/>` + zoomSur(tkB('t5', t, { pid: 57, y: 2100, s: 2.4, faux: easeInOut(k), sourire: 1, open: .2 + parle(t, 'T5') * .7, tremble: .5, regard: [0, .6] }), 540, 1000, 1.05 + k * .15, lerp(4, 10, k)), fx: { chroma: 4 + k * 6 } };
+    return { c: fondGare(t, 'o', .5, 1450) + `<rect width="1080" height="1920" fill="#000" opacity=".35"/>` + zoomSur(tkB('t5', t, { pid: 57, y: 2100, s: 2.4, faux: easeInOut(k), sourire: 1, sang: .5, open: .2 + parle(t, 'T5') * .7, tremble: .5, regard: [0, .6] }), 540, 1000, 1.05 + k * .15, lerp(4, 10, k)), fx: { chroma: 4 + k * 6 } };
   }],
   // ---- N7 : la lame, au ralenti, battement de cœur
   [A('N7'), t => {
@@ -371,7 +392,7 @@ const PLANS = [
   // ---- T6 : TGP du sourire, la lame descend
   [A('T6'), t => {
     const k = k01(t, A('T6'), A('Z6'));
-    return { c: fondGare(t, 'q', .6) + zoomSur(tkB('t6', t, { pid: 59, faux: 1 - k * .6, sourire: 1, open: .15 + parle(t, 'T6') * .5, tremble: .3, regard: [0, .3] }), 540, 760, 1.7 + k * .3), fx: { chroma: 6 } };
+    return { c: fondGare(t, 'q', .6) + zoomSur(tkB('t6', t, { pid: 59, faux: 1 - k * .6, sourire: 1, sang: .7, open: .15 + parle(t, 'T6') * .5, tremble: .3, regard: [0, .3] }), 540, 760, 1.7 + k * .3), fx: { chroma: 6 } };
   }],
   // ---- Z6 : la lame s'arrête à 1 cm → RÈGLE 3 ✔
   [A('Z6'), t => {

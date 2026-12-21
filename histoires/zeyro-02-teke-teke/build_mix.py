@@ -116,7 +116,7 @@ add(sfx, W("Z2", "jamais") + .1, ding(), .35)
 add(sfx, A("T3") - .3, whoosh(1.0, 60, 400), .35)
 add(sfx, W("Z3", "franchement") + .1, ding(), .35)
 # screamer « COMMENT TU SAIS ÇA ?! »
-t0 = A("T4") + .02; add(sfx, t0 - .3, riser(.3), .5); add(sfx, t0, hit(1.8, 40), 1.2); add(sfx, t0, scream(1.3, 340), .6)
+t0 = A("T4") + .12; add(sfx, t0 - .3, riser(.3), .5); add(sfx, t0 + .17, bandnoise(.4, 200, 2500) * np.exp(-tt(.4) * 9), .9); add(sfx, t0, hit(1.8, 40), 1.2); add(sfx, t0, scream(1.3, 340), .6)
 add(sfx, Bf("Z4") - .05, blip(988), .3)
 # la faux, le cœur, la lame qui s'arrête
 add(sfx, A("T5") + .3, lame(), .6)
