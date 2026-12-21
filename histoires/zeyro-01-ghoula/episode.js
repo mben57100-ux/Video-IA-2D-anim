@@ -322,35 +322,31 @@ function bouton(t, k, y = 1240) {
     <text x="40" y="50" text-anchor="middle" ${FONT} font-size="50" fill="#fff">PROCHAINE LÉGENDE</text></g>`;
 }
 
-// sous-titres style chaîne Zeyro' : 2 mots, MAJUSCULES très grasses, mot déjà dit blanc, mot à venir gris, ombre douce
+// sous-titres façon vidéos de référence : petite phrase (1–2 lignes), casse normale, gras italique,
+// blanc contour noir fin + ombre, mots-clés en rouge
+const CLE = /^(ghoula|zeyro|zeyroooo|sabots?|maman|coeur|regles?|minuit|pelle|deux|zero|legendes|tranquille|ane|pieds|voix|seul|frappe|promo|rangee|frappee|algerie|ogresse|jamais|morte?|devorer|sahara|meme)$/;
 const CHUNKS = (() => {
   const out = []; let cur = null;
   for (const w of TL.words) {
     if (!/[a-zA-Z0-9À-ÿ]/.test(w.w)) continue;
-    const fin = cur && (cur.mots.length >= 2 || cur.clip !== w.clip || cur.mots.reduce((a, m) => a + m.w.length, 0) + w.w.length > 14 || /[.!?…,]$/.test(cur.mots[cur.mots.length - 1].w));
-    if (!cur || fin) { cur = { clip: w.clip, mots: [] }; out.push(cur); }
-    cur.mots.push(w);
+    const len = cur ? cur.mots.reduce((a, m) => a + m.w.length + 1, 0) : 0;
+    if (!cur || cur.clip !== w.clip || len + w.w.length > 26 || cur.fin) { cur = { clip: w.clip, mots: [] }; out.push(cur); }
+    cur.mots.push(w); if (/[.!?…]$/.test(w.w)) cur.fin = true;
   }
-  out.forEach((c, i) => { const nx = out[i + 1]; c.t0 = c.mots[0].t0 - .04; c.t1 = nx ? Math.min(nx.mots[0].t0 - .04, c.mots[c.mots.length - 1].t1 + .6) : c.mots[c.mots.length - 1].t1 + .6; });
+  out.forEach((c, i) => { const nx = out[i + 1]; c.t0 = c.mots[0].t0 - .04; c.t1 = nx ? Math.min(nx.mots[0].t0 - .04, c.mots[c.mots.length - 1].t1 + .5) : c.mots[c.mots.length - 1].t1 + .6; });
   return out;
 })();
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-function sousTitres(t, y = 1150) {
+function sousTitres(t, y = 1400) {
   const c = CHUNKS.find(c => t >= c.t0 && t < c.t1); if (!c) return '';
-  const cri = c.clip === 'G1' || c.clip === 'G7' || c.clip === 'G4';
-  const txt = m => esc(m.w.toUpperCase().replace(/[«»"]/g, '').trim());
-  const nch = c.mots.reduce((a, m) => a + txt(m).length + 1, 0), fs = Math.min(cri ? 150 : 128, 1700 / Math.max(1, nch));
-  const pop = 1 + .07 * (1 - easeOut(k01(t, c.t0, c.t0 + .1)));
-  const q = Math.floor(t * 30), sx = cri ? (hash(q, 5) * 2 - 1) * 8 : 0, sy = cri ? (hash(q, 6) * 2 - 1) * 6 : 0;
-  const spans = c.mots.map(m => `<tspan fill="url(#${t >= m.t0 - .03 ? 'stB' : 'stG'})">${txt(m)}</tspan>`).join(' ');
-  const defs = `<defs><linearGradient id="stB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f4f4f6"/><stop offset="1" stop-color="#c9c9d0"/></linearGradient>
-    <linearGradient id="stG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b4b4bc"/><stop offset="1" stop-color="#6e6e78"/></linearGradient>
-    <filter id="stO" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="9"/></filter></defs>`;
-  const base = `x="0" y="0" text-anchor="middle" font-family="Inter Display, Inter" font-weight="900" font-size="${f(fs)}" letter-spacing="-1"`;
-  return `${defs}<g transform="translate(${f(540 + sx)},${f(y + sy)}) scale(${f(pop)})">
-    <text ${base} y="10" fill="#000" opacity=".75" filter="url(#stO)">${c.mots.map(txt).join(' ')}</text>
-    <text ${base} fill="none" stroke="#000" stroke-opacity=".55" stroke-width="5" stroke-linejoin="round">${c.mots.map(txt).join(' ')}</text>
-    <text ${base}>${spans}</text></g>`;
+  const L = m => m.reduce((a, x) => a + x.w.length + 1, -1);
+  let lignes = [c.mots];
+  if (L(c.mots) > 15 && c.mots.length > 1) { let best = 1, bv = 1e9; for (let i = 1; i < c.mots.length; i++) { const v = Math.max(L(c.mots.slice(0, i)), L(c.mots.slice(i))); if (v < bv) { bv = v; best = i; } } lignes = [c.mots.slice(0, best), c.mots.slice(best)]; }
+  const pop = 1 + .08 * (1 - easeOut(k01(t, c.t0, c.t0 + .1)));
+  const y0 = y - (lignes.length - 1) * 40;
+  const ln = lignes.map((L, i) => `<text x="0" y="${i * 80}" text-anchor="middle" font-family="Inter Display, Inter" font-weight="900" font-style="italic" font-size="70" letter-spacing="-1" stroke="#000" stroke-width="9" stroke-linejoin="round" paint-order="stroke">${L.map(m => `<tspan fill="${CLE.test(norm(m.w)) ? '#ff2d3c' : '#fff'}">${esc(m.w.replace(/[«»]/g, '').trim())}</tspan>`).join(' ')}</text>`).join('');
+  return `<defs><filter id="stO" x="-20%" y="-40%" width="140%" height="180%"><feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#000" flood-opacity=".7"/></filter></defs>
+    <g transform="translate(540,${f(y0)}) scale(${f(pop)})" filter="url(#stO)">${ln}</g>`;
 }
 
 // =====================================================================
@@ -618,7 +614,7 @@ function image(t) {
   const r = PLANS[i][1](t);
   const fx = { chroma: 0, flash: 0, secousse: 0, ...(r.fx || {}) };
   let svg = C.cadre(r.c, t, { id: 0, zoom: r.zoom || 0, chroma: fx.chroma, flash: fx.flash, secousse: fx.secousse });
-  const ui = (r.ui || '') + (r.sansSous ? '' : sousTitres(t, r.sousY || 1150));
+  const ui = (r.ui || '') + (r.sansSous ? '' : sousTitres(t, r.sousY || 1400));
   const noir = t > DUR - .25 ? `<rect width="1080" height="1920" fill="#000" opacity="${f(k01(t, DUR - .25, DUR))}"/>` : '';
   return svg.replace(/<\/svg>\s*$/, ui + noir + '</svg>');
 }
