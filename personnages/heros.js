@@ -88,10 +88,15 @@ function teteFace(pid, u, t, o) {
 }
 
 // ---------- torse de face (sweat noir, capuche, cordons, bretelles orange) ----------
-function torseFace(pid, u, y0, y1, t) {
+function torseFace(pid, u, y0, y1, t, galbe = false) {
   const ep = .78 * u;
-  const corps = `M${f(-.2 * u)},${f(y0)} Q${f(-ep * .8)},${f(y0 + .02 * u)} ${f(-ep)},${f(y0 + .3 * u)} L${f(-ep * 1.02)},${f(y1)} L${f(ep * 1.02)},${f(y1)} L${f(ep)},${f(y0 + .3 * u)} Q${f(ep * .8)},${f(y0 + .02 * u)} ${f(.2 * u)},${f(y0)}Z`;
-  return `<path d="${corps}" fill="url(#${pid}sw)" stroke="#050506" stroke-width="${f(u * .012)}"/>
+  // galbe (vue en pied) : épaules tombantes arrondies, cage thoracique, taille un peu plus fine → silhouette moins « boîte »
+  const corps = galbe
+    ? `M${f(-.2 * u)},${f(y0)} Q${f(-.56 * u)},${f(y0 - .02 * u)} ${f(-.74 * u)},${f(y0 + .2 * u)} C${f(-.84 * u)},${f(y0 + .4 * u)} ${f(-.8 * u)},${f(y0 + .95 * u)} ${f(-.72 * u)},${f(y0 + 1.35 * u)} Q${f(-.66 * u)},${f(y1 - .4 * u)} ${f(-.7 * u)},${f(y1)} L${f(.7 * u)},${f(y1)} Q${f(.66 * u)},${f(y1 - .4 * u)} ${f(.72 * u)},${f(y0 + 1.35 * u)} C${f(.8 * u)},${f(y0 + .95 * u)} ${f(.84 * u)},${f(y0 + .4 * u)} ${f(.74 * u)},${f(y0 + .2 * u)} Q${f(.56 * u)},${f(y0 - .02 * u)} ${f(.2 * u)},${f(y0)}Z`
+    : `M${f(-.2 * u)},${f(y0)} Q${f(-ep * .8)},${f(y0 + .02 * u)} ${f(-ep)},${f(y0 + .3 * u)} L${f(-ep * 1.02)},${f(y1)} L${f(ep * 1.02)},${f(y1)} L${f(ep)},${f(y0 + .3 * u)} Q${f(ep * .8)},${f(y0 + .02 * u)} ${f(.2 * u)},${f(y0)}Z`;
+  const pecs = galbe ? `<path d="M${f(-.5 * u)},${f(y0 + .75 * u)} Q${f(-.25 * u)},${f(y0 + .88 * u)} ${f(-.05 * u)},${f(y0 + .8 * u)} M${f(.5 * u)},${f(y0 + .75 * u)} Q${f(.25 * u)},${f(y0 + .88 * u)} ${f(.05 * u)},${f(y0 + .8 * u)}" stroke="#08090b" stroke-width="${f(u * .014)}" fill="none" opacity=".6"/>
+    <path d="M${f(-.72 * u)},${f(y0 + .25 * u)} Q${f(-.6 * u)},${f(y0 + .35 * u)} ${f(-.6 * u)},${f(y0 + .6 * u)} M${f(.72 * u)},${f(y0 + .25 * u)} Q${f(.6 * u)},${f(y0 + .35 * u)} ${f(.6 * u)},${f(y0 + .6 * u)}" stroke="#08090b" stroke-width="${f(u * .014)}" fill="none" opacity=".7"/>` : '';
+  return `<path d="${corps}" fill="url(#${pid}sw)" stroke="#050506" stroke-width="${f(u * .012)}"/>${pecs}
     <path d="M${f(-.42 * u)},${f(y0 + .05 * u)} C${f(-.45 * u)},${f(y0 - .2 * u)} ${f(.45 * u)},${f(y0 - .2 * u)} ${f(.42 * u)},${f(y0 + .05 * u)} Q0,${f(y0 + .35 * u)} ${f(-.42 * u)},${f(y0 + .05 * u)}Z" fill="${COL.sweatC}" stroke="#050506" stroke-width="${f(u * .012)}"/>
     ${[-1, 1].map(s => `<path d="M${f(s * .1 * u)},${f(y0 + .18 * u)} q${f(s * .02 * u)},${f(.3 * u)} ${f(s * -.01 * u + Math.sin(t * 2 + s) * .01 * u)},${f(.55 * u)}" stroke="${COL.cordon}" stroke-width="${f(u * .022)}" fill="none" stroke-linecap="round"/><rect x="${f(s * .09 * u - .015 * u)}" y="${f(y0 + .72 * u)}" width="${f(.03 * u)}" height="${f(.06 * u)}" fill="#b8b8b8"/>`).join('')}
     ${[-1, 1].map(s => `<path d="M${f(s * .35 * u)},${f(y0 - .02 * u)} C${f(s * .5 * u)},${f(y0 + .1 * u)} ${f(s * .55 * u)},${f(y0 + .6 * u)} ${f(s * .5 * u)},${f(y1)}" stroke="${COL.sac}" stroke-width="${f(u * .11)}" fill="none"/><path d="M${f(s * .35 * u)},${f(y0 - .02 * u)} C${f(s * .5 * u)},${f(y0 + .1 * u)} ${f(s * .55 * u)},${f(y0 + .6 * u)} ${f(s * .5 * u)},${f(y1)}" stroke="${COL.sacS}" stroke-width="${f(u * .02)}" fill="none" transform="translate(${f(s * .045 * u)},0)"/><rect x="${f(s * .53 * u - .06 * u)}" y="${f(y0 + .55 * u)}" width="${f(.12 * u)}" height="${f(.06 * u)}" rx="${f(.01 * u)}" fill="#222" stroke="#888" stroke-width="${f(u * .006)}"/>`).join('')}`;
@@ -150,13 +155,13 @@ function vuePied(pid, x, y, u, t, o, E) {
   // sweat : poche kangourou, bord-côte, plis, ombre du côté opposé à la lumière
   const sweatDetails = `<path d="M${f(-.42 * u)},${f(hip - .85 * u)} L${f(.42 * u)},${f(hip - .85 * u)} L${f(.5 * u)},${f(hip - .2 * u)} L${f(-.5 * u)},${f(hip - .2 * u)}Z" fill="#202227" stroke="#050506" stroke-width="${f(u * .01)}"/>
     <path d="M${f(-.42 * u)},${f(hip - .85 * u)} L${f(-.5 * u)},${f(hip - .2 * u)} M${f(.42 * u)},${f(hip - .85 * u)} L${f(.5 * u)},${f(hip - .2 * u)}" stroke="#3a3d46" stroke-width="${f(u * .012)}"/>
-    <rect x="${f(-.8 * u)}" y="${f(hip - .12 * u)}" width="${f(1.6 * u)}" height="${f(.2 * u)}" rx="${f(.04 * u)}" fill="#1c1d22" stroke="#050506" stroke-width="${f(u * .01)}"/>
+    <rect x="${f(-.72 * u)}" y="${f(hip - .12 * u)}" width="${f(1.44 * u)}" height="${f(.2 * u)}" rx="${f(.04 * u)}" fill="#1c1d22" stroke="#050506" stroke-width="${f(u * .01)}"/>
     <path d="M${f(-.6 * u)},${f(y0 + 1.1 * u)} q${f(.15 * u)},${f(.25 * u)} ${f(.05 * u)},${f(.55 * u)} M${f(.55 * u)},${f(y0 + 1.3 * u)} q${f(-.12 * u)},${f(.2 * u)} ${f(-.02 * u)},${f(.45 * u)} M${f(-.25 * u)},${f(hip - .95 * u)} q${f(.25 * u)},${f(-.08 * u)} ${f(.5 * u)},0" stroke="#08090b" stroke-width="${f(u * .016)}" fill="none" stroke-linecap="round" opacity=".8"/>`;
   return `<g transform="translate(${f(x + E.dx)},${f(y + E.dy)})"><defs>${tete.defs}${C.lineaire(`${pid}sw`, [[0, '#3a3d46'], [.45, COL.sweatC], [1, '#0c0d10']], 0, 0, 1, 0)}${C.lineaire(`${pid}swd`, [[0, COL.sweatC], [1, '#08090b']], 0, 0, 1, 0)}
       ${C.lineaire(`${pid}jn`, [[0, '#3a4a72'], [.5, COL.jean], [1, '#0c1222']], 0, 0, 1, 0)}${C.lineaire(`${pid}bm`, [[0, '#fff2c8', .55], [1, '#fff2c8', 0]], 0, 0, 1, 0)}</defs>
     <ellipse cx="0" cy="${f(.01 * u)}" rx="${f(.8 * u)}" ry="${f(.07 * u)}" fill="#000" opacity=".5"/>
     <g transform="rotate(${f(poids / u * 8)} 0 ${f(hip)})">${jambes}</g>${baskets}
-    ${brasG}<g transform="translate(${f(poids * .6)},0)">${torseFace(pid, u, y0, hip + .1 * u, t)}${sweatDetails}
+    ${brasG}<g transform="translate(${f(poids * .6)},0)">${torseFace(pid, u, y0, hip + .1 * u, t, true)}${sweatDetails}
     ${brasD}<g transform="translate(${f(.68 * u)},${f(y0 + 1.82 * u)}) rotate(${f(70 + Math.sin(t * 1.3) * 4)})">${lampeOn ? lampe(u, o.faisceau !== false, pid) : ''}</g>${mainDetail(.68 * u, y0 + 1.78 * u, u, -1)}
     <path d="M${f(-.14 * u)},${f(y0 - .25 * u)} L${f(-.15 * u)},${f(y0 + .08 * u)} L${f(.15 * u)},${f(y0 + .08 * u)} L${f(.14 * u)},${f(y0 - .25 * u)}Z" fill="${COL.peauS}"/>
     <g transform="translate(0,${f(y0 - .2 * u - 1.1 * u)}) rotate(${f(E.rot + poids / u * 6)} 0 ${f(1.1 * u)})">${tete.svg}</g></g></g>`;

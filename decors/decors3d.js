@@ -235,6 +235,7 @@ function monde(nom) {
     CACHE[k] = { arbres: L, chemin };
   } else if (nom === 'fleuve') {
     for (let i = 0; i < 46; i++) { const cote = r() < .5 ? -1 : 1, Z = 1.2 + r() * 14, X = cote * (1.6 + r() * 5); L.push({ X, Z, H: 1.2 + r() * .9, type: 'roseau', seed: Math.floor(r() * 12), sway: 3 }); }
+    for (let i = 0; i < 40; i++) { const Z = 3 + r() * 60; L.push({ X: -9 - Math.sin(Z * .1) * 2 + r() * .8, Z, H: 1 + r() * .8, type: 'roseau', seed: Math.floor(r() * 12), sway: 2 }); }
     for (let i = 0; i < 40; i++) L.push({ X: -14 - r() * 30, Z: 25 + r() * 70, H: 7 + r() * 8, type: r() < .5 ? 'sapin' : 'mort', seed: Math.floor(r() * 40) });
     const vagues = []; for (let i = 0; i < 90; i++) vagues.push({ X: (r() - .5) * 50, Z: 2 + Math.pow(r(), 1.6) * 90, L: .5 + r() * 3, v: .2 + r() * .4 });
     CACHE[k] = { arbres: L, vagues };
@@ -261,7 +262,7 @@ function foret(t, c, o) {
   const cheminSvg = chemin.length > 1 ? `<path d="M${chemin.map(q => `${f(q[0].x)},${f(q[0].y)}`).join('L')}L${chemin.slice().reverse().map(q => `${f(q[1].x)},${f(q[1].y)}`).join('L')}Z" fill="url(#${id}ch)"/>` : '';
   const arbres = rendArbres(c, id, M.arbres.map(a => ({ ...a, t })), fog, dens, '#010102', '#46557e');
   const acteurs = rendActeurs(c, id, o.acteurs, dens, t, o.L);
-  return ciel(c, t, { id, lune: [700, 330], ciel: ['#020308', '#1e2a48'] , eclair: o.eclair }) + rayons(id, 700, 330, 9, .14)
+  return ciel(c, t, { id, lune: [700, c.cy - 570], ciel: ['#020308', '#1e2a48'] , eclair: o.eclair }) + rayons(id, 700, c.cy - 570, 9, .14)
     + montagnes(c, [{ Z: 900, h: 140, fr: .004, col: '#0a0d18' }, { Z: 450, h: 70, fr: .009, col: '#070910' }], fog, .0016)
     + sol(c, id, '#030305', '#141a28') + `<defs>${C.lineaire(`${id}ch`, [[0, '#262d44'], [.25, '#10131c'], [1, '#050608']])}</defs>${cheminSvg}`
     + bancsBrume(c, t, id, '#8090b8', 6, .14) + trier([...arbres, ...acteurs]) + particules(c, t, id, 'lucioles', 45)
@@ -269,17 +270,18 @@ function foret(t, c, o) {
 }
 
 function fleuve(t, c, o) {
-  const id = o.id, fog = '#1a2236', dens = o.brume ?? .022, M = monde('fleuve'), mx = 600, my = 380;
+  const id = o.id, fog = '#1a2236', dens = o.brume ?? .022, M = monde('fleuve'), mx = 600, my = c.cy - 500;
   // eau : reflet de lune en colonne (perspective : traits plus larges vers le bas) + rides qui dérivent
   let reflet = '';
   for (let i = 0; i < 70; i++) { const k = hash(i, 41), y = c.cy + 6 + Math.pow(k, 1.6) * (1920 - c.cy), w = (10 + k * 220) * (.3 + .7 * hash(i, 42)) * (.6 + .4 * Math.sin(t * 2.3 + i * 1.7)), dx = (hash(i, 43) - .5) * (30 + k * 260) + Math.sin(t * 1.3 + i * 2.1) * 12 * (1 + k * 3); reflet += `<ellipse cx="${f(mx + dx)}" cy="${f(y)}" rx="${f(w / 2)}" ry="${f(1.5 + k * 6)}" fill="#c8d6ff" opacity="${f((.55 - k * .35) * (.5 + .5 * Math.sin(t * 3 + i)))}"/>`; }
   reflet = `<g filter="url(#${id}df2)">${reflet}</g><ellipse cx="${mx}" cy="${f(c.cy + 200)}" rx="120" ry="260" fill="#8aa0e0" opacity=".08" filter="url(#${id}fl40)"/>`;
   let rides = '';
-  for (const v of M.vagues) { const X = v.X + ((t * v.v) % 6) - 3, a = proj(c, X, 0, v.Z), b = proj(c, X + v.L, 0, v.Z); if (!a || !b) continue; rides += `<path d="M${f(a.x)},${f(a.y)} Q${f((a.x + b.x) / 2)},${f(a.y - a.k * .01)} ${f(b.x)},${f(b.y)}" stroke="#7088b8" stroke-width="${f(Math.max(1, a.k * .015))}" opacity="${f(.45 * (1 - brume(a.d, .03)))}"/>`; }
+  for (const v of M.vagues) { const X = v.X + ((t * v.v) % 6) - 3, a = proj(c, X, 0, v.Z); if (!a) continue; const b = proj(c, X + Math.min(v.L, 110 / a.k), 0, v.Z); rides += `<path d="M${f(a.x)},${f(a.y)} Q${f((a.x + b.x) / 2)},${f(a.y - a.k * .01)} ${f(b.x)},${f(b.y)}" stroke="#7088b8" stroke-width="${f(Math.max(1, a.k * .015))}" opacity="${f(.45 * (1 - brume(a.d, .03)))}"/>`; }
   // rive lointaine (bande sombre + arbres) et rive gauche plus proche
   const riveP = []; for (let x = -100; x <= 1180; x += 30) { const X = (x - c.cx) / c.f * 90 + c.x, p = proj(c, X, 2.2 + Math.sin(X * .3) * .8 + Math.sin(X * 1.1) * .4, 90 + c.z); riveP.push([x, p.y]); }
   const rive = `<path d="M-100,${f(c.cy + 4)} ${riveP.map(p => `L${f(p[0])},${f(p[1])}`).join(' ')} L1180,${f(c.cy + 4)}Z" fill="${mix('#06080e', fog, .55)}"/>`;
-  const berge = (() => { const pts = []; for (let Z = c.z + .5; Z < c.z + 100; Z += 2) { const p = proj(c, -9 - Math.sin(Z * .1) * 2, 0, Z); if (p) pts.push(p); } const q = proj(c, -60, 0, c.z + 100); return pts.length ? `<path d="M-300,1920 ${pts.map(p => `L${f(p.x)},${f(p.y)}`).join(' ')} L${f(q ? q.x : -300)},${f(c.cy)} L-300,${f(c.cy)}Z" fill="#05060b"/>` : ''; })();
+  const berge = (() => { const pts = []; for (let Z = c.z + .5; Z < c.z + 100; Z += 2) { const p = proj(c, -9 - Math.sin(Z * .1) * 2, 0, Z); if (p) pts.push(p); } const q = proj(c, -60, 0, c.z + 100); if (!pts.length) return ''; const bord = pts.map(p => `L${f(p.x)},${f(p.y)}`).join(' ');
+    return `<defs>${C.lineaire(`${id}bg`, [[0, '#0e1220'], [1, '#04050a']], 0, 0, 1, 0)}</defs><g filter="url(#${id}df1)"><path d="M-300,1920 ${bord} L${f(q ? q.x : -300)},${f(c.cy)} L-300,${f(c.cy)}Z" fill="url(#${id}bg)"/><path d="M${bord.slice(1)}" stroke="#5a6c9c" stroke-width="3" fill="none" opacity=".35"/></g>`; })();
   const arbres = rendArbres(c, id, M.arbres.map(a => ({ ...a, t })), fog, dens, '#04050a', '#6a7cac');
   const acteurs = rendActeurs(c, id, o.acteurs, dens, t, o.L);
   return ciel(c, t, { id, lune: [mx, my] , eclair: o.eclair }) + rayons(id, mx, my, 6, .06) + rive
@@ -308,7 +310,7 @@ function desert(t, c, o) {
     return { d: Z - c.z, svg: `<defs>${C.lineaire(gid, [[0, lum], [.12, mix(lum, omb, .55)], [.5, omb], [1, omb]], 0, 0, 0, 1)}</defs><path d="M-150,1950 ${pts.map(p => `L${f(p[0])},${f(p[1])}`).join(' ')} L1230,1950Z" fill="url(#${gid})"/><path d="M${pts.map(p => `${f(p[0])},${f(p[1])}`).join('L')}" stroke="#8a9ad0" stroke-opacity="${f(.35 * (1 - brume(Z - c.z, dens)))}" stroke-width="2" fill="none"/>${versants(pts, Z - c.z)}${ondes}` };
   }).filter(Boolean);
   const acteurs = rendActeurs(c, id, o.acteurs, dens, t, o.L);
-  return ciel(c, t, { id, lune: [300, 300], ciel: ['#020308', '#121a33'], voieLactee: true , eclair: o.eclair }) + rayons(id, 300, 300, 5, .05)
+  return ciel(c, t, { id, lune: [300, c.cy - 700], ciel: ['#020308', '#121a33'], voieLactee: true , eclair: o.eclair }) + rayons(id, 300, c.cy - 700, 5, .05)
     + sol(c, id, '#04050a', '#161b2e') + trier([...liste, ...acteurs]) + particules(c, t, id, 'sable', 90) + bancsBrume(c, t, id, '#8090b8', 3, .08);
 }
 
@@ -387,7 +389,7 @@ function cimetiere(t, c, o) {
     const nf = nivFlou(c, 1.8 - c.z); grille = `<g${attrFlou(id, nf)}>${grille}</g>`; }
   const objs = rendArbres(c, id, M.arbres.map(a => ({ ...a, t })), fog, dens, '#020203', '#56658e');
   const acteurs = rendActeurs(c, id, o.acteurs, dens, t, o.L);
-  return ciel(c, t, { id, lune: [300, 300], ciel: ['#020308', '#1a2440'], eclair: o.eclair }) + rayons(id, 300, 300, 7, .1)
+  return ciel(c, t, { id, lune: [300, c.cy - 620], ciel: ['#020308', '#1a2440'], eclair: o.eclair }) + rayons(id, 300, c.cy - 620, 7, .1)
     + montagnes(c, [{ Z: 700, h: 90, fr: .006, col: '#0a0d18' }], fog, .0016) + sol(c, id, '#040406', '#161c2c')
     + `<defs>${C.lineaire(`${id}tb`, [[0, '#3a4050'], [.35, '#1e2129'], [1, '#08090c']])}${C.lineaire(`${id}tbm`, [[0, '#000', 0], [.7, '#0e140c', .2], [1, '#0a1008', .9]], 0, 0, 1, 1)}${C.lineaire(`${id}al`, [[0, '#2a3048'], [.3, '#12141c'], [1, '#07080b']])}</defs>${allee}${chapelle}`
     + bancsBrume(c, t, id, '#8494c0', 8, .2) + trier([...objs, ...acteurs]) + bancsBrume(c, t + 7, id, '#8494c0', 3, .12) + particules(c, t, id, 'poussiere', 30) + grille;

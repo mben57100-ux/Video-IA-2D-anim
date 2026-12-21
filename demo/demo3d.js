@@ -36,10 +36,10 @@ function image(t) {
   } else if (t < 9.5) {                                            // ---- CIMETIÈRE : orage, la Ghoula n'existe que dans les éclairs
     const k = k01(t, 4.5, 9.5);
     const e = D.eclairs(t, [5.9, 8.1]);
-    const cam = D.epaule({ x: lerp(-.3, .1, k), y: 1.55, z: lerp(-1.3, .9, easeOut(k)), f: 1100, cy: 920, focus: 6, ouverture: 1.1 }, t, .8);
-    const acteurs = [{ X: .25, Z: 6.2, hauteur: 1.72, refPx: D.REF.zeyroPied, souffle: [.08, 1],
+    const cam = D.epaule({ x: lerp(-.3, .1, k), y: 1.55, z: lerp(-1.3, .9, easeOut(k)), f: 1100, cy: 920, focus: 4.4, ouverture: 1.1 }, t, .8);
+    const acteurs = [{ X: .3, Z: 4.4, hauteur: 1.72, refPx: D.REF.zeyroPied, souffle: [.08, 1],
       rendu: (x, y, s) => heros(x, y, s, t, { id: 3, vue: 'pied', expr: t < 8.2 ? 'inquiet' : 'terrifie', regard: t < 6 ? [Math.sin(t * 1.5), 0] : [-1.2, 0] }) }];
-    const pos = t < 7.5 ? { X: -2.6, Z: 15 } : { X: -1.1, Z: 9.5 };
+    const pos = t < 7.5 ? { X: -2.6, Z: 15 } : { X: -1.0, Z: 6.8 };
     const vis = t < 7.5 ? (t > 5.9 && t < 6.6 ? 1 : 0) : (t > 8.1 ? 1 : 0);
     if (vis) acteurs.push({ ...pos, hauteur: 1.95, refPx: D.REF.ghoulaPied, rendu: (x, y, s) => ghoula(x, y, s, t, { id: 4, vue: 'pied', tremble: .3, penche: 14, open: t > 8.1 ? .4 : 0 }) });
     contenu = D.scene('cimetiere', t, cam, { acteurs, id: 2, pluie: 1, vent: .35, eclair: e });
