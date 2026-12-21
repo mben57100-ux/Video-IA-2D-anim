@@ -23,6 +23,10 @@ const EXPR = {
   terrifie:  { oeil: 1.6, pup: .45, si: .1, se: .05, bouche: 'cri', sueur: true, pale: .25 },
   determine: { oeil: .75, pup: 1, si: -.05, se: .02, bouche: 'ferme' },
   soulage:   { oeil: .55, pup: 1, si: .03, se: .03, bouche: 'sourire' },
+  // nonchalance : paupières lourdes, un sourcil qui se lève, sourire en coin
+  blase:     { oeil: .58, pup: 1, si: -.01, se: -.02, bouche: 'coin', leve: .05, lourd: true },
+  baille:    { oeil: .2, pup: 1, si: .04, se: .02, bouche: 'baille', lourd: true },
+  narquois:  { oeil: .7, pup: 1, si: -.02, se: 0, bouche: 'coin', leve: .08, lourd: true },
 };
 
 function oeilHumain(pid, cx, cy, cote, u, e, regard, t) {
@@ -40,12 +44,14 @@ function oeilHumain(pid, cx, cy, cote, u, e, regard, t) {
       <circle cx="${f(gx)}" cy="${f(gy)}" r="${f(pr)}" fill="#050403"/>
       <circle cx="${f(gx - ir * .35)}" cy="${f(gy - ir * .35)}" r="${f(ir * .22)}" fill="#fff"/></g>
       <path d="M${f(-w)},${f(-h * 1.4)} L${f(w)},${f(-h * 1.4)} L${f(w)},${f(-h * .55)} Q0,${f(-h * .25)} ${f(-w)},${f(-h * .55)}Z" fill="#000" opacity=".22"/></g>
-    <path d="M${f(-w / 2)},0 C${f(-w * .3)},${f(-h * .95)} ${f(w * .3)},${f(-h * .95)} ${f(w / 2)},${f(-h * .1)}" fill="none" stroke="#1a0f08" stroke-width="${f(u * .018)}" stroke-linecap="round"/>
+    <path d="M${f(-w / 2)},0 C${f(-w * .3)},${f(-h * .95)} ${f(w * .3)},${f(-h * .95)} ${f(w / 2)},${f(-h * .1)}" fill="none" stroke="#1a0f08" stroke-width="${f(u * (e.lourd ? .026 : .018))}" stroke-linecap="round"/>
+    ${e.lourd ? `<path d="M${f(-w * .55)},${f(-h * .3)} C${f(-w * .3)},${f(-h * 1.05 - .05 * u)} ${f(w * .3)},${f(-h * 1.05 - .05 * u)} ${f(w * .55)},${f(-h * .4)}" fill="none" stroke="#7a5030" stroke-width="${f(u * .01)}" opacity=".7"/>` : ''}
     <path d="M${f(w * .45)},${f(-h * .25)} l${f(w * .1)},${f(-h * .25)}" stroke="#1a0f08" stroke-width="${f(u * .012)}" stroke-linecap="round"/></g>`;
 }
 
 function sourcil(cx, cy, cote, u, e) {
-  const yi = cy - (.11 + e.si) * u, ye = cy - (.12 + e.se) * u;
+  const lv = cote > 0 ? (e.leve || 0) : 0;
+  const yi = cy - (.11 + e.si + lv * .6) * u, ye = cy - (.12 + e.se + lv) * u;
   return `<path d="${C.effile([cx + cote * .12 * u, ye], [cx + cote * .05 * u, ye - .015 * u], [cx - cote * .03 * u, yi - .01 * u], [cx - cote * .09 * u, yi], .022 * u, .04 * u, 8, 1)}" fill="${COL.chev}"/>`;
 }
 
@@ -55,6 +61,8 @@ function boucheHumaine(u, e, t) {
     case 'cri': { const o = .07 + .015 * Math.sin(t * 9); return `<ellipse cx="0" cy="${f(y + .02 * u)}" rx="${f(.08 * u)}" ry="${f(o * u)}" fill="#2a0c0a"/><path d="M${f(-.06 * u)},${f(y - o * u * .6)} q${f(.06 * u)},${f(-.02 * u)} ${f(.12 * u)},0" stroke="#f2ede4" stroke-width="${f(u * .02)}" fill="none"/><ellipse cx="0" cy="${f(y + (o - .02) * u)}" rx="${f(.045 * u)}" ry="${f(.02 * u)}" fill="#8a3a3a"/>`; }
     case 'inquiet': return `<path d="M${f(-.07 * u)},${f(y + .01 * u)} q${f(.035 * u)},${f(-.025 * u)} ${f(.07 * u)},0 t${f(.07 * u)},0" stroke="#3a1a10" stroke-width="${f(u * .016)}" fill="none" stroke-linecap="round"/>`;
     case 'ferme': return `<path d="M${f(-.08 * u)},${f(y + .01 * u)} L${f(.08 * u)},${f(y)}" stroke="#3a1a10" stroke-width="${f(u * .02)}" stroke-linecap="round"/><path d="M${f(-.04 * u)},${f(y + .04 * u)} l${f(.08 * u)},0" stroke="#000" stroke-opacity=".2" stroke-width="${f(u * .01)}"/>`;
+    case 'coin': return `<path d="M${f(-.075 * u)},${f(y + .01 * u)} Q${f(.01 * u)},${f(y + .02 * u)} ${f(.08 * u)},${f(y - .03 * u)}" stroke="#3a1a10" stroke-width="${f(u * .017)}" fill="none" stroke-linecap="round"/><path d="M${f(.08 * u)},${f(y - .03 * u)} q${f(.015 * u)},${f(-.005 * u)} ${f(.02 * u)},${f(-.02 * u)}" stroke="#6a3a1a" stroke-width="${f(u * .01)}" fill="none" stroke-linecap="round"/>`;
+    case 'baille': { const o = .09 + .02 * Math.sin(t * 2); return `<ellipse cx="0" cy="${f(y + .02 * u)}" rx="${f(.07 * u)}" ry="${f(o * u)}" fill="#2a0c0a" stroke="#3a1a10" stroke-width="${f(u * .012)}"/><ellipse cx="0" cy="${f(y + (o - .015) * u)}" rx="${f(.045 * u)}" ry="${f(.025 * u)}" fill="#8a3a3a"/><path d="M${f(-.05 * u)},${f(y + .02 * u - o * u * .85)} q${f(.05 * u)},${f(-.01 * u)} ${f(.1 * u)},0" stroke="#f2ede4" stroke-width="${f(u * .016)}" fill="none"/>`; }
     case 'sourire': return `<path d="M${f(-.08 * u)},${f(y - .01 * u)} Q0,${f(y + .05 * u)} ${f(.08 * u)},${f(y - .01 * u)}" stroke="#3a1a10" stroke-width="${f(u * .018)}" fill="none" stroke-linecap="round"/>`;
     default: return `<path d="M${f(-.07 * u)},${f(y)} Q0,${f(y + .012 * u)} ${f(.07 * u)},${f(y)}" stroke="#3a1a10" stroke-width="${f(u * .017)}" fill="none" stroke-linecap="round"/>`;
   }
@@ -130,7 +138,7 @@ function mainDetail(x, y, u, s) {
 // membre effilé (forme pleine, pas un trait) : épaule/hanche → coude/genou → main/cheville
 function membreEffile(a, b, c, w0, w1, fill, bord = '#050506') {
   const d = C.effile(a, [C.lerp(a[0], b[0], .7), C.lerp(a[1], b[1], .7)], [C.lerp(b[0], c[0], .3), C.lerp(b[1], c[1], .3)], c, w0, w1, 12, 1);
-  return `<path d="${d}" fill="${fill}" stroke="${bord}" stroke-width="${f(w0 * .06)}" stroke-linejoin="round"/>`;
+  return `<circle cx="${f(a[0])}" cy="${f(a[1])}" r="${f(w0 * .5)}" fill="${fill}" stroke="${bord}" stroke-width="${f(w0 * .06)}"/><path d="${d}" fill="${fill}" stroke="${bord}" stroke-width="${f(w0 * .06)}" stroke-linejoin="round"/><circle cx="${f(a[0])}" cy="${f(a[1])}" r="${f(w0 * .47)}" fill="${fill}"/>`;
 }
 function vuePied(pid, x, y, u, t, o, E) {
   const tete = teteFace(pid, u, t, o), hip = -2.9 * u, y0 = -5.05 * u;
@@ -152,6 +160,11 @@ function vuePied(pid, x, y, u, t, o, E) {
     + `<rect x="${f(-.92 * u)}" y="${f(y0 + 1.86 * u)}" width="${f(.24 * u)}" height="${f(.1 * u)}" rx="${f(.03 * u)}" fill="${COL.sweatC}" stroke="#050506" stroke-width="${f(u * .01)}"/>` + mainDetail(-.8 * u, y0 + 2.04 * u, u, 1);
   const brasD = membreEffile([.7 * u, y0 + .3 * u], [.88 * u, y0 + 1.1 * u], [.68 * u, y0 + 1.7 * u], .32 * u, .22 * u, `url(#${pid}swd)`)
     + `<rect x="${f(.56 * u)}" y="${f(y0 + 1.64 * u)}" width="${f(.24 * u)}" height="${f(.1 * u)}" rx="${f(.03 * u)}" fill="${COL.sweatC}" stroke="#050506" stroke-width="${f(u * .01)}" transform="rotate(-20 ${f(.68 * u)} ${f(y0 + 1.7 * u)})"/>`;
+  // pose nonchalante : mains dans la poche kangourou (avant-bras qui rentrent dans la poche, coudes écartés)
+  const poches = !!o.poches;
+  const brasPoches = poches ? [-1, 1].map(sd => membreEffile([sd * .68 * u, y0 + .32 * u], [sd * .8 * u, y0 + 1.3 * u + (sd > 0 ? ag : -ag)], [sd * .34 * u, hip - .55 * u], .27 * u, .2 * u, `url(#${pid}${sd > 0 ? 'swd' : 'sw'})`)).join('') : '';
+  const poche = `<path d="M${f(-.42 * u)},${f(hip - .85 * u)} L${f(.42 * u)},${f(hip - .85 * u)} L${f(.5 * u)},${f(hip - .2 * u)} L${f(-.5 * u)},${f(hip - .2 * u)}Z" fill="#202227" stroke="#050506" stroke-width="${f(u * .01)}"/><path d="M${f(-.42 * u)},${f(hip - .85 * u)} L${f(-.5 * u)},${f(hip - .2 * u)} M${f(.42 * u)},${f(hip - .85 * u)} L${f(.5 * u)},${f(hip - .2 * u)}" stroke="#3a3d46" stroke-width="${f(u * .012)}"/>`
+    + (poches ? `<path d="M${f(-.42 * u)},${f(hip - .62 * u)} q${f(.2 * u)},${f(.06 * u)} ${f(.3 * u)},${f(.02 * u)} M${f(.42 * u)},${f(hip - .62 * u)} q${f(-.2 * u)},${f(.06 * u)} ${f(-.3 * u)},${f(.02 * u)}" stroke="#08090b" stroke-width="${f(u * .016)}" fill="none"/>` : '');
   // sweat : poche kangourou, bord-côte, plis, ombre du côté opposé à la lumière
   const sweatDetails = `<path d="M${f(-.42 * u)},${f(hip - .85 * u)} L${f(.42 * u)},${f(hip - .85 * u)} L${f(.5 * u)},${f(hip - .2 * u)} L${f(-.5 * u)},${f(hip - .2 * u)}Z" fill="#202227" stroke="#050506" stroke-width="${f(u * .01)}"/>
     <path d="M${f(-.42 * u)},${f(hip - .85 * u)} L${f(-.5 * u)},${f(hip - .2 * u)} M${f(.42 * u)},${f(hip - .85 * u)} L${f(.5 * u)},${f(hip - .2 * u)}" stroke="#3a3d46" stroke-width="${f(u * .012)}"/>
@@ -161,10 +174,10 @@ function vuePied(pid, x, y, u, t, o, E) {
       ${C.lineaire(`${pid}jn`, [[0, '#3a4a72'], [.5, COL.jean], [1, '#0c1222']], 0, 0, 1, 0)}${C.lineaire(`${pid}bm`, [[0, '#fff2c8', .55], [1, '#fff2c8', 0]], 0, 0, 1, 0)}</defs>
     <ellipse cx="0" cy="${f(.01 * u)}" rx="${f(.8 * u)}" ry="${f(.07 * u)}" fill="#000" opacity=".5"/>
     <g transform="rotate(${f(poids / u * 8)} 0 ${f(hip)})">${jambes}</g>${baskets}
-    ${brasG}<g transform="translate(${f(poids * .6)},0)">${torseFace(pid, u, y0, hip + .1 * u, t, true)}${sweatDetails}
-    ${brasD}<g transform="translate(${f(.68 * u)},${f(y0 + 1.82 * u)}) rotate(${f(70 + Math.sin(t * 1.3) * 4)})">${lampeOn ? lampe(u, o.faisceau !== false, pid) : ''}</g>${mainDetail(.68 * u, y0 + 1.78 * u, u, -1)}
+    ${poches ? '' : brasG}<g transform="translate(${f(poids * .6)},0)">${torseFace(pid, u, y0, hip + .1 * u, t, true)}${sweatDetails}
+    ${poches ? brasPoches + poche : `${brasD}<g transform="translate(${f(.68 * u)},${f(y0 + 1.82 * u)}) rotate(${f(70 + Math.sin(t * 1.3) * 4)})">${lampeOn ? lampe(u, o.faisceau !== false, pid) : ''}</g>${mainDetail(.68 * u, y0 + 1.78 * u, u, -1)}`}
     <path d="M${f(-.14 * u)},${f(y0 - .25 * u)} L${f(-.15 * u)},${f(y0 + .08 * u)} L${f(.15 * u)},${f(y0 + .08 * u)} L${f(.14 * u)},${f(y0 - .25 * u)}Z" fill="${COL.peauS}"/>
-    <g transform="translate(0,${f(y0 - .2 * u - 1.1 * u)}) rotate(${f(E.rot + poids / u * 6)} 0 ${f(1.1 * u)})">${tete.svg}</g></g></g>`;
+    <g transform="translate(0,${f(y0 - .2 * u - 1.1 * u)}) rotate(${f(E.rot + poids / u * 6)} 0 ${f(1.1 * u)}) translate(0,${f(1.1 * u)}) scale(.84) translate(0,${f(-1.1 * u)})">${tete.svg}</g></g></g>`;
 }
 
 // de dos en train de courir : cycle de 8 poses (pose = 0..7)
