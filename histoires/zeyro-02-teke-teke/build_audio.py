@@ -10,12 +10,13 @@ ORDRE = 'T1 N1 TITRE N2 N3 N4 N5 N6 Z1 T2 Z2 T3 Z3 T4 Z4 T5 N7 Z5 T6 Z6 N8 T7 Z7
 # silence avant chaque réplique (s) ; défaut 0.28
 GAP = {'T1': 1.0, 'N1': .45, 'TITRE': .1, 'N2': .2, 'N6': .4, 'Z1': .3, 'T2': .5, 'Z2': .35, 'T3': .45, 'Z3': .4, 'T4': .2, 'Z4': .35,
        'T5': .3, 'N7': .3, 'Z5': .3, 'T6': .3, 'Z6': .35, 'N8': .5, 'T7': .3, 'Z7': .35, 'N9': .5, 'Z8': .8}
-TITRE = 2.0        # durée du générique-éclair (sans voix)
-TEMPO = {'N': 1.15, 'Z': 1.1, 'T': 1.05}   # accélération légère (rythme TikTok, ton conservé)
-MAXP = {'N': .26, 'Z': .34, 'T': .4}   # pause interne max dans un bloc
+TITRE = 1.7        # durée du générique-éclair (sans voix)
+TEMPO = {'N': 1.25, 'Z': 1.2, 'T': 1.12}   # accélération légère (rythme TikTok, ton conservé)
+MAXP = {'N': .2, 'Z': .26, 'T': .32}   # pause interne max dans un bloc
 MAXP_BLOC = {'T2': .7, 'Z5': .6}                         # « clac… clac… clac » : on garde les silences
 
-COUPES_FORCEES = {'TEKE-TEKE': [3.9, 7.6, 11.8, 13.6, 17.1, 18.5], 'ZEYRO': [4.0, 7.1, 11.1, 12.5, 15.4, 19.4, 24.2]}
+_CF = {'TEKE-TEKE': ([3.9, 7.6, 11.8, 13.6, 17.1, 18.5], 1.05), 'ZEYRO': ([4.0, 7.1, 11.1, 12.5, 15.4, 19.4, 24.2], 1.1)}  # mesurées au tempo d'origine
+COUPES_FORCEES = {n: [c * t0 / TEMPO[n[0]] for c in cs] for n, (cs, t0) in _CF.items()}
 def load(p, tempo=1.0):
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-af', f'atempo={tempo}', '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout
     return np.frombuffer(raw, dtype=np.float32).copy()
@@ -82,7 +83,7 @@ def mot_timings(rs, texte, t0):
     return [{'w': w, 't0': round(t0 + at(cum[k]), 3), 't1': round(t0 + at(cum[k + 1]), 3)} for k, w in enumerate(ws)]
 
 for c in ORDRE:
-    gap = GAP.get(c, .14) * .75
+    gap = GAP.get(c, .14) * .5
     voice.append(np.zeros(int(gap * SR), np.float32)); t += gap
     if c == 'TITRE':
         clips[c] = [t, t + TITRE]; voice.append(np.zeros(int(TITRE * SR), np.float32)); t += TITRE; continue
