@@ -57,6 +57,10 @@ function sourcil(cx, cy, cote, u, e) {
 
 function boucheHumaine(u, e, t) {
   const y = .86 * u;
+  if ((e.parle || 0) > .08 && e.bouche !== 'cri' && e.bouche !== 'baille') {   // lip-sync
+    const ov = C.clamp(e.parle, 0, 1) * .05 * u, dx = e.bouche === 'coin' ? .012 * u : 0;
+    return `<path d="M${f(-.072 * u + dx)},${f(y)} Q${f(dx)},${f(y - .012 * u)} ${f(.075 * u + dx)},${f(y - (dx ? .015 * u : 0))} Q${f(dx)},${f(y + ov * 2)} ${f(-.072 * u + dx)},${f(y)}Z" fill="#2a0c0a" stroke="#3a1a10" stroke-width="${f(u * .014)}"/><path d="M${f(-.04 * u + dx)},${f(y + .002 * u)} q${f(.04 * u)},${f(.01 * u)} ${f(.08 * u)},0" stroke="#f2ede4" stroke-width="${f(u * .012)}" fill="none"/>`;
+  }
   switch (e.bouche) {
     case 'cri': { const o = .07 + .015 * Math.sin(t * 9); return `<ellipse cx="0" cy="${f(y + .02 * u)}" rx="${f(.08 * u)}" ry="${f(o * u)}" fill="#2a0c0a"/><path d="M${f(-.06 * u)},${f(y - o * u * .6)} q${f(.06 * u)},${f(-.02 * u)} ${f(.12 * u)},0" stroke="#f2ede4" stroke-width="${f(u * .02)}" fill="none"/><ellipse cx="0" cy="${f(y + (o - .02) * u)}" rx="${f(.045 * u)}" ry="${f(.02 * u)}" fill="#8a3a3a"/>`; }
     case 'inquiet': return `<path d="M${f(-.07 * u)},${f(y + .01 * u)} q${f(.035 * u)},${f(-.025 * u)} ${f(.07 * u)},0 t${f(.07 * u)},0" stroke="#3a1a10" stroke-width="${f(u * .016)}" fill="none" stroke-linecap="round"/>`;
@@ -77,7 +81,7 @@ function cheveuxFace(u, t) {
 }
 
 function teteFace(pid, u, t, o) {
-  const e = EXPR[o.expr] || EXPR.neutre, regard = o.regard || [0, 0];
+  const e = { ...(EXPR[o.expr] || EXPR.neutre), parle: o.parle || 0 }, regard = o.regard || [0, 0];
   const d = C.lisse([[0, 0], [.36 * u, .07 * u], [.5 * u, .4 * u], [.47 * u, .72 * u], [.34 * u, .98 * u], [.14 * u, 1.1 * u], [0, 1.13 * u], [-.14 * u, 1.1 * u], [-.34 * u, .98 * u], [-.47 * u, .72 * u], [-.5 * u, .4 * u], [-.36 * u, .07 * u]]);
   let sueur = '';
   if (e.sueur) for (let i = 0; i < 3; i++) { const k = (t * .5 + i * .33) % 1, sx = [-.38, .4, .3][i] * u, sy = (.25 + k * .5) * u; sueur += `<path d="M${f(sx)},${f(sy - .04 * u)} q${f(.02 * u)},${f(.04 * u)} 0,${f(.055 * u)} q${f(-.02 * u)},${f(-.015 * u)} 0,${f(-.055 * u)}Z" fill="#cfe6ff" opacity="${f(.9 - k * .5)}" stroke="#7aa0c8" stroke-width="${f(u * .004)}"/>`; }
@@ -88,7 +92,7 @@ function teteFace(pid, u, t, o) {
       <g clip-path="url(#${pid}hc)"><rect x="${f(-.6 * u)}" y="0" width="${f(1.2 * u)}" height="${f(1.2 * u)}" fill="url(#${pid}ombre)"/>
         ${e.pale ? `<path d="${d}" fill="#d8e0f0" opacity="${e.pale}"/>` : ''}
         <ellipse cx="${f(-.25 * u)}" cy="${f(.75 * u)}" rx="${f(.07 * u)}" ry="${f(.04 * u)}" fill="#b0603a" opacity=".25"/><ellipse cx="${f(.25 * u)}" cy="${f(.75 * u)}" rx="${f(.07 * u)}" ry="${f(.04 * u)}" fill="#b0603a" opacity=".25"/></g>
-      ${oeilHumain(pid, -.2 * u, .56 * u, -1, u, e, regard, t)}${oeilHumain(pid, .2 * u, .56 * u, 1, u, e, regard, t)}
+      ${o.clin ? `<path d="M${f(-.31 * u)},${f(.57 * u)} Q${f(-.2 * u)},${f(.62 * u)} ${f(-.09 * u)},${f(.56 * u)}" stroke="#1a0e06" stroke-width="${f(u * .022)}" fill="none" stroke-linecap="round"/>` : oeilHumain(pid, -.2 * u, .56 * u, -1, u, e, regard, t)}${oeilHumain(pid, .2 * u, .56 * u, 1, u, e, regard, t)}
       ${sourcil(-.2 * u, .56 * u, -1, u, e)}${sourcil(.2 * u, .56 * u, 1, u, e)}
       <path d="M${f(-.01 * u)},${f(.62 * u)} Q${f(-.05 * u)},${f(.72 * u)} ${f(-.03 * u)},${f(.75 * u)} Q0,${f(.77 * u)} ${f(.035 * u)},${f(.74 * u)}" fill="none" stroke="#6a3a1a" stroke-width="${f(u * .013)}" stroke-linecap="round"/>
       ${boucheHumaine(u, e, t)}${sueur}${cheveuxFace(u, t)}`,

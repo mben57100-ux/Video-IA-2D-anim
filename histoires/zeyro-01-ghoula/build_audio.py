@@ -99,3 +99,12 @@ subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'f32le', '-ar', str(SR), '-
 os.remove(os.path.join(B, 'voice.f32'))
 json.dump({'duration': round(t, 3), 'clips': clips, 'words': words}, open(os.path.join(B, 'timeline.json'), 'w'), ensure_ascii=False, indent=1)
 print('durée totale', round(t, 2), 's')
+
+# ---------- enveloppe de la voix à 30 i/s (lip-sync des personnages) -> build/env.json ----------
+import numpy as _np, wave
+with wave.open(os.path.join(B, "voice.wav")) as _w:
+    _sr = _w.getframerate(); _x = _np.frombuffer(_w.readframes(_w.getnframes()), _np.int16).astype(float) / 32767
+    if _w.getnchannels() == 2: _x = _x.reshape(-1, 2).mean(1)
+_hop = _sr // 30; _r = _np.array([_np.sqrt(_np.mean(_x[i * _hop:(i + 1) * _hop] ** 2)) for i in range(len(_x) // _hop)])
+_r = _np.clip(_r / _np.percentile(_r[_r > .01], 90), 0, 1)
+json.dump([round(float(v), 3) for v in _r], open(os.path.join(B, "env.json"), "w"))
