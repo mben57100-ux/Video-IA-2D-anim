@@ -2,6 +2,7 @@
 import math, random
 from blocky import *
 FPS = 24
+VITESSE = dict(narrateur=1.22, autres=1.1)                    # accélération des voix
 MUSIQUE = dict(fichier="musique.wav", debut=2.34, boucle=6.845, temps0=.08, bpm=140.25)
 CHANT = [0, .37, .95, 1.2, 1.42, 1.98]                       # « Six seven j'aime le Tasty Crousty »
 
@@ -76,10 +77,10 @@ def cam(p, a, b, f=38, g=None, **k): return Camera([(0, *a, f), (p["duree"], *b,
 # ---------------------------------------------------------------- scènes
 def s_place(p, m):
     ville(); F = danseurs(act="idle", mine="sourire")
-    return Plan(F, cam(p, ((0, -14, 11), (0, 4, 1.5)), ((0, -10, 6), (0, 3, 1.8)), 34))
+    return Plan(F, cam(p, ((0, -30, 46), (0, 5, 0)), ((0, -9.5, 4.6), (0, 2, 1.7)), 24, 36))   # plongée depuis le ciel
 def s_67(p, m):
     ville(); F = danseurs()
-    return Plan(F, cam(p, ((-.8, -6.6, 2.2), (0, 1, 1.8)), ((.6, -5.4, 2.3), (0, 1, 1.9)), 36))
+    return Plan(F, cam(p, ((0, -9.5, 4.6), (0, 2, 1.7)), ((.3, -5.4, 2.3), (0, 1, 1.9)), 36))  # enchaîne sans coupe visible
 def s_danser(p, m):
     ville(); F = danseurs()
     return Plan(F, cam(p, ((3.8, -7, 6), (0, 2.4, 1.2)), ((-3.6, -7.6, 6.6), (0, 2.4, 1.2)), 34, lineaire=True))
@@ -137,7 +138,7 @@ def s_cure(p, m):
     boite((.05, .03, .3), "#f2b81c", (0, -.265, .5), parent=C.buste, r=.01); boite((.18, .03, .05), "#f2b81c", (0, -.265, .55), parent=C.buste, r=.01)
     F = foule([(-2.3, 1.9, 14), (2.3, 1.9, -14), (-3.4, 3, 14), (3.4, 3, -14)], graine=9, **DEUIL)
     for f in F: f.joue("six_sept").mine("triste")
-    return Plan(C, F, cam(p, ((1, -5.4, 2.9), (0, 1.2, 1.7)), ((.3, -4.6, 2.7), (0, 1.3, 1.8)), 36))
+    return Plan(C, F, cam(p, ((1.5, -13, 13), (0, 4, 1.5)), ((.3, -4.8, 2.8), (0, 1.3, 1.8)), 30, 36))
 def s_mort(p, m):
     cimetiere(); cercueil(.4); t = p["mots"][3]["a"] - .1 if len(p["mots"]) > 3 else .8
     G = Perso(peau="#b9c6b4", haut="#3a4a6a", bas="#3a4a6a", cheveux="chauve", col_cheveux="#d8d8dc", cravate="#c4242c", ph=0).joue([(0, "idle"), (t + .1, "six_sept")]).mine("dort")
@@ -187,7 +188,7 @@ def voleur(**k): V = Perso(**{**VOLEUR, **k}); bandeau(V); return V
 def s_voleur(p, m):
     ville("nuit"); d = p["duree"]; V = voleur().joue("marche").mine("malin").bouge([(0, -1.6, 3.4, 12), (d, 0, -.4, 12)])
     lampadaire(1.9, 1.2, True); lampe((1.2, -.6, 3.8), 330); bouchons(V)
-    return Plan(V, cam(p, ((1.4, -6.4, 1.1), (0, .8, 1.9)), ((.9, -5.4, 1.3), (0, .2, 1.85)), 36))
+    return Plan(V, cam(p, ((3, -18, 22), (0, 4, 1)), ((.9, -5.6, 1.5), (0, .2, 1.85)), 26, 36))
 def s_materiel(p, m):
     ville("nuit"); V = voleur().place(-.5, 0, 8).joue("idle").mine("malin"); enceinte(.85, -.1, 0, .85, -8); lampe((.6, -2.6, 3.4), 300)
     t = m("bouchons"); B = bouchons(V)
@@ -240,7 +241,7 @@ def s_sauve(p, m):
     ville(); S_ = Perso(**SAMI).place(0, 0, 0, .7).joue("idle").mine("sourire"); estrade(0, .2, 3.2, 2)
     F = foule([(-2.4, .6, 20), (2.4, .6, -20), (-3.3, 2.2, 14), (3.3, 2.2, -14), (-1.4, 2.9, 5), (1.4, 2.9, -5), (0, 3.6, 0)], graine=11)
     for f in F: f.joue("acclame").mine("rire")
-    return Plan(S_, F, Particules((0, 1.4, 3.2), 0, 80, v=5, cone_=1.2, g=3), cam(p, ((0, -6.4, 1.6), (0, .4, 2)), ((0, -5, 1.9), (0, .3, 2.05)), 36))
+    return Plan(S_, F, Particules((0, 1.4, 3.2), 0, 80, v=5, cone_=1.2, g=3), cam(p, ((0, -15, 16), (0, 3, 1.5)), ((0, -5.2, 2), (0, .3, 2.05)), 28, 36))
 def s_cadeau(p, m):
     ville(); estrade(0, .2, 5, 2.4); M = Perso(**MAIRE).place(-.95, .2, 52, .7).joue("tient").mine("sourire"); S_ = Perso(**SAMI).place(1.0, .1, -48, .7).mine([(0, "sourire"), (m("cadeau"), "rire")])
     q = vide(M.buste, (0, -.8, .42)); boite((.8, .7, .6), "#d8202c", (0, 0, 0), parent=q); boite((.84, .16, .62), "#ffd21a", (0, 0, 0), parent=q, r=.02); boite((.16, .74, .62), "#ffd21a", (0, 0, 0), parent=q, r=.02); boite((.4, .16, .16), "#ffd21a", (0, 0, .36), parent=q)
@@ -263,7 +264,7 @@ def s_fin(p, m):
     ville(); S_ = Perso(**SAMI).place(0, -1.3).joue("six_sept").mine([(0, "choc"), (1.3, "rire")])
     F = danseurs(5); F[2].place(0, 1.0)
     M = Perso(**MAIRE).place(-1.5, -.9, 8).joue("six_sept").mine("rire"); Mo = Perso(**MOMO).place(1.5, -.9, -8).joue("six_sept").mine("rire"); tablier(Mo)
-    return Plan(S_, F, M, Mo, Camera([(0, (0, -4.9, 1.7), (0, -1.2, 1.5), 36), (1.6, (0, -4.5, 1.7), (0, -1.2, 1.5), 36), (p["duree"], (0, -14, 11), (0, 4, 1.5), 34)]))
+    return Plan(S_, F, M, Mo, Camera([(0, (0, -4.9, 1.7), (0, -1.2, 1.5), 36), (1.6, (0, -4.5, 1.7), (0, -1.2, 1.5), 36), (p["duree"], (0, -24, 34), (0, 5, 0), 26)]))
 
 # ---------------------------------------------------------------- déroulé
 R = lambda i, t, **k: dict(id=i, texte=t, **k)
@@ -274,7 +275,7 @@ t67 = lambda a=0, y=455, b=99: dict(type="titre", texte="6 7 !", a=a, taille=200
 def _t(p, s): return next((q["a"] for q in p["mots"] if s.lower() in q["m"].lower()), 0)
 pop = lambda p: [(.12, "pop")]
 PLANS = [
-    dict(nom="01_place", scene=s_place, repliques=[R("l01a", "Dans cette ville, dès que", pause=.02)], apres=0),
+    dict(nom="01_place", scene=s_place, repliques=[R("l01a", "Dans cette ville, dès que", pause=.02)], avant=.2, apres=0, sons=lambda p: [(0, "plongee")]),
     dict(nom="02_chanson", scene=s_67, avant=0, apres=.05, repliques=[C67()], musique=.2, incrustations=lambda p: [t67(y=505)]),
     dict(nom="03_danser", scene=s_danser, repliques=[R("l01b", "se lance, tout le monde se met à danser.")], musique=.25),
     dict(nom="04_momo", scene=s_momo, repliques=[R("l02", "Le boulanger.")], min=1.35, musique=.25, incrustations=lambda p: [nom("MOMO", "boulanger")], sons=pop),
@@ -302,7 +303,7 @@ PLANS = [
     dict(nom="26_premier", scene=s_premier, y_st=330, repliques=[R("l18", "Ton premier Tasty Crousty !", qui="maire")], sons=lambda p: [(.05, "ding")]),
     dict(nom="27_croque", scene=s_croque, repliques=[R("l19", "Sami croque dedans.")], apres=.25),
     dict(nom="28_ohnon", scene=s_ohnon, repliques=[R("l20", "Oh non…", qui="sami")], avant=.25, apres=.25),
-    dict(nom="29_fin", scene=s_fin, avant=0, apres=.1, repliques=[C67(3.3)], musique=.2, incrustations=lambda p: [t67(y=440, b=1.9)]),
+    dict(nom="29_fin", scene=s_fin, avant=0, apres=.1, repliques=[C67(5.3)], musique=.2, incrustations=lambda p: [t67(y=440, b=1.9)]),
 ]
 
 FOND = [("01_place", "01_place", "malice"), ("09_exam", "12_avoue", "malice"), ("14_voleur", "16_lance", "mystere"), ("22_non", "22_non", "mystere"), ("24_sauve", "27_croque", "triomphe")]

@@ -4,8 +4,8 @@ import json, os, re, subprocess, glob
 import numpy as np
 SR = 44100
 
-def lire(f):
-    b = subprocess.run(["ffmpeg", "-v", "error", "-i", f, "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
+def lire(f, vitesse=1.):
+    b = subprocess.run(["ffmpeg", "-v", "error", "-i", f, "-af", f"atempo={vitesse}", "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
     return np.frombuffer(b, np.float32).copy()
 
 _tts = None
@@ -67,12 +67,12 @@ def prepare(H, projet):
                 W = r["texte"].split(" "); F = list(G[1:]) + [r["duree"]]
                 ms += [dict(m=w, a=t + a, b=t + b, qui=q) for w, a, b in zip(W, G, F)]; plage.append((q, t, t + r["duree"])); t += r["duree"]; continue
             f = [q for e in ("mp3", "wav", "m4a") for q in glob.glob(f"{projet}/voix/{r['id']}.{e}")]
-            if f: x = lire(f[0])
+            if f: V = getattr(H, "VITESSE", {}); x = lire(f[0], V.get(r.get("qui", "narrateur"), V.get("autres", 1.)))   # sans changer le timbre
             elif "PIPER_DIR" in os.environ: x = provisoire(r.get("dire", r["texte"]), r.get("voix", "homme"))
             else: raise SystemExit(f"Voix manquante : {projet}/voix/{r['id']}.mp3")
             x = nettoie(x); qui = r.get("qui", "narrateur")
             for m, a, b in mots(r["texte"], x): ms.append(dict(m=m, a=t + a, b=t + b, qui=qui))
-            plage.append((qui, t, t + len(x) / SR)); piste.append((T + t, x)); t += len(x) / SR + r.get("pause", .12)
+            plage.append((qui, t, t + len(x) / SR)); piste.append((T + t, x)); t += len(x) / SR + r.get("pause", .06)
         d = round((max(t + p.get("apres", .1), p.get("min", 0))) * H.FPS) / H.FPS
         ch = [q for q in plage if q[0] == "chanson"]
         if "musique" in p:                   # musique = volume de fond ; plein volume pendant « chanson »

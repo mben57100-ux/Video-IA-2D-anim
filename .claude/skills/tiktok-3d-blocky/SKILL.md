@@ -60,3 +60,6 @@ Rester sur **Cycles CPU** : sans carte graphique, EEVEE a mis 54 s pour une imag
 - Rien entre la caméra et les personnages (fanions compris).
 - `FOND = [(premier_plan, dernier_plan, style)]` : musique originale générée (malice, mystere, triomphe), coupée quand une chanson joue et au moment du « Silence total ».
 - Le montage sature (+22 %) et contraste : juger les couleurs sur `apercu.png`.
+- Ouverture type : plongée depuis le ciel, `cam(p, ((0, -30, 46), (0, 5, 0)), (fin proche), 24, 36)` avec le son `plongee` ; en remettre une aux changements de lieu.
+- `VITESSE = dict(narrateur=1.22, autres=1.1)` accélère les voix sans changer le timbre. Changer la vitesse change le minutage : refaire tout le rendu.
+- Contrôler les mouvements de caméra : `INSTANTS=0,.15,.35,.9 python3 faire.py … apercu PLAN`.

@@ -81,6 +81,9 @@ def bruit(nom):
         t = n(.42); x = R.normal(size=len(t)); y = np.zeros_like(x); a = .02 + .25 * np.sin(np.pi * t / .42) ** 2; s = 0.
         for i in range(len(x)): s += a[i] * (x[i] - s); y[i] = s
         return .45 * y * np.sin(np.pi * t / .42) ** 2
+    if nom == "plongee":                     # descente de caméra : souffle qui tombe puis impact doux
+        t = n(1.5); x = np.fft.irfft(np.fft.rfft(R.normal(size=len(t))) * (np.fft.rfftfreq(len(t), 1 / SR) < 2600), len(t)); e = np.sin(np.pi * np.minimum(1, t / 1.5)) ** 1.5
+        return .55 * x * e + .22 * np.sin(2 * np.pi * (520 * t - 150 * t * t)) * e
     if nom == "boum": t = n(.8); return .9 * np.sin(2 * np.pi * (45 * t + 9 * (1 - np.exp(-t * 14)))) * np.exp(-t * 5) + .22 * R.normal(size=len(t)) * np.exp(-t * 16)
     if nom == "ding": t = n(.9); return .28 * sum(np.sin(2 * np.pi * f * t) / (i + 1) for i, f in enumerate((1320, 2640, 3960))) * np.exp(-t * 5)
     if nom == "tampon": t = n(.25); return .8 * np.sin(2 * np.pi * 85 * t) * np.exp(-t * 20) + .3 * R.normal(size=len(t)) * np.exp(-t * 60)

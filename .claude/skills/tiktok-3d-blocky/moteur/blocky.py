@@ -621,7 +621,7 @@ class Particules:
 # ------------------------------------------------------------------ lumière / caméra / rendu
 AMBIANCES = {  # soleil (couleur, force, élévation, azimut), ciel haut, ciel bas, ambiance
     "jour":      ("#ffe9c0", 4.5, 46, -40, "#0560e6", "#5db4fa", "#a9ccff", .42),
-    "couchant":  ("#ffa050", 4.6, 34, -30, "#4a3aa0", "#ffa35c", "#c79ad0", .62),
+    "couchant":  ("#ffb878", 3.7, 34, -30, "#4a3aa0", "#ffa35c", "#c79ad0", .62),
     "nuit":      ("#7f9cff", 1.0, 50, 35, "#070b30", "#24307c", "#4358b8", .32),
     "gris":      ("#dfe6ee", 2.4, 60, -20, "#77828e", "#b9c0c6", "#c3ccd6", .85),
     "interieur": ("#ffe6bd", 1.6, 52, -28, "#bfe8ff", "#bfe8ff", "#ffe3c0", .75),
