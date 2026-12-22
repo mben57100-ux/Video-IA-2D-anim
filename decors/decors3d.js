@@ -468,6 +468,7 @@ function lumiereScene(nom, o) {
     desert: { teinte: [.66, .7, .9], rim: '#c0ccff', rimOp: .9, dir: [-.8, -.6] },
     couloir: { teinte: [.85, .9, 1], rim: '#eef3ff', rimOp: .75, dir: [0, -1] },
     gare: { teinte: [.82, .86, .98], rim: '#e6efff', rimOp: .8, dir: [.2, -1] },
+    tokyo: { teinte: [.86, .74, .96], rim: '#ff5ab0', rimOp: .9, dir: [.8, -.5], lift: .01 },
     bled: o.heure === 'crepuscule' ? { teinte: [1.05, .82, .7], rim: '#ffb070', rimOp: .9, dir: [-.8, -.5] } : { teinte: [.62, .68, .9], rim: '#a8bcff', rimOp: .8, dir: [.7, -.7] },
   }[nom];
   const L = { ...base, ...(o.lumiere || {}) };
@@ -542,8 +543,129 @@ function bled(t, c, o) {
     + bancsBrume(c, t, id, nuit ? '#8090b8' : '#f0a070', 4, .1) + trier([...objs, ...arbres, ...acteurs]) + particules(c, t, id, nuit ? 'poussiere' : 'sable', 50);
 }
 
-const SCENES = { foret, fleuve, desert, couloir, cimetiere, bled, gare };
-const BRUMES = { foret: '#1c2438', fleuve: '#1a2236', desert: '#20263c', couloir: '#030306', cimetiere: '#1a2032', bled: '#1a2032', gare: '#05070e' };
+
+// ---------- TOKYO : ruelle à néons (Shinjuku / Shibuya), sol mouillé qui reflète tout ----------
+const MOTS_JP = ['ラーメン', '居酒屋', 'カラオケ', '焼鳥', '酒場', '営業中', 'スナック', '占い', '喫茶', '寿司', '餃子', 'バー', '麻雀', '薬局'];
+const NEONS = ['#ff2d8a', '#29e6ff', '#ff3b30', '#ffd23a', '#a46bff', '#3bff9a', '#ff7a1a'];
+function mondeTokyo() {
+  if (CACHE.m_tokyo) return CACHE.m_tokyo;
+  const r = rng(4242), bat = [], neons = [], lanternes = [], distrib = [], clims = [], cables = [];
+  for (const side of [-1, 1]) {
+    let Z = -2;
+    while (Z < 64) {
+      const L = 3 + r() * 3.5, H = 5 + r() * 7, X0 = side * (1.75 + r() * .12);
+      const b = { side, X0, Z0: Z, Z1: Z + L, H, seed: Math.floor(r() * 1e4), teinte: ['#2a2630', '#302a28', '#24282e', '#2e2a34', '#28262a'][Math.floor(r() * 5)],
+        boutique: r() < .85, chaud: r() < .6, mot: MOTS_JP[Math.floor(r() * MOTS_JP.length)], col: NEONS[Math.floor(r() * NEONS.length)], noren: r() < .55 };
+      bat.push(b);
+      if (r() < .95) neons.push({ side, X: X0 - side * .05, Z: Z + L * (.2 + r() * .6), Y0: 3.1 + r() * .8, h: 2 + r() * 2, w: .62, mot: MOTS_JP[Math.floor(r() * MOTS_JP.length)], col: NEONS[Math.floor(r() * NEONS.length)], ph: r() * 10, panne: r() < .2 });
+      if (r() < .6) for (let i = 0; i < 2 + Math.floor(r() * 3); i++) lanternes.push({ X: X0 - side * .35, Z: Z + .4 + i * .55, Y: 2.35, ph: r() * 6 });
+      if (r() < .3) distrib.push({ side, X0, Z: Z + r() * (L - 1), col: ['#e8eef4', '#d8302a', '#2a6ad8'][Math.floor(r() * 3)] });
+      for (let i = 0; i < 2; i++) if (r() < .5) clims.push({ side, X0, Z: Z + r() * (L - .8), Y: 3.5 + r() * (H - 4.5) });
+      Z += L + (r() < .12 ? .6 : 0);
+    }
+  }
+  for (let i = 0; i < 16; i++) cables.push({ Z: 1 + i * 3.8 + r() * 2, Y: 6.2 + r() * 2, s: .5 + r() * .9, n: 1 + Math.floor(r() * 3) });
+  return (CACHE.m_tokyo = { bat, neons, lanternes, distrib, clims, cables });
+}
+function tokyo(t, c, o) {
+  const id = o.id, fog = '#1c1026', dens = o.brume ?? .03, M = mondeTokyo(), out = [];
+  const P = (X, Y, Z) => proj(c, X, Y, Z);
+  const poly = (pts, col, extra = '') => { const Q = pts.map(p => P(...p)); if (Q.some(q => !q)) return ''; return `<path d="M${Q.map(q => `${f(q.x)},${f(q.y)}`).join('L')}Z" fill="${col}"${extra}/>`; };
+  const aff = (p00, p10, p01, w, h) => `matrix(${f((p10.x - p00.x) / w, 4)},${f((p10.y - p00.y) / w, 4)},${f((p01.x - p00.x) / h, 4)},${f((p01.y - p00.y) / h, 4)},${f(p00.x)},${f(p00.y)})`;
+  const JP = `font-family="Noto Sans CJK JP" font-weight="bold"`;
+  let reflets = '';
+  const reflet = (X, Y, Z, col, taille, op) => { const a = P(X, -Y, Z), b = P(X, -.02, Z); if (!a || !b || a.d > 45) return; const w = a.k * taille, op2 = op * (1 - brume(a.d, dens));
+    const yA = Math.min(a.y, b.y), yB = Math.max(a.y, b.y) + w * .3; for (let i = 0; i < 4; i++) { const yy = lerp(b.y, a.y + w * .4, i / 4), ww = w * (.32 - i * .05) * (1 + .15 * Math.sin(t * 5 + i + X * 3));
+      reflets += `<rect x="${f(a.x - ww / 2)}" y="${f(yy)}" width="${f(ww)}" height="${f((yB - yA) / 4 + 4)}" fill="${col}" opacity="${f(op2 * (1.1 - i * .2))}"/>`; } };
+  // --- immeubles
+  for (const b of M.bat) {
+    if (b.Z1 < c.z + .2 || b.Z0 - c.z > 70) continue;
+    const z0 = Math.max(b.Z0, c.z + .25), d = Math.max(b.Z0 - c.z, .3), bru = brume(d, dens), r = rng(b.seed), Xi = b.X0, sd = b.side;
+    const mur = mix(b.teinte, fog, bru), murS = mix(mix(b.teinte, '#000', .35), fog, bru);
+    let g = poly([[Xi, 0, z0], [Xi, b.H, z0], [Xi, b.H, b.Z1], [Xi, 0, b.Z1]], mur);
+    if (b.Z0 > c.z + .25) g += poly([[Xi, 0, b.Z0], [Xi + sd * 3, 0, b.Z0], [Xi + sd * 3, b.H, b.Z0], [Xi, b.H, b.Z0]], murS);
+    // étages : bandeaux + fenêtres
+    for (let y = 3.2; y < b.H - .6; y += 2.9) {
+      g += poly([[Xi, y - .12, z0], [Xi, y, z0], [Xi, y, b.Z1], [Xi, y - .12, b.Z1]], mix('#121016', fog, bru));
+      for (let zz = b.Z0 + .35; zz < b.Z1 - .9; zz += 1.3) { if (zz < c.z + .3) continue; const on = r() < .45, col = on ? (r() < .5 ? '#ffcf8a' : '#bfe4ff') : mix('#0c0c12', fog, bru);
+        g += poly([[Xi, y + .5, zz], [Xi, y + 1.8, zz], [Xi, y + 1.8, zz + .9], [Xi, y + .5, zz + .9]], col);
+        if (on) g += poly([[Xi, y + .5, zz + .43], [Xi, y + 1.8, zz + .43], [Xi, y + 1.8, zz + .47], [Xi, y + .5, zz + .47]], '#2a2420'); }
+    }
+    // rez-de-chaussée : boutique éclairée + enseigne horizontale + noren
+    if (b.boutique && b.Z1 - .3 > c.z + .3) {
+      const za = Math.max(b.Z0 + .3, c.z + .3), zb = b.Z1 - .3, int = b.chaud ? '#d8843a' : '#7aa0b8';
+      g += poly([[Xi, .05, za], [Xi, 2.2, za], [Xi, 2.2, zb], [Xi, .05, zb]], mix(int, fog, bru * .6));
+      g += poly([[Xi, .05, za], [Xi, 1.0, za], [Xi, 1.0, zb], [Xi, .05, zb]], mix('#2a1810', fog, bru), ' opacity=".8"');
+      for (let q = za + .4; q < zb - .3; q += .9) if (r() < .5) { const hh = 1.25 + r() * .2; g += poly([[Xi, .95, q], [Xi, hh, q + .04], [Xi, hh + .2, q + .12], [Xi, hh, q + .2], [Xi, .95, q + .24]], mix('#1a1008', fog, bru), ' opacity=".85"'); }
+      if (b.noren) { const n = Math.max(2, Math.floor((zb - za) / .35)); for (let i = 0; i < n; i++) { const q0 = za + (zb - za) * i / n, q1 = q0 + (zb - za) / n * .92, sw = Math.sin(t * 1.4 + i) * .04; g += poly([[Xi - sd * .02, 2.2, q0], [Xi - sd * .02, 2.2, q1], [Xi - sd * (.04 + sw), 1.45, q1], [Xi - sd * (.04 + sw), 1.45, q0]], mix(i % 2 ? '#14244a' : '#1a2c5a', fog, bru)); } }
+      // enseigne lumineuse (texte posé sur la façade, en perspective affine)
+      const e00 = P(Xi - sd * .03, 2.95, za), e10 = P(Xi - sd * .03, 2.95, zb), e01 = P(Xi - sd * .03, 2.3, za);
+      if (e00 && e10 && e01) { const w = 100 * (zb - za), h = 65, flick = 1;
+        g += `<g transform="${aff(e00, e10, e01, w, h)}"><rect width="${f(w)}" height="${h}" fill="${mix('#1a0c14', fog, bru)}"/><rect x="3" y="3" width="${f(w - 6)}" height="${h - 6}" fill="none" stroke="${b.col}" stroke-width="3" opacity="${f(.9 * (1 - bru))}"/>
+          <text x="${f(w / 2)}" y="${h * .74}" text-anchor="middle" ${JP} font-size="40" fill="${mix(b.col, '#ffffff', .45)}" opacity="${f(flick * (1 - bru * .8))}" ${sd > 0 ? `transform="translate(${f(w)},0) scale(-1,1)"` : ''}>${b.mot}</text></g>`;
+        reflet(Xi - sd * .05, 2.6, (za + zb) / 2, b.col, .7, .22); }
+      reflet(Xi - sd * .05, 1.2, (za + zb) / 2, int, .9, .18);
+    }
+    g += poly([[Xi, b.H, z0], [Xi, b.H + .3, z0], [Xi, b.H + .3, b.Z1], [Xi, b.H, b.Z1]], mix('#0a080c', fog, bru));
+    out.push({ d: d + .5, svg: `<g${attrFlou(id, nivFlou(c, d))}>${g}</g>` });
+  }
+  // --- climatiseurs
+  for (const a of M.clims) { const d = a.Z - c.z; if (d < .5 || d > 50) continue; const bru = brume(d, dens), Xi = a.X0, sd = a.side;
+    const g = poly([[Xi - sd * .45, a.Y, a.Z], [Xi - sd * .45, a.Y + .55, a.Z], [Xi - sd * .45, a.Y + .55, a.Z + .75], [Xi - sd * .45, a.Y, a.Z + .75]], mix('#8a8e96', fog, bru)) + poly([[Xi, a.Y, a.Z], [Xi - sd * .45, a.Y, a.Z], [Xi - sd * .45, a.Y + .55, a.Z], [Xi, a.Y + .55, a.Z]], mix('#5a5e66', fog, bru));
+    out.push({ d: d - .1, svg: g }); }
+  // --- distributeurs automatiques (la face lumineuse regarde la rue)
+  for (const v of M.distrib) { const d = v.Z - c.z; if (d < .6 || d > 50) continue; const bru = brume(d, dens), Xf = v.X0 - v.side * .75, sd = v.side;
+    let g = poly([[v.X0, 0, v.Z], [Xf, 0, v.Z], [Xf, 1.85, v.Z], [v.X0, 1.85, v.Z]], mix('#3a3e46', fog, bru));
+    g += poly([[Xf, 0, v.Z], [Xf, 1.85, v.Z], [Xf, 1.85, v.Z + 1], [Xf, 0, v.Z + 1]], mix(v.col, fog, bru * .7));
+    const q00 = P(Xf, 1.75, v.Z + .08), q10 = P(Xf, 1.75, v.Z + .92), q01 = P(Xf, .7, v.Z + .08);
+    if (q00 && q10 && q01) { let rangs = ''; for (let j = 0; j < 3; j++) for (let i = 0; i < 6; i++) rangs += `<rect x="${4 + i * 14}" y="${6 + j * 30}" width="9" height="22" rx="3" fill="${['#ff6a3a', '#3ac8ff', '#ffe04a', '#7aff6a', '#ffffff', '#ff4a8a'][(i + j * 2) % 6]}"/>`;
+      g += `<g transform="${aff(q00, q10, q01, 88, 100)}" opacity="${f(1 - bru)}"><rect width="88" height="100" fill="#f4fbff"/>${rangs}</g>`; }
+    reflet(Xf, 1.1, v.Z + .5, '#e8f6ff', 1.1, .35);
+    out.push({ d: d - .2, svg: `<g${attrFlou(id, nivFlou(c, d))}>${g}</g>` }); }
+  // --- néons verticaux perpendiculaires à la façade (face caméra : texte vertical net)
+  for (const n of M.neons) { const d = n.Z - c.z; if (d < .5 || d > 55) continue; const bru = brume(d, dens);
+    const a = P(n.X, n.Y0 + n.h, n.Z), b = P(n.X - n.side * n.w, n.Y0, n.Z); if (!a || !b) continue;
+    const x0 = Math.min(a.x, b.x), w = Math.abs(b.x - a.x), y0 = a.y, h = b.y - a.y, k = a.k;
+    const on = n.panne ? (Math.sin(t * 23 + n.ph) > -.2 && Math.sin(t * 3.1 + n.ph) > -.6 ? 1 : .15) : 1;
+    const car = [...n.mot]; const fs = Math.min(w * .78, h / (car.length + .4));
+    let g = `<rect x="${f(x0)}" y="${f(y0)}" width="${f(w)}" height="${f(h)}" rx="${f(k * .03)}" fill="${mix('#0e0810', fog, bru)}" stroke="${n.col}" stroke-width="${f(Math.max(1, k * .02))}" opacity="${f(1 - bru * .5)}"/>`;
+    g += `<rect x="${f(x0 - w * .4)}" y="${f(y0 - w * .4)}" width="${f(w * 1.8)}" height="${f(h + w * .8)}" fill="${n.col}" opacity="${f(.4 * on * (1 - bru))}" filter="url(#${id}fl20)" style="mix-blend-mode:screen"/>`;
+    g += car.map((ch, i) => `<text x="${f(x0 + w / 2)}" y="${f(y0 + fs * (i + 1.05) + (h - fs * (car.length + .2)) / 2)}" text-anchor="middle" ${JP} font-size="${f(fs)}" fill="${mix(n.col, '#ffffff', .55)}" opacity="${f(on * (1 - bru * .7))}">${ch}</text>`).join('');
+    g += `<text x="${f(x0 + w / 2)}" y="0" opacity="0">.</text>`;
+    reflet(n.X - n.side * n.w / 2, n.Y0 + n.h / 2, n.Z, n.col, n.w * 1.2, .38 * on);
+    out.push({ d: d - .3, svg: `<g${attrFlou(id, nivFlou(c, d))}>${g}</g>` }); }
+  // --- lanternes rouges
+  for (const l of M.lanternes) { const d = l.Z - c.z; if (d < .5 || d > 45) continue; const p = P(l.X, l.Y + Math.sin(t * 1.5 + l.ph) * .02, l.Z); if (!p) continue; const bru = brume(d, dens), r = p.k * .17;
+    const g = `<line x1="${f(p.x)}" y1="${f(p.y - r * 1.6)}" x2="${f(p.x)}" y2="${f(p.y - r)}" stroke="#111" stroke-width="${f(Math.max(1, r * .08))}"/><circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f(r * 2.6)}" fill="#ff3a20" opacity="${f(.25 * (1 - bru))}" filter="url(#${id}fl20)" style="mix-blend-mode:screen"/>
+      <ellipse cx="${f(p.x)}" cy="${f(p.y)}" rx="${f(r * .82)}" ry="${f(r)}" fill="${mix('#ff4a2a', fog, bru * .6)}"/><ellipse cx="${f(p.x - r * .2)}" cy="${f(p.y - r * .15)}" rx="${f(r * .35)}" ry="${f(r * .55)}" fill="#ffd0a0" opacity=".55"/>
+      ${[-.55, 0, .55].map(dy => `<path d="M${f(p.x - r * .8 * Math.sqrt(1 - dy * dy))},${f(p.y + dy * r)} L${f(p.x + r * .8 * Math.sqrt(1 - dy * dy))},${f(p.y + dy * r)}" stroke="#8a1a10" stroke-width="${f(Math.max(.6, r * .04))}"/>`).join('')}
+      <rect x="${f(p.x - r * .45)}" y="${f(p.y - r * 1.1)}" width="${f(r * .9)}" height="${f(r * .2)}" fill="#1a1010"/><rect x="${f(p.x - r * .45)}" y="${f(p.y + r * .92)}" width="${f(r * .9)}" height="${f(r * .2)}" fill="#1a1010"/>`;
+    reflet(l.X, l.Y, l.Z, '#ff4a2a', .3, .3);
+    out.push({ d: d - .35, svg: g }); }
+  // --- câbles électriques qui traversent la ruelle
+  let cab = '';
+  for (const k of M.cables) { const d = k.Z - c.z; if (d < .8 || d > 60) continue; for (let j = 0; j < k.n; j++) { const pts = []; for (let i = 0; i <= 12; i++) { const X = -1.8 + 3.6 * i / 12, Y = k.Y + j * .18 - k.s * (1 - (2 * i / 12 - 1) ** 2), q = P(X, Y, k.Z + j * .3); if (q) pts.push(q); }
+    if (pts.length > 2) cab += `<path d="M${pts.map(q => `${f(q.x)},${f(q.y)}`).join('L')}" stroke="${mix('#050406', fog, brume(d, dens))}" stroke-width="${f(Math.max(.8, pts[0].k * .018))}" fill="none"/>`; } }
+  // --- ciel, tours lointaines, fond de rue lumineux
+  let tours = ''; const rr = rng(77);
+  for (let i = 0; i < 18; i++) { const X = -14 + i * 1.7 + rr() * .8, H = 30 + rr() * 60, Z = 120, a = P(X, H, Z), b = P(X + 1.4, 0, Z); if (!a || !b) continue;
+    tours += `<rect x="${f(a.x)}" y="${f(a.y)}" width="${f(b.x - a.x)}" height="${f(b.y - a.y)}" fill="#120a1c"/>`;
+    for (let j = 0; j < 14; j++) if (rr() < .5) tours += `<rect x="${f(a.x + (b.x - a.x) * rr())}" y="${f(a.y + (b.y - a.y) * rr() * .9)}" width="${f(Math.max(1, (b.x - a.x) * .12))}" height="${f(Math.max(1, (b.x - a.x) * .08))}" fill="#ffd8a0" opacity=".5"/>`;
+    if (rr() < .4) tours += `<circle cx="${f((a.x + b.x) / 2)}" cy="${f(a.y)}" r="3" fill="#ff2020" opacity="${f(.5 + .5 * Math.sin(t * 3 + i))}"/>`; }
+  const fondRue = P(0, 3, 66), ciels = `<defs>${C.lineaire(`${id}tk`, [[0, '#06030c'], [.55, '#2a0f3a'], [1, '#5a1a4a']])}${C.lineaire(`${id}as`, [[0, '#2a1830'], [.25, '#120c16'], [1, '#08060a']])}</defs>
+    <rect x="-200" y="-200" width="1480" height="${f(c.cy + 260)}" fill="url(#${id}tk)"/>${tours}`;
+  const halo = fondRue ? `<ellipse cx="${f(fondRue.x)}" cy="${f(fondRue.y)}" rx="${f(fondRue.k * 4)}" ry="${f(fondRue.k * 3)}" fill="#ff6ab0" opacity=".35" filter="url(#${id}fl40)" style="mix-blend-mode:screen"/>` : '';
+  const sol = poly([[-1.8, 0, c.z + .2], [1.8, 0, c.z + .2], [1.8, 0, c.z + 90], [-1.8, 0, c.z + 90]], `url(#${id}as)`);
+  // flaques (plus brillantes) + ligne blanche peinte
+  let flaques = ''; const rf = rng(91);
+  for (let i = 0; i < 26; i++) { const X = (rf() - .5) * 3, Z = rf() * 40, w = .3 + rf() * .9, zz = Z - c.z; if (zz < .4) continue; const p = P(X, 0, Z); if (!p) continue; flaques += `<ellipse cx="${f(p.x)}" cy="${f(p.y)}" rx="${f(p.k * w)}" ry="${f(p.k * w * .18)}" fill="#4a3058" opacity="${f(.18 * (1 - brume(zz, dens)))}"/>`; }
+  const acteurs = rendActeurs(c, id, o.acteurs, dens, t, o.L);
+  return ciels + halo + sol + flaques + `<g filter="url(#${id}fl8)" style="mix-blend-mode:screen">${reflets}${reflets}</g>` + cab
+    + trier([...out, ...acteurs]) + bancsBrume(c, t, id, '#c060a0', 4, .08) + particules(c, t, id, 'poussiere', 40)
+    + `<rect x="-200" y="-200" width="1480" height="2320" fill="#2a0a30" opacity=".12" style="mix-blend-mode:screen"/>`;
+}
+const SCENES = { foret, fleuve, desert, couloir, cimetiere, bled, gare, tokyo };
+const BRUMES = { foret: '#1c2438', fleuve: '#1a2236', desert: '#20263c', couloir: '#030306', cimetiere: '#1a2032', bled: '#1a2032', gare: '#05070e', tokyo: '#1c1026' };
 function scene(nom, t, cam, o = {}) {
   const id = 'd3' + (o.id ?? 0) + '_', c = cam.cx ? cam : camera(cam);
   const L = lumiereScene(nom, o);
@@ -559,4 +681,4 @@ function scene(nom, t, cam, o = {}) {
 // hauteurs de référence des persos (px à échelle 1, vue pied) pour les placer en mètres
 const REF = { zeyroPied: 1144, zeyroDos: 1144, ghoulaPied: 974, femmePied: 1008, enfantPied: 802, ghoula4: 303 };
 
-module.exports = { scene, camera, epaule, proj, REF, mix, hex, hauteurDune, monde, eclairs, rendActeurs, trier, defsCommunes, particules, brume, nivFlou, attrFlou, filtreLumiere };
+module.exports = { pluie, scene, camera, epaule, proj, REF, mix, hex, hauteurDune, monde, eclairs, rendActeurs, trier, defsCommunes, particules, brume, nivFlou, attrFlou, filtreLumiere };

@@ -74,7 +74,13 @@ function boucheHumaine(u, e, t) {
 }
 
 // cheveux noirs courts en épis
-function cheveuxFace(u, t) {
+function cheveuxFace(u, t, o = {}) {
+  if (o.rase) {   // coupe massacrée aux ciseaux : duvet ras, une tranchée chauve au milieu, une seule mèche rescapée
+    const cap = C.lisse([[-.5 * u, .42 * u], [-.5 * u, .12 * u], [-.3 * u, -.02 * u], [0, -.05 * u], [.3 * u, -.02 * u], [.5 * u, .12 * u], [.5 * u, .42 * u], [.44 * u, .2 * u], [.25 * u, .1 * u], [0, .08 * u], [-.25 * u, .1 * u], [-.44 * u, .2 * u]]);
+    return `<path d="${cap}" fill="#2a2630" opacity=".85"/><path d="M${f(-.08 * u)},${f(-.03 * u)} L${f(.1 * u)},${f(-.04 * u)} L${f(.07 * u)},${f(.09 * u)} L${f(-.05 * u)},${f(.1 * u)}Z" fill="${COL.peau}" opacity=".9"/>`
+      + Array.from({ length: 26 }, (_, i) => { const a = -1.2 + i * 2.4 / 25, r = .5 + C.hash(i, 5) * .03; return `<path d="M${f(Math.sin(a) * r * u)},${f((.42 - Math.cos(a) * .44) * u)} l${f(Math.sin(a) * .025 * u)},${f(-Math.cos(a) * .025 * u)}" stroke="#121016" stroke-width="${f(u * .008)}"/>`; }).join('')
+      + `<path d="M${f(.32 * u)},${f(.02 * u)} L${f(.42 * u + Math.sin(t * 3) * .02 * u)},${f(-.3 * u)} L${f(.4 * u)},${f(.06 * u)}Z" fill="${COL.chev}" stroke="#000" stroke-width="${f(u * .01)}"/>`;
+  }
   const pts = [[-.52, .5], [-.55, .2], [-.62, .05], [-.48, -.02], [-.5, -.2], [-.32, -.14], [-.3, -.34], [-.14, -.2], [-.05, -.38], [.06, -.2], [.2, -.36], [.25, -.16], [.42, -.28], [.42, -.08], [.6, -.06], [.52, .12], [.58, .28], [.5, .45],
     [.46, .28], [.36, .3], [.32, .16], [.2, .28], [.12, .14], [0, .26], [-.1, .14], [-.2, .28], [-.3, .16], [-.38, .3], [-.47, .26]];
   return `<path d="${C.poly(pts.map(p => [p[0] * u, p[1] * u + Math.sin(t * 2 + p[0] * 9) * u * .003]))}" fill="${COL.chev}" stroke="#000" stroke-width="${f(u * .01)}" stroke-linejoin="round"/>`
@@ -96,7 +102,7 @@ function teteFace(pid, u, t, o) {
       ${o.clin ? `<path d="M${f(-.31 * u)},${f(.57 * u)} Q${f(-.2 * u)},${f(.62 * u)} ${f(-.09 * u)},${f(.56 * u)}" stroke="#1a0e06" stroke-width="${f(u * .022)}" fill="none" stroke-linecap="round"/>` : oeilHumain(pid, -.2 * u, .56 * u, -1, u, e, regard, t)}${oeilHumain(pid, .2 * u, .56 * u, 1, u, e, regard, t)}
       ${sourcil(-.2 * u, .56 * u, -1, u, e)}${sourcil(.2 * u, .56 * u, 1, u, e)}
       <path d="M${f(-.01 * u)},${f(.62 * u)} Q${f(-.05 * u)},${f(.72 * u)} ${f(-.03 * u)},${f(.75 * u)} Q0,${f(.77 * u)} ${f(.035 * u)},${f(.74 * u)}" fill="none" stroke="#6a3a1a" stroke-width="${f(u * .013)}" stroke-linecap="round"/>
-      ${boucheHumaine(u, e, t)}${sueur}${cheveuxFace(u, t)}`,
+      ${boucheHumaine(u, e, t)}${sueur}${cheveuxFace(u, t, o)}`,
   };
 }
 
