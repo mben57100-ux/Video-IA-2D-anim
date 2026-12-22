@@ -189,7 +189,7 @@ function note(txt, sous, k, col = '#111', x = 780, y = 520, rot = 8) {
 }
 // lignes de vitesse (manga) autour du centre
 function vitesse(t, op, cx = 540, cy = 900) {
-  let s = ''; for (let i = 0; i < 46; i++) { const a = hash(i, 3) * Math.PI * 2, r0 = 380 + hash(Math.floor(t * 20), i) * 200, L = 400 + hash(i, 5) * 700;
+  let s = ''; for (let i = 0; i < 46; i++) { const a = hash(i, 3) * Math.PI * 2, r0 = 380 + ((t * 2.5 + hash(i, 4)) % 1) * 420, L = 400 + hash(i, 5) * 700;
     s += `<path d="M${f(cx + Math.cos(a) * r0)},${f(cy + Math.sin(a) * r0)} L${f(cx + Math.cos(a) * (r0 + L))},${f(cy + Math.sin(a) * (r0 + L))}" stroke="#fff" stroke-width="${f(3 + hash(i, 6) * 7)}" opacity="${f(op * (.3 + hash(i, 7) * .5))}"/>`; }
   return s;
 }
@@ -198,7 +198,7 @@ function compteur(v, k) {
   if (k <= 0) return '';
   const a = -210 + clamp(v / 120, 0, 1) * 240;
   let g = ''; for (let i = 0; i <= 12; i++) { const aa = (-210 + i * 20) * Math.PI / 180; g += `<path d="M${f(Math.cos(aa) * 150)},${f(Math.sin(aa) * 150)} L${f(Math.cos(aa) * (i % 3 ? 130 : 115))},${f(Math.sin(aa) * (i % 3 ? 130 : 115))}" stroke="${i > 9 ? '#ff3030' : '#fff'}" stroke-width="${i % 3 ? 4 : 8}"/>`; }
-  return `<g transform="translate(540,560) scale(${f(easeOut(k))})"><circle r="180" fill="#0a0a10" opacity=".85" stroke="#fff" stroke-width="8"/>${g}
+  return `<g transform="translate(840,330) scale(${f(easeOut(k) * .75)})"><circle r="180" fill="#0a0a10" opacity=".85" stroke="#fff" stroke-width="8"/>${g}
     <path d="M0,0 L${f(Math.cos(a * Math.PI / 180) * 135)},${f(Math.sin(a * Math.PI / 180) * 135)}" stroke="#ff3030" stroke-width="10" stroke-linecap="round"/><circle r="16" fill="#ff3030"/>
     <text x="0" y="95" text-anchor="middle" ${FONT} font-size="64" fill="#fff">${Math.round(v)}</text><text x="0" y="135" text-anchor="middle" ${FONT} font-size="28" fill="#aaa">km/h</text></g>`;
 }
@@ -396,33 +396,31 @@ const PLANS = [
     const z = zeyB('z5z', t, { pid: 33, expr: 'blase', parle: parle(t, 'Z5'), regard: [.2, -.2] }, CYAN);
     return { c: bg + `<g transform="translate(${f(-k * 1300)},0)">${zoomSur(z, 540, 1200, 1.04)}</g>` + (k > 0 ? `<g opacity="${f(1 - k01(t, co + .3, co + .7))}">${[0, 1, 2, 3, 4].map(i => `<path d="M${f(1080 - k * 900 + i * 40)},${f(900 + i * 120)} l${f(400 * (1 - k * .3))},0" stroke="#fff" stroke-width="10" opacity=".6"/>`).join('')}</g>` : '') + vignette(.55) };
   }],
-  // ---- N12 : POURSUITE — caméra basse lancée, elle se rapproche à 100 km/h
+  // ---- N12 : POURSUITE — caméra qui recule devant Zeyro (il court vers nous), elle derrière lui qui gagne du terrain
   [A('N12'), t => {
     const k = k01(t, A('N12'), B('N12')), ce = W('N12', 'cent');
-    const cz = 3 + (t - A('N12')) * 7;
-    const cam = { x: Math.sin(t * 9) * .05, y: .9 + Math.abs(Math.sin(t * 9)) * .05, z: cz - 3, f: 760, cy: 980, roll: Math.sin(t * 5) * 3, flouMvt: 3, focus: 3, ouverture: .4 };
-    const dz = lerp(5, 1.6, easeIn(k));
-    const acteurs = [ZEY({ X: -.3, Z: cz + .3, refPx: D.REF.zeyroDos, rendu: (x, y, s2) => heros(x, y, s2, t, { id: 34, vue: 'dos', pose: Math.floor(t * 16) % 8, lampe: false }) }),
-      KS({ X: .3, Z: cz + .3 - dz + 3.2, rendu: (x, y, s2) => kuchisake(x, y, s2, t, { id: 35, vue: 'course', masque: 0, colere: 1 }) })];
-    // caméra devant Zeyro qui regarde vers l'arrière : on inverse la scène (miroir) pour la voir arriver
-    const sc = D.scene('tokyo', t, { ...cam, z: cz - 3 }, { id: 'ch', acteurs: [acteurs[1], ZEY({ X: -.35, Z: cz - 1.3, refPx: D.REF.zeyroPied, rendu: (x, y, s2) => heros(x, y, s2, t, { id: 36, vue: 'pied', expr: 'terrifie', regard: [.3, -.6], lampe: false }) })], pluie: .5 });
-    return { c: sc + vitesse(t, .55) + vignette(.6), ui: compteur(lerp(30, 100, easeInOut(k01(t, A('N12'), ce + .3))), k01(t, ce - .2, ce)), fx: { secousse: .2 } };
+    const cz = (t - A('N12')) * 6;
+    const cam = { x: Math.sin(t * 13) * .02, y: 1.0 + Math.abs(Math.sin(t * 13)) * .03, z: cz, f: 820, cy: 860, focus: 1.6, ouverture: .2 };
+    const dz = lerp(6, 2.5, easeIn(k));
+    const acteurs = [
+      KS({ X: .3, Z: cz + dz, rendu: (x, y, s2) => kuchisake(x, y, s2, t, { id: 35, vue: 'course', masque: 0, colere: 1, leve: .6 }) }),
+      ZEY({ X: -.2, Z: cz + 1.45, rendu: (x, y, s2) => heros(x, y, s2, t, { id: 36, vue: 'pied', court: true, expr: 'terrifie', regard: [.2, -.3], lampe: false }) })];
+    return { c: D.scene('tokyo', t, cam, { id: 'ch', acteurs, pluie: .5 }) + vitesse(t, .45) + vignette(.6), ui: compteur(lerp(30, 100, easeInOut(k01(t, A('N12'), ce + .3))), k01(t, ce - .2, ce)), sousY: 1560, fx: { secousse: .12 } };
   }],
-  // ---- N13 : « Le lendemain… » Zeyro rentré, capuche sur la tête
+  // ---- N13 : « Le lendemain… » Zeyro rentré, bonnet enfoncé
   [A('N13'), t => {
     const k = k01(t, A('N13'), B('N13')), ze = W('N13', 'zeyro');
     if (t < ze - .1) return { c: `<rect width="1080" height="1920" fill="#050505"/><text x="540" y="960" text-anchor="middle" ${FONT} font-size="90" fill="#fff" opacity="${f(easeOut(k01(t, A('N13'), A('N13') + .3)))}">LE LENDEMAIN…</text>`, sansSous: true };
     const bg = flouG('n13fl', 10, I.interieur('lyon', t, { x: 0, y: 1.6, z: .6, f: 700, cy: 820 }, { id: 'n13', lumiere: 1 }));
     const qc = W('N13', 'quelque');
-    const z = zeyB('n13z', t, { pid: 37, expr: 'inquiet', regard: [0, .3], rase: true }, JOUR);
-    const capuche = `<path d="M${f(540 - 300)},${f(1990 - 2.6 * 170 * 1.6)} C${f(540 - 330)},${f(700)} ${f(540 + 330)},${f(700)} ${f(540 + 300)},${f(1990 - 2.6 * 170 * 1.6)} L${f(540 + 260)},${f(1990 - 2.6 * 170 * 1.2)} C${f(540 + 200)},${f(820)} ${f(540 - 200)},${f(820)} ${f(540 - 260)},${f(1990 - 2.6 * 170 * 1.2)}Z" fill="#1c1d22" stroke="#050506" stroke-width="10"/>`;
-    return { c: bg + zoomSur(z + capuche, 540, 1100, 1.02 + .12 * easeInOut(k01(t, qc, B('N13')))) + vignette(.5) };
+    const z = zeyB('n13z', t, { pid: 37, expr: 'inquiet', regard: [0, .3], rase: true, bonnet: 1 }, JOUR);
+    return { c: bg + zoomSur(z, 540, 1100, 1.02 + .12 * easeInOut(k01(t, qc, B('N13')))) + vignette(.5) };
   }],
-  // ---- Z6 : RÉVÉLATION — la capuche tombe : coupe massacrée
+  // ---- Z6 : RÉVÉLATION — le bonnet saute : coupe massacrée
   [A('Z6'), t => {
     const k = easeOut(k01(t, A('Z6'), A('Z6') + .3));
     const bg = flouG('z6fl', 10, I.interieur('lyon', t, { x: 0, y: 1.6, z: .6, f: 700, cy: 820 }, { id: 'z6', lumiere: 1 }));
-    const z = zeyB('z6z', t, { pid: 38, expr: 'inquiet', parle: parle(t, 'Z6'), regard: [0, -.6], rase: true }, JOUR);
+    const z = zeyB('z6z', t, { pid: 38, expr: 'inquiet', parle: parle(t, 'Z6'), regard: [0, -.6], rase: true, bonnet: 1 - easeOut(k01(t, A('Z6') + .1, A('Z6') + .5)) }, JOUR);
     const meche = `<path d="M${f(380 + Math.sin(t * 2) * 60)},${f(lerp(300, 1500, (t - A('Z6')) / 3.2))} l20,-60 l14,62Z" fill="#0d0b0b" transform="rotate(${f(t * 90)} ${f(390)} ${f(lerp(300, 1500, (t - A('Z6')) / 3.2))})"/>`;
     const pluieT2 = `<g opacity=".5">${[0, 1, 2, 3].map(i => `<path d="M${f(200 + i * 220)},${f(((t * 300 + i * 200) % 2000) - 100)} l0,60" stroke="#8ab0ff" stroke-width="4"/>`).join('')}</g>`;
     return { c: bg + `<rect width="1080" height="1920" fill="#203050" opacity=".25"/>` + zoomSur(z, 540, 1100, 1.12 - .04 * k) + meche + pluieT2 + vignette(.55) };

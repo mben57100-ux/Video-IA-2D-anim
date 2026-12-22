@@ -75,12 +75,21 @@ function boucheHumaine(u, e, t) {
 
 // cheveux noirs courts en épis
 function cheveuxFace(u, t, o = {}) {
-  if (o.rase) {   // coupe massacrée aux ciseaux : duvet ras, une tranchée chauve au milieu, une seule mèche rescapée
-    const cap = C.lisse([[-.5 * u, .42 * u], [-.5 * u, .12 * u], [-.3 * u, -.02 * u], [0, -.05 * u], [.3 * u, -.02 * u], [.5 * u, .12 * u], [.5 * u, .42 * u], [.44 * u, .2 * u], [.25 * u, .1 * u], [0, .08 * u], [-.25 * u, .1 * u], [-.44 * u, .2 * u]]);
-    return `<path d="${cap}" fill="#2a2630" opacity=".85"/><path d="M${f(-.08 * u)},${f(-.03 * u)} L${f(.1 * u)},${f(-.04 * u)} L${f(.07 * u)},${f(.09 * u)} L${f(-.05 * u)},${f(.1 * u)}Z" fill="${COL.peau}" opacity=".9"/>`
-      + Array.from({ length: 26 }, (_, i) => { const a = -1.2 + i * 2.4 / 25, r = .5 + C.hash(i, 5) * .03; return `<path d="M${f(Math.sin(a) * r * u)},${f((.42 - Math.cos(a) * .44) * u)} l${f(Math.sin(a) * .025 * u)},${f(-Math.cos(a) * .025 * u)}" stroke="#121016" stroke-width="${f(u * .008)}"/>`; }).join('')
-      + `<path d="M${f(.32 * u)},${f(.02 * u)} L${f(.42 * u + Math.sin(t * 3) * .02 * u)},${f(-.3 * u)} L${f(.4 * u)},${f(.06 * u)}Z" fill="${COL.chev}" stroke="#000" stroke-width="${f(u * .01)}"/>`;
+  const bonnet = o.bonnet ? (() => { const b = o.bonnet, dy = -(1 - b) * 1.4 * u, rot = (1 - b) * -25;   // bonnet noir (1 = enfoncé, 0 = arraché vers le haut)
+    const dome = C.lisse([[-.56 * u, .34 * u], [-.58 * u, .02 * u], [-.36 * u, -.24 * u], [0, -.31 * u], [.36 * u, -.24 * u], [.58 * u, .02 * u], [.56 * u, .34 * u]]);
+    return `<g transform="translate(0,${f(dy)}) rotate(${f(rot)} 0 0)" opacity="${f(Math.min(1, b * 1.5))}"><path d="${dome}Z" fill="#17181d" stroke="#000" stroke-width="${f(u * .012)}"/>`
+      + Array.from({ length: 9 }, (_, k) => `<path d="M${f((-.4 + k * .1) * u)},${f(.2 * u)} Q${f((-.4 + k * .1) * u * .9)},${f(-.1 * u)} ${f((-.4 + k * .1) * u * .5)},${f(-.27 * u)}" stroke="#2a2c33" stroke-width="${f(u * .012)}" fill="none"/>`).join('')
+      + `<path d="M${f(-.6 * u)},${f(.16 * u)} Q0,${f(.08 * u)} ${f(.6 * u)},${f(.16 * u)} L${f(.6 * u)},${f(.38 * u)} Q0,${f(.3 * u)} ${f(-.6 * u)},${f(.38 * u)}Z" fill="#22242a" stroke="#000" stroke-width="${f(u * .012)}"/></g>`; })() : '';
+  if (o.rase) {   // coupe massacrée aux ciseaux : duvet ras irrégulier, trous où ça a coupé à blanc, quelques épis rescapés
+    const cap = C.lisse([[-.52 * u, .44 * u], [-.54 * u, .16 * u], [-.38 * u, -.02 * u], [0, -.06 * u], [.38 * u, -.02 * u], [.54 * u, .16 * u], [.52 * u, .44 * u], [.45 * u, .3 * u], [.3 * u, .2 * u], [.12 * u, .15 * u], [-.06 * u, .17 * u], [-.28 * u, .19 * u], [-.45 * u, .3 * u]]);
+    // une seule « tranchée » rasée à blanc en diagonale (le coup de ciseaux) + petite entaille
+    const tranchee = `<path d="M${f(-.3 * u)},${f(.02 * u)} Q${f(-.05 * u)},${f(-.07 * u)} ${f(.22 * u)},${f(.1 * u)} L${f(.19 * u)},${f(.17 * u)} Q${f(-.05 * u)},${f(.02 * u)} ${f(-.31 * u)},${f(.09 * u)}Z" fill="${COL.peauC}"/><path d="M${f(.02 * u)},${f(.03 * u)} l${f(.06 * u)},${f(.025 * u)}" stroke="#b02a2a" stroke-width="${f(u * .01)}" stroke-linecap="round"/>`;
+    const epis = [[-.44, .22, .07], [.4, .12, .08], [.1, -.03, .05]].map(([x, y, h], k) => `<path d="M${f((x - .03) * u)},${f(y * u + .02 * u)} L${f((x + .01) * u + Math.sin(t * 3 + k) * .006 * u)},${f((y - h) * u)} L${f((x + .03) * u)},${f(y * u + .02 * u)}Z" fill="#1a1614"/>`).join('');
+    const duvet = Array.from({ length: 40 }, (_, k) => { const a = C.hash(k, 7) * 2 - 1, r = C.hash(k, 8); const x = a * .46 * u, y = (r * .34 + Math.abs(a) * .12) * u; return `<path d="M${f(x)},${f(y)} l${f(.012 * u)},${f(-.02 * u)}" stroke="#4a403a" stroke-width="${f(u * .006)}" opacity=".6"/>`; }).join('');
+    const trous = tranchee;
+    return `<path d="${cap}" fill="#1c1816" opacity=".93"/>${duvet}${trous}${epis}${bonnet}`;
   }
+  if (bonnet) return bonnet;
   const pts = [[-.52, .5], [-.55, .2], [-.62, .05], [-.48, -.02], [-.5, -.2], [-.32, -.14], [-.3, -.34], [-.14, -.2], [-.05, -.38], [.06, -.2], [.2, -.36], [.25, -.16], [.42, -.28], [.42, -.08], [.6, -.06], [.52, .12], [.58, .28], [.5, .45],
     [.46, .28], [.36, .3], [.32, .16], [.2, .28], [.12, .14], [0, .26], [-.1, .14], [-.2, .28], [-.3, .16], [-.38, .3], [-.47, .26]];
   return `<path d="${C.poly(pts.map(p => [p[0] * u, p[1] * u + Math.sin(t * 2 + p[0] * 9) * u * .003]))}" fill="${COL.chev}" stroke="#000" stroke-width="${f(u * .01)}" stroke-linejoin="round"/>`
@@ -186,24 +195,29 @@ function membreEffile(a, b, c, w0, w1, fill, bord = '#050506') {
 }
 function vuePied(pid, x, y, u, t, o, E) {
   const tete = teteFace(pid, u, t, o), hip = -2.9 * u, y0 = -5.05 * u;
+  // o.court : course de face (vers la caméra) — genoux qui montent en alternance, bras qui balancent, rebond du corps
+  const cph = t * 13, leve = s => o.court ? Math.max(0, Math.sin(cph + (s > 0 ? 0 : Math.PI))) : 0, rebond = o.court ? -Math.abs(Math.sin(cph)) * .14 * u : 0;
   const lampeOn = o.lampe !== false;
   const poids = Math.sin(t * .9) * .05 * u;                                // transfert du poids d'une jambe à l'autre (pose vivante)
   // jambes : jean effilé, genou légèrement décalé, plis aux genoux et aux chevilles
   let jambes = '';
   for (const s of [-1, 1]) {
     const relax = o.poches && s > 0, hx = s * .27 * u + poids, kx = s * (.3 * u) + poids * .5 + (s > 0 ? .02 * u : -.01 * u) + (relax ? .08 * u : 0), ax = s * .29 * u + (relax ? .16 * u : 0);
-    jambes += membreEffile([hx, hip], [kx, -1.45 * u], [ax, -.14 * u], .42 * u, .28 * u, `url(#${pid}jn)`);
+    const lv = leve(s);
+    jambes += membreEffile([hx, hip], [kx + s * lv * .08 * u, -1.45 * u - lv * .6 * u], [ax, -.14 * u - lv * .8 * u], .42 * u, .28 * u, `url(#${pid}jn)`);
     jambes += `<path d="M${f(kx - .12 * u)},${f(-1.5 * u)} q${f(.1 * u)},${f(.06 * u)} ${f(.2 * u)},${f(-.02 * u)} M${f(kx - .1 * u)},${f(-1.38 * u)} q${f(.08 * u)},${f(.05 * u)} ${f(.16 * u)},0
       M${f(ax - .12 * u)},${f(-.32 * u)} q${f(.12 * u)},${f(-.05 * u)} ${f(.24 * u)},${f(.02 * u)} M${f(ax - .11 * u)},${f(-.22 * u)} q${f(.1 * u)},${f(.04 * u)} ${f(.22 * u)},0" stroke="#0e1424" stroke-width="${f(u * .018)}" fill="none" stroke-linecap="round"/>
       <path d="M${f(hx + s * .04 * u)},${f(hip + .1 * u)} L${f(ax + s * .03 * u)},${f(-.2 * u)}" stroke="#5a6a90" stroke-width="${f(u * .008)}" stroke-dasharray="${f(u * .03)} ${f(u * .03)}" opacity=".5"/>`;
   }
-  const baskets = [-1, 1].map(s => { const bx = s * .29 * u + (o.poches && s > 0 ? .16 * u : 0); return `<path d="M${f(bx - .17 * u)},0 Q${f(bx - .18 * u)},${f(-.15 * u)} ${f(bx)},${f(-.17 * u)} Q${f(bx + .18 * u)},${f(-.15 * u)} ${f(bx + .19 * u)},0Z" fill="${COL.basket}" stroke="#222" stroke-width="${f(u * .01)}"/><rect x="${f(bx - .19 * u)}" y="${f(-.04 * u)}" width="${f(.39 * u)}" height="${f(.045 * u)}" rx="${f(.01 * u)}" fill="${COL.semelle}"/><path d="M${f(bx - .07 * u)},${f(-.13 * u)} l${f(.14 * u)},${f(.02 * u)} M${f(bx - .08 * u)},${f(-.09 * u)} l${f(.16 * u)},${f(.02 * u)}" stroke="#9a9a96" stroke-width="${f(u * .012)}"/><path d="M${f(bx - .17 * u)},${f(-.06 * u)} Q${f(bx)},${f(-.03 * u)} ${f(bx + .19 * u)},${f(-.06 * u)}" stroke="#b8b8b4" stroke-width="${f(u * .008)}" fill="none"/>`; }).join('');
+  const baskets = [-1, 1].map(s => { const bx = s * .29 * u + (o.poches && s > 0 ? .16 * u : 0); return `<g transform="translate(0,${f(-leve(s) * .8 * u)})"><path d="M${f(bx - .17 * u)},0 Q${f(bx - .18 * u)},${f(-.15 * u)} ${f(bx)},${f(-.17 * u)} Q${f(bx + .18 * u)},${f(-.15 * u)} ${f(bx + .19 * u)},0Z" fill="${COL.basket}" stroke="#222" stroke-width="${f(u * .01)}"/><rect x="${f(bx - .19 * u)}" y="${f(-.04 * u)}" width="${f(.39 * u)}" height="${f(.045 * u)}" rx="${f(.01 * u)}" fill="${COL.semelle}"/><path d="M${f(bx - .07 * u)},${f(-.13 * u)} l${f(.14 * u)},${f(.02 * u)} M${f(bx - .08 * u)},${f(-.09 * u)} l${f(.16 * u)},${f(.02 * u)}" stroke="#9a9a96" stroke-width="${f(u * .012)}"/><path d="M${f(bx - .17 * u)},${f(-.06 * u)} Q${f(bx)},${f(-.03 * u)} ${f(bx + .19 * u)},${f(-.06 * u)}" stroke="#b8b8b4" stroke-width="${f(u * .008)}" fill="none"/></g>`; }).join('');
   // bras : manches effilées, poignets resserrés, main détaillée
   const ag = Math.sin(t * 1.1) * .03 * u;
   const brasG = membreEffile([-.7 * u, y0 + .3 * u], [-.86 * u, y0 + 1.15 * u + ag], [-.8 * u, y0 + 1.95 * u], .32 * u, .22 * u, `url(#${pid}sw)`)
     + `<rect x="${f(-.92 * u)}" y="${f(y0 + 1.86 * u)}" width="${f(.24 * u)}" height="${f(.1 * u)}" rx="${f(.03 * u)}" fill="${COL.sweatC}" stroke="#050506" stroke-width="${f(u * .01)}"/>` + mainDetail(-.8 * u, y0 + 2.04 * u, u, 1);
   const brasD = membreEffile([.7 * u, y0 + .3 * u], [.88 * u, y0 + 1.1 * u], [.68 * u, y0 + 1.7 * u], .32 * u, .22 * u, `url(#${pid}swd)`)
     + `<rect x="${f(.56 * u)}" y="${f(y0 + 1.64 * u)}" width="${f(.24 * u)}" height="${f(.1 * u)}" rx="${f(.03 * u)}" fill="${COL.sweatC}" stroke="#050506" stroke-width="${f(u * .01)}" transform="rotate(-20 ${f(.68 * u)} ${f(y0 + 1.7 * u)})"/>`;
+  const brasCourse = o.court ? [-1, 1].map(sd => { const sw = Math.sin(cph + (sd > 0 ? Math.PI : 0));
+    return membreEffile([sd * .7 * u, y0 + .3 * u], [sd * .92 * u, y0 + 1.15 * u - sw * .2 * u], [sd * .55 * u, y0 + 1.45 * u - sw * .55 * u], .32 * u, .22 * u, `url(#${pid}${sd > 0 ? 'swd' : 'sw'})`) + mainDetail(sd * .55 * u, y0 + 1.5 * u - sw * .55 * u, u, -sd); }).join('') : '';
   // pose nonchalante : mains dans la poche kangourou (avant-bras qui rentrent dans la poche, coudes écartés)
   const poches = !!o.poches;
   const brasPoches = poches ? [-1, 1].map(sd => membreEffile([sd * .68 * u, y0 + .32 * u], [sd * .8 * u, y0 + 1.3 * u + (sd > 0 ? ag : -ag)], [sd * .34 * u, hip - .55 * u], .27 * u, .2 * u, `url(#${pid}${sd > 0 ? 'swd' : 'sw'})`)).join('') : '';
@@ -214,12 +228,12 @@ function vuePied(pid, x, y, u, t, o, E) {
     <path d="M${f(-.42 * u)},${f(hip - .85 * u)} L${f(-.5 * u)},${f(hip - .2 * u)} M${f(.42 * u)},${f(hip - .85 * u)} L${f(.5 * u)},${f(hip - .2 * u)}" stroke="#3a3d46" stroke-width="${f(u * .012)}"/>`}
     <rect x="${f(-.72 * u)}" y="${f(hip - .12 * u)}" width="${f(1.44 * u)}" height="${f(.2 * u)}" rx="${f(.04 * u)}" fill="#1c1d22" stroke="#050506" stroke-width="${f(u * .01)}"/>
     <path d="M${f(-.6 * u)},${f(y0 + 1.1 * u)} q${f(.15 * u)},${f(.25 * u)} ${f(.05 * u)},${f(.55 * u)} M${f(.55 * u)},${f(y0 + 1.3 * u)} q${f(-.12 * u)},${f(.2 * u)} ${f(-.02 * u)},${f(.45 * u)} M${f(-.25 * u)},${f(hip - .95 * u)} q${f(.25 * u)},${f(-.08 * u)} ${f(.5 * u)},0" stroke="#08090b" stroke-width="${f(u * .016)}" fill="none" stroke-linecap="round" opacity=".8"/>`;
-  return `<g transform="translate(${f(x + E.dx)},${f(y + E.dy)})"><defs>${tete.defs}${C.lineaire(`${pid}sw`, [[0, '#3a3d46'], [.45, COL.sweatC], [1, '#0c0d10']], 0, 0, 1, 0)}${C.lineaire(`${pid}swd`, [[0, COL.sweatC], [1, '#08090b']], 0, 0, 1, 0)}
+  return `<g transform="translate(${f(x + E.dx)},${f(y + E.dy + rebond)})"><defs>${tete.defs}${C.lineaire(`${pid}sw`, [[0, '#3a3d46'], [.45, COL.sweatC], [1, '#0c0d10']], 0, 0, 1, 0)}${C.lineaire(`${pid}swd`, [[0, COL.sweatC], [1, '#08090b']], 0, 0, 1, 0)}
       ${C.lineaire(`${pid}jn`, [[0, '#3a4a72'], [.5, COL.jean], [1, '#0c1222']], 0, 0, 1, 0)}${C.lineaire(`${pid}bm`, [[0, '#fff2c8', .55], [1, '#fff2c8', 0]], 0, 0, 1, 0)}</defs>
     <ellipse cx="0" cy="${f(.01 * u)}" rx="${f(.8 * u)}" ry="${f(.07 * u)}" fill="#000" opacity=".5"/>
     <g transform="rotate(${f(poids / u * 8)} 0 ${f(hip)})">${jambes}</g>${baskets}
-    ${poches ? '' : brasG}<g transform="translate(${f(poids * .6)},0)">${torseFace(pid, u, y0, hip + .1 * u, t, true)}${sweatDetails}
-    ${poches ? brasPoches + poche : `${brasD}<g transform="translate(${f(.68 * u)},${f(y0 + 1.82 * u)}) rotate(${f(70 + Math.sin(t * 1.3) * 4)})">${lampeOn ? lampe(u, o.faisceau !== false, pid) : ''}</g>${mainDetail(.68 * u, y0 + 1.78 * u, u, -1)}`}
+    ${poches || o.court ? '' : brasG}<g transform="translate(${f(poids * .6)},0)">${torseFace(pid, u, y0, hip + .1 * u, t, true)}${sweatDetails}
+    ${o.court ? brasCourse : poches ? brasPoches + poche : `${brasD}<g transform="translate(${f(.68 * u)},${f(y0 + 1.82 * u)}) rotate(${f(70 + Math.sin(t * 1.3) * 4)})">${lampeOn ? lampe(u, o.faisceau !== false, pid) : ''}</g>${mainDetail(.68 * u, y0 + 1.78 * u, u, -1)}`}
     <path d="M${f(-.14 * u)},${f(y0 - .25 * u)} L${f(-.15 * u)},${f(y0 + .08 * u)} L${f(.15 * u)},${f(y0 + .08 * u)} L${f(.14 * u)},${f(y0 - .25 * u)}Z" fill="${COL.peauS}"/>
     <g transform="translate(0,${f(y0 - .2 * u - 1.1 * u)}) rotate(${f(E.rot + poids / u * 6 + (o.poches ? 5 : 0))} 0 ${f(1.1 * u)}) translate(0,${f(1.1 * u)}) scale(.84) translate(0,${f(-1.1 * u)})">${tete.svg}</g></g></g>`;
 }

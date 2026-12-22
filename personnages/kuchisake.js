@@ -101,7 +101,7 @@ function trench(pid, u, haut, bas, ep, evase = 1) {
 function kuchisake(x, y, echelle = 1, t = 0, o = {}) {
   const pid = 'ks' + (o.id ?? 0) + '_', u = 170 * echelle, E = C.etat(t, o, 31), vue = o.vue || 'buste';
   const pied = vue !== 'buste', course = vue === 'course', ph = t * 9;
-  const vent = course ? -1.1 : (o.vent ?? 0) + Math.sin(t * .8) * .04;
+  const vent = course ? Math.sin(t * 6.5) * .25 : (o.vent ?? 0) + Math.sin(t * .8) * .04;
   const epY = pied ? -6.0 * u + (course ? Math.abs(Math.sin(ph)) * -.15 * u : 0) : -1.35 * u;
   const cou0 = epY + .05 * u, cou1 = epY - .4 * u, teteY = cou1 - 1.12 * u;
   const H = tete(pid, u, t, o, E);
@@ -111,9 +111,9 @@ function kuchisake(x, y, echelle = 1, t = 0, o = {}) {
   // jambes (vue pied / course) : bas noirs, escarpins rouges
   let jambes = '';
   if (pied) for (const sd of [-1, 1]) {
-    const a = course ? Math.sin(ph + (sd > 0 ? 0 : Math.PI)) : 0, hip = [sd * .22 * u, -2.6 * u];
-    const genou = [hip[0] + a * .9 * u, -1.35 * u + Math.max(0, a) * -.35 * u], pied0 = [genou[0] + (course ? -Math.max(0, -a) * 1.1 * u + a * .2 * u : sd * .04 * u), course ? -.05 * u - Math.max(0, a) * .5 * u : 0];
-    jambes += `<path d="${C.effile(hip, genou, genou, pied0, .17 * u, .08 * u, 12, 1)}" fill="#141218"/><path d="M${f(pied0[0] - .06 * u)},${f(pied0[1])} l${f(.3 * u * (course ? 1 : sd * .3 + .8))},0 l${f(-.04 * u)},${f(-.08 * u)} l${f(-.22 * u)},${f(-.02 * u)}Z" fill="#b0101e" stroke="#2a0004" stroke-width="${f(u * .01)}"/><path d="M${f(pied0[0] - .04 * u)},${f(pied0[1])} l0,${f(.0 * u)} l${f(-.02 * u)},${f(-.12 * u)}" stroke="#2a0004" stroke-width="${f(u * .03)}"/>`;
+    const lv = course ? Math.max(0, Math.sin(ph + (sd > 0 ? 0 : Math.PI))) : 0, hip = [sd * .22 * u, -2.6 * u];
+    const genou = [sd * (.24 + lv * .06) * u, -1.35 * u - lv * .6 * u], pied0 = [sd * .22 * u, -lv * .85 * u];
+    jambes += `<path d="${C.effile(hip, genou, genou, pied0, .17 * u, .08 * u, 12, 1)}" fill="#141218"/><path d="M${f(pied0[0] - .06 * u)},${f(pied0[1])} l${f(.3 * u * (sd * .3 + .8))},0 l${f(-.04 * u)},${f(-.08 * u)} l${f(-.22 * u)},${f(-.02 * u)}Z" fill="#b0101e" stroke="#2a0004" stroke-width="${f(u * .01)}"/><path d="M${f(pied0[0] - .04 * u)},${f(pied0[1])} l0,${f(.0 * u)} l${f(-.02 * u)},${f(-.12 * u)}" stroke="#2a0004" stroke-width="${f(u * .03)}"/>`;
   }
   // bras + mains ; main droite (écran) tient les ciseaux
   const leve = o.leve ?? 0, aB = course ? Math.sin(ph) * 30 : 0;
@@ -124,11 +124,11 @@ function kuchisake(x, y, echelle = 1, t = 0, o = {}) {
     const hx = sd * (pied ? .78 : .72) * u + (tient ? -leve * .25 * u : 0), hy = (pied ? epY + 2.6 * u : cou1 + 1.25 * u) - (tient ? leve * (pied ? 2.6 : 1.1) * u : 0) + (course ? Math.sin(ph + sd) * .3 * u : 0);
     bras += `<path d="${C.effile([sd * .55 * u, epY + .2 * u], [sd * .82 * u, epY + .8 * u], [hx + sd * .1 * u, hy + .4 * u], [hx, hy + .1 * u], .24 * u, .15 * u, 14, 1)}" fill="#b49a72" stroke="#5a4a32" stroke-width="${f(u * .01)}"/>`;
     const m = C.main(pid, hx, hy, u * (pied ? .85 : .62), -sd * (tient ? 10 : 25) + aB * sd, { peau: '#e8d4ca', bord: '#6a4a48', t, pli: tient ? .9 : .5, cote: sd, inverse: sd > 0 });
-    if (tient) devant += `<g transform="translate(${f(hx)},${f(hy - .05 * u)})">${ciseaux(pid, 1.15 * u, 8 + 10 * Math.max(0, Math.sin(t * 4)) * (o.coupe ?? 0) + (o.coupe ? 14 * Math.max(0, Math.sin(t * 14)) : 0), -8 + leve * -10 + (course ? 70 : 0))}</g>` + m;
+    if (tient) devant += `<g transform="translate(${f(hx)},${f(hy - .05 * u)})">${ciseaux(pid, 1.15 * u, 8 + 10 * Math.max(0, Math.sin(t * 4)) * (o.coupe ?? 0) + (o.coupe ? 14 * Math.max(0, Math.sin(t * 14)) : 0), -8 + leve * -10)}</g>` + m;
     else devant += m;
   }
   const perruque = o.perruque ? `<g transform="translate(0,${f(-.05 * u)})">${Array.from({ length: 9 }, (_, i) => { const a = -.9 + i * .225; return `<path d="M${f(a * .45 * u)},${f(.05 * u)} L${f(a * .62 * u + (C.hash(i, 3) - .5) * .1 * u)},${f(-.38 * u - Math.cos(a) * .12 * u)} L${f((a + .2) * .45 * u)},${f(.02 * u)}Z" fill="#141016" stroke="#000" stroke-width="${f(u * .01)}"/>`; }).join('')}</g>` : '';
-  const rotC = course ? 14 : 0;
+  const rotC = 0;
   const tt = `<g transform="translate(0,${f(teteY - E.resp * .012 * u)}) rotate(${f(E.rot + (o.penche ?? 0) * 0 + rotC * .3)} 0 ${f(1.2 * u)})">${H.svg}<g>${frange(u).replace('__hg', pid + 'hg')}</g>${perruque}</g>`;
   const arr = `<g transform="translate(0,${f(teteY)}) rotate(${f(E.rot * .5)} 0 ${f(1.2 * u)})">${cheveuxArriere(u, Lh, vent)}</g>`;
   const avant = `<g transform="translate(0,${f(teteY)})">${rideaux(u, Lh * .62, vent, t)}</g>`;
