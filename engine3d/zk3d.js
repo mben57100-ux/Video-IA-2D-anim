@@ -68,8 +68,8 @@ export function makeWorld(o = {}) {
 // éclairage « studio » des personnages : lumière clé douce + contre-jour coloré, attachés à la caméra
 export function persoLights(world, o = {}) {
   const key = new THREE.SpotLight(o.key || '#ffe2d0', o.keyI ?? 9, 12, .55, .9, 1.5); const keyT = new THREE.Object3D();
-  const rim = new THREE.SpotLight(o.rim || '#ff4aa8', o.rimI ?? 14, 14, .6, .8, 1.5); const rimT = new THREE.Object3D();
-  const rim2 = new THREE.SpotLight(o.rim2 || '#3ad8ff', o.rim2I ?? 10, 14, .6, .8, 1.5);
+  const rim = new THREE.SpotLight(o.rim || '#ff4aa8', o.rimI ?? 6, 14, .6, .8, 1.5); const rimT = new THREE.Object3D();
+  const rim2 = new THREE.SpotLight(o.rim2 || '#3ad8ff', o.rim2I ?? 4.5, 14, .6, .8, 1.5);
   world.scene.add(key, keyT, rim, rimT, rim2); key.target = keyT; rim.target = rimT; rim2.target = rimT;
   return { key, rim, rim2, aim(target, camPos) {
     const tv = new THREE.Vector3(...target), cv = new THREE.Vector3(...camPos), d = cv.clone().sub(tv); d.y = 0; d.normalize();
@@ -497,4 +497,102 @@ function shopTex(r, warm) {
 }
 function vendTex(r) {
   return canvasTex(128, 256, (g, w, h) => { g.fillStyle = '#e8f4ff'; g.fillRect(0, 0, w, h); for (let y = 0; y < 5; y++) for (let x = 0; x < 6; x++) { g.fillStyle = ['#ff3040', '#30a0ff', '#ffc020', '#20c060', '#ff80c0'][Math.floor(r() * 5)]; g.fillRect(8 + x * 19, 12 + y * 44, 12, 30); } });
+}
+
+// =====================================================================
+//  MODÈLES GLB (Meshy…) sans squelette → auto-rig + animations procédurales
+//  Le modèle est normalisé (hauteur 1, centré). On pose des os, on calcule les poids par régions
+//  (tête / buste / bras / jambes) puis on anime en tournant les os.
+// =====================================================================
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const sstep = (a, b, x) => { const k = clamp((x - a) / (b - a)); return k * k * (3 - 2 * k); };
+export async function loadGLB(url) { return await new Promise((ok, ko) => new GLTFLoader().load(url, ok, undefined, ko)); }
+// squelette : repères en unités du modèle (y de -0.5 à 0.5)
+const ZR = { neck: .285, chest: .22, spine: .08, hips: -.07, crotch: -.09, knee: -.29, ankle: -.455, legX: .047, shoulderY: .215, shoulderX: .112, elbowY: .075, wristY: -.035, armX: .088 };
+export async function zeyroGLB(world, url, o = {}) {
+  const g = await loadGLB(url); let src = null; g.scene.traverse(m => { if (m.isMesh && !src) src = m; });
+  const geo = src.geometry.clone(), pos = geo.attributes.position, n = pos.count, R = Object.assign({}, ZR, o.reperes || {});
+  // os
+  const B = {}, mk = (name, parent, x, y, z = 0) => { const b = new THREE.Bone(); b.name = name; B[name] = b; b.userData.abs = [x, y, z]; if (parent) { const p = B[parent].userData.abs; b.position.set(x - p[0], y - p[1], z - p[2]); B[parent].add(b); } else b.position.set(x, y, z); return b; };
+  mk('hips', null, 0, R.hips); mk('spine', 'hips', 0, R.spine); mk('chest', 'spine', 0, R.chest); mk('head', 'chest', 0, R.neck);
+  for (const [s, k] of [[-1, 'L'], [1, 'R']]) {
+    mk('thigh' + k, 'hips', s * R.legX, R.crotch); mk('shin' + k, 'thigh' + k, s * R.legX, R.knee); mk('foot' + k, 'shin' + k, s * R.legX, R.ankle);
+    mk('arm' + k, 'chest', s * R.shoulderX, R.shoulderY); mk('fore' + k, 'arm' + k, s * (R.shoulderX + .006), R.elbowY); mk('hand' + k, 'fore' + k, s * (R.shoulderX + .008), R.wristY);
+  }
+  const order = Object.keys(B), idx = Object.fromEntries(order.map((k, i) => [k, i]));
+  const si = new Uint16Array(n * 4), sw = new Float32Array(n * 4);
+  for (let i = 0; i < n; i++) {
+    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i), ax = Math.abs(x), k = x < 0 ? 'L' : 'R';
+    const W = {};
+    const add = (b, w) => { if (w > 1e-3) W[b] = (W[b] || 0) + w; };
+    const hd = sstep(R.neck - .015, R.neck + .015, y);                                   // tête
+    // bras : |x| au-delà du flanc, entre poignet-bas et épaule ; pas le sac à dos (z très négatif)
+    let arm = 0;
+    if (y < R.shoulderY + .05 && y > R.hips - .02 && z > -.11) arm = sstep(R.armX - .006, R.armX + .008, ax) * (1 - sstep(R.shoulderY - .03, R.shoulderY + .04, y) * sstep(R.armX + .02, R.armX + .04, ax) * 0) ;
+    if (y > R.shoulderY - .02) arm *= sstep(R.armX + .01, R.armX + .045, ax);         // épaule : seulement le bout
+    const leg = y < R.hips ? sstep(R.hips, R.crotch - .02, y) : 0;
+    const legPart = Math.max(0, 1 - hd - arm);
+    add('head', hd);
+    if (arm > 0) { const fo = sstep(R.elbowY + .02, R.elbowY - .02, y), ha = sstep(R.wristY + .01, R.wristY - .015, y); add('arm' + k, arm * (1 - fo)); add('fore' + k, arm * fo * (1 - ha)); add('hand' + k, arm * fo * ha); }
+    const body = Math.max(0, 1 - hd - arm);
+    if (body > 0) {
+      if (leg > 0) { const sh = sstep(R.knee + .03, R.knee - .03, y), ft = sstep(R.ankle + .01, R.ankle - .01, y); add('thigh' + k, body * leg * (1 - sh)); add('shin' + k, body * leg * sh * (1 - ft)); add('foot' + k, body * leg * sh * ft); }
+      const tr = body * (1 - leg), ch = sstep(R.spine, R.chest - .02, y), sp = sstep(R.hips, R.spine, y);
+      add('chest', tr * ch); add('spine', tr * (1 - ch) * sp); add('hips', tr * (1 - ch) * (1 - sp));
+    }
+    const top = Object.entries(W).sort((a, b) => b[1] - a[1]).slice(0, 4), tot = top.reduce((a, b) => a + b[1], 0) || 1;
+    top.forEach(([b, w], j) => { si[i * 4 + j] = idx[b]; sw[i * 4 + j] = w / tot; });
+    if (!top.length) { si[i * 4] = idx.chest; sw[i * 4] = 1; }
+  }
+  // recolore les cheveux (la texture Meshy laisse des plaques claires sur le crâne)
+  if (o.cheveux !== false) {
+    const col = new Float32Array(n * 3).fill(1), hc = o.cheveuxCouleur || [.1, .09, .09];
+    for (let i = 0; i < n; i++) {
+      const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+      if (y < .33) continue;
+      const oreille = Math.abs(x) > .062 && y < .425 && y > .345 && z > -.005 && z < .1;
+      let h = Math.max(sstep(.432, .448, y), sstep(.07, .05, z) * sstep(.335, .35, y), sstep(.095, .08, z) * sstep(.405, .42, y));
+      if (oreille) h = 0;
+      if (h > 0) for (let c = 0; c < 3; c++) col[i * 3 + c] = lerp(1, hc[c], h);
+    }
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  }
+  geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4)); geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4));
+  const mat = src.material.clone(); mat.vertexColors = o.cheveux !== false; mat.metalness = 0; mat.metalnessMap = null; mat.roughness = .75; mat.side = THREE.FrontSide;
+  const mesh = new THREE.SkinnedMesh(geo, mat); mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false;
+  const sk = new THREE.Skeleton(order.map(k => B[k])); mesh.add(B.hips); mesh.bind(sk);
+  // proportions chibi : grosse tête, jambes plus courtes
+  const headS = o.tete ?? 1.32, legS = o.jambes ?? .82;
+  const H = o.hauteur ?? 1.6, root = new THREE.Group(), inner = new THREE.Group(); root.add(inner); inner.add(mesh);
+  const legLen = (R.crotch - (-.5)), footLift = legLen * (1 - legS);
+  const totalH = 1 - footLift + (headS - 1) * (.5 - R.neck); const S = H / totalH;
+  inner.scale.setScalar(S); inner.position.y = (.5 - footLift) * S - (.5 - R.crotch - legLen) * 0;   // pieds au sol
+  inner.position.y = (-(-.5) - footLift) * S;
+  world.scene.add(root);
+  const rest = {}; for (const k of order) rest[k] = B[k].quaternion.clone();
+  const e = new THREE.Euler();
+  const rot = (b, x = 0, y = 0, z = 0) => { e.set(x, y, z); B[b].quaternion.copy(rest[b]).multiply(new THREE.Quaternion().setFromEuler(e)); };
+  return {
+    root, mesh, bones: B,
+    place(x, z, ry = 0) { root.position.set(x, 0, z); root.rotation.y = ry; },
+    update(t, st = {}) {
+      for (const k of order) B[k].quaternion.copy(rest[k]);
+      B.head.scale.setScalar(headS); B.thighL.scale.set(1, legS, 1); B.thighR.scale.set(1, legS, 1);
+      B.hips.position.y = R.hips;
+      const mode = st.pose || 'idle';
+      if (mode === 'course' || mode === 'marche') {
+        const run = mode === 'course', f = run ? 9.5 : 5.8, a = run ? .9 : .42, ph = t * f;
+        for (const [s, k] of [[0, 'L'], [1, 'R']]) { const p = ph + s * Math.PI; rot('thigh' + k, -Math.sin(p) * a); rot('shin' + k, Math.max(0, Math.cos(p)) * (run ? 1.5 : .6)); rot('arm' + k, Math.sin(p) * a * .9, 0, (k === 'L' ? -1 : 1) * .08); rot('fore' + k, run ? -1.3 : -.3); }
+        B.hips.position.y = R.hips + Math.abs(Math.sin(ph)) * (run ? .025 : .008);
+        rot('spine', run ? .18 : .03, Math.sin(ph) * .07); rot('head', run ? -.12 : 0);
+      } else {
+        const br = Math.sin(t * 1.6);
+        rot('chest', br * .012); rot('armL', .03, 0, -.03 - br * .01); rot('armR', .03, 0, .03 + br * .01); rot('foreL', -.12); rot('foreR', -.12);
+        if (st.poches) { rot('armL', .25, 0, -.2); rot('armR', .25, 0, .2); rot('foreL', -1.1, .4); rot('foreR', -1.1, -.4); }
+        if (st.peur) { rot('armL', -.6, 0, -.5); rot('armR', -.6, 0, .5); rot('foreL', -1.8); rot('foreR', -1.8); }
+      }
+      rot('head', (st.tilt || 0) + (mode === 'course' ? -.12 : 0), st.turn || 0, st.roll || 0);
+      if (st.parle) B.head.rotation.x += Math.sin(t * 17) * .02 * st.parle;
+    },
+  };
 }
