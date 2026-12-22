@@ -2,7 +2,7 @@
 from blocky import *
 from atchoum import village, NINA, MAIRE
 FPS = 24; Y_SOUS_TITRES = 1800
-POSES = ["idle", "marche", "court", "saute", "acclame", "salue", "montre", "parle", "bras_croises", "mains_tete", "danse", "squat_danse", "assis", "tremble", "inspire", "eternue", "tombe"]
+POSES = ["idle", "marche", "court", "saute", "acclame", "salue", "montre", "parle", "bras_croises", "mains_tete", "danse", "squat_danse", "six_sept", "assis", "tremble", "inspire", "eternue", "tombe"]
 MINES = ["neutre", "sourire", "parle", "clin", "rire", "fache", "triste", "choc", "dort", "malin", "effort", "retient"]
 CHEV = ["court", "long", "chignon", "couettes", "afro", "piquant", "chauve"]; CHAP = [None, None, "casquette", "bonnet", "chapeau", "couronne", "casque", "toque"]
 def s_poses(p, m):

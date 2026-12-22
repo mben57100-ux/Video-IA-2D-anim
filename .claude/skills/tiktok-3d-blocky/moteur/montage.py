@@ -89,7 +89,7 @@ def monte(H_, projet, plans, sortie):
     yy, xx = np.mgrid[0:H, 0:W]; v = ((xx / W - .5) ** 2 * 1.1 + (yy / H - .5) ** 2 * 1.0); vig = Image.fromarray((255 * np.clip((v - .16) * .95, 0, .4)).astype("uint8"))
     noir = Image.new("RGB", (W, H), "black")
     ff = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(fps), "-i", "-", "-i", f"{projet}/son.wav",
-        "-af", "loudnorm=I=-14:TP=-1.5:LRA=9,aresample=44100", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", sortie], stdin=subprocess.PIPE)
+        "-af", ("loudnorm=I=-14:TP=-1.5:LRA=9," if np.abs(y).max() > .01 else "") + "aresample=44100", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", sortie], stdin=subprocess.PIPE)
     for p, d in zip(plans, H_.PLANS):
         G = groupes(p["mots"]); inc = d.get("incrustations", lambda p: [])(p)
         for i in range(round(p["duree"] * fps)):

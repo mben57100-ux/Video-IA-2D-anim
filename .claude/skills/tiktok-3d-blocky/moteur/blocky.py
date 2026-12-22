@@ -185,6 +185,7 @@ def _visage(nom, sourcil="#2a1a12", lunettes=None, joues=False):
 
 # ------------------------------------------------------------------ personnages
 PEAUX = ["#f2c08d", "#e0a36c", "#b97a4a", "#8a5430", "#5f3820"]
+BPM = 144.
 def _sm(x): x = max(0, min(1, x)); return x * x * (3 - 2 * x)
 
 # pose : angles en degrés. bras/jambe (x: avant+, y: écart), coude, genou, buste, tête, saut
@@ -217,6 +218,9 @@ def pose(nom, t, ph=0.):
     elif nom == "squat_danse":
         k = s(w * b * 2.4); P.update(jg=(58+10*k, 20), jd=(58+10*k, 20), gg=88+16*k, gd=88+16*k, bu=(34-14*k, 0, 0), te=(-28+10*k, 0, 0),
                  bg=(48, 10), bd=(48, 10), cg=30, cd=30)
+    elif nom == "six_sept":            # geste « 6 7 » : mains qui se soupèsent ; foule synchro (sans ph), 144 BPM
+        k = max(-1, min(1, 1.5 * math.cos(w * t * BPM / 120))); P.update(bg=(24+16*k, 8), bd=(24-16*k, 8), cg=68+26*k, cd=68-26*k,
+                 bu=(0, k*4, 0), te=(0, -k*7, 0), z=abs(s(w*t*BPM/60))*.04, gg=8, gd=8, jg=(4, 5), jd=(4, 5))
     elif nom == "assis": P.update(jg=(88, 5), jd=(88, 5), gg=88, gd=88, bg=(28, 4), bd=(28, 4), cg=35, cd=35)
     elif nom == "tremble":
         k = s(w * b * 9); P.update(x=k*.018, bg=(10, 2), bd=(10, 2), cg=20, cd=20, te=(0, k*2.5, 0), bu=(3, k, 0))

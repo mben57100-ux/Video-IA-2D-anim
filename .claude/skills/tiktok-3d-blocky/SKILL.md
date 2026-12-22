@@ -41,7 +41,7 @@ Rester sur **Cycles CPU** : sans carte graphique, EEVEE a mis 54 s pour une imag
 
 ## 5. API (`moteur/blocky.py`)
 - `Perso(peau, haut, bas, cheveux, chapeau, lunettes, robe, cravate, echarpe, …)` puis `.place(x,y,rot)`, `.joue([(t,pose)])`, `.mine([(t,visage)])`, `.bouge([(t,x,y,rot)])`, `.parle((a,b))`. Face à la caméra = rot 0.
-- Poses : idle marche court saute acclame salue montre parle bras_croises mains_tete danse squat_danse assis tremble inspire eternue tombe. Nouvelle pose = une ligne dans `pose()`.
+- Poses : idle marche court saute acclame salue montre parle bras_croises mains_tete danse squat_danse six_sept assis tremble inspire eternue tombe. Nouvelle pose = une ligne dans `pose()`.
 - Visages : neutre sourire parle clin rire fache triste choc dort malin effort retient.
 - Cheveux : court long chignon couettes afro piquant chauve. Chapeaux : casquette bonnet chapeau couronne casque toque.
 - Décors : maison arbre panneau lampadaire fanions fontaine estrade pupitre banc canape table piece montagnes ; `foule()`, `Particules()`, `Camera(clés, secousse)`, `Plan(...)`.
