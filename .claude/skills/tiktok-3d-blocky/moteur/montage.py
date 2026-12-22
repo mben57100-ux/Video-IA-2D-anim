@@ -144,7 +144,7 @@ def monte(H_, projet, plans, sortie):
     ff = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(fps), "-i", "-", "-i", f"{projet}/son.wav",
         "-af", ("loudnorm=I=-14:TP=-1.5:LRA=9," if np.abs(y).max() > .01 else "") + "aresample=44100", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", sortie], stdin=subprocess.PIPE)
     for p, d in zip(plans, H_.PLANS):
-        G = groupes(p["mots"]); inc = d.get("incrustations", lambda p: [])(p)
+        G = groupes([m for m in p["mots"] if m["m"].strip(" ?!,.…\u00a0").lower() not in getattr(H_, "SANS_SOUS_TITRE", ())]); inc = d.get("incrustations", lambda p: [])(p)
         for i in range(round(p["duree"] * fps)):
             f = f"{projet}/images/{p['nom']}/{i:04d}.png"
             im = Image.open(f).convert("RGB").resize((W, H), Image.LANCZOS); t = i / fps

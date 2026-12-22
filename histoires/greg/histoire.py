@@ -340,4 +340,5 @@ PLANS = [
     dict(nom="30_allo", scene=s_allo, repliques=[R_("s2", "Allô ? C'est qui ?", qui="sami")], apres=.3),
     dict(nom="31_vrai", scene=s_vrai, avant=.05, apres=2.5, repliques=[GR()], sons=lambda p: [(p["parle"][0][2] + .25, "ding")], incrustations=lambda p: [nom("GREG", "le vrai", a=p["parle"][0][2] + .1)]),
 ]
+SANS_SOUS_TITRE = ("allô",)        # dit à l'oral, jamais écrit
 FOND = [("02_ville", "02_ville", "malice"), ("04_boul", "11_espace", "malice"), ("14_resultat", "17_eleves", "malice"), ("18_police", "20_nains", "mystere"), ("22_badges", "24_toi", "mystere"), ("29_tel", "30_allo", "mystere"), ("31_vrai", "31_vrai", "triomphe")]
