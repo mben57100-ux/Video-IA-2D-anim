@@ -47,3 +47,9 @@ Rester sur **Cycles CPU** : sans carte graphique, EEVEE a mis 54 s pour une imag
 - Décors : maison arbre panneau lampadaire fanions fontaine estrade pupitre banc canape table piece montagnes ; `foule()`, `Particules()`, `Camera(clés, secousse)`, `Plan(...)`.
 - Dans une scène, `m("mot")` donne l'instant où ce mot est prononcé : y caler gestes et visages.
 - `exemples/catalogue.py` affiche toutes les poses et ambiances.
+
+## 6. Musique et voix groupées
+- Voix : l'utilisateur envoie un MP3 par personnage ; découper aux silences (`silencedetect`), vérifier par transcription.
+- `MUSIQUE = dict(fichier, debut, boucle, temps0, bpm)` : boucle calée sur les temps. Plan : `musique=<volume de fond>`, `depuis=True` (reprend au début), `attend=True` (démarre à la réplique chantée). Réplique `dict(texte, duree, temps)` = passage chanté, sans voix.
+- Pose `six_sept` calée sur ces temps. Exemple complet : `histoires/tasty_crousty/histoire.py`.
+- Un personnage créé mais absent de `Plan(...)` reste planté à l'origine. Lunettes ou masque noirs : éviter les yeux fermés (rire, effort).

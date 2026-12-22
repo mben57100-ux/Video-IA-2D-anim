@@ -1,5 +1,5 @@
 """Usage :
-  python faire.py HISTOIRE.py PROJET apercu [plan ...]   -> PROJET/apercu.png (début / milieu / fin de chaque plan)
+  python faire.py HISTOIRE.py PROJET apercu [plan ...]   -> PROJET/apercu.png (2 images par plan)
   python faire.py HISTOIRE.py PROJET rendu  [plan ...]   -> images manquantes seulement (reprise automatique)
   python faire.py HISTOIRE.py PROJET montage             -> PROJET/video.mp4
 """
@@ -23,10 +23,10 @@ if mode in ("apercu", "rendu"):
     for d, p in zip(H.PLANS, plans):
         if choix and p["nom"] not in choix: continue
         N = round(p["duree"] * H.FPS); dos = f"{proj}/images/{p['nom']}"; os.makedirs(dos, exist_ok=True)
-        L = [int(N * .1), N // 2, int(N * .92)] if mode == "apercu" else [i for i in range(N) if not os.path.exists(f"{dos}/{i:04d}.png")]
+        L = [int(N * .4), int(N * .92)] if mode == "apercu" else [i for i in range(N) if not os.path.exists(f"{dos}/{i:04d}.png")]
         if not L: continue
-        random.seed(p["nom"]); B.reset(); B.reglages(*((288, 512, 6) if mode == "apercu" else (*getattr(H, "RESOLUTION", (720, 1280)), getattr(H, "ECHANTILLONS", 5))))
-        P = d["scene"](p, lambda s, x=0.: mot(p, s, x)); t0 = time.time()
+        random.seed(p["nom"]); B.reset(); B.reglages(*((288, 512, 4) if mode == "apercu" else (*getattr(H, "RESOLUTION", (720, 1280)), getattr(H, "ECHANTILLONS", 5))))
+        B.BPM = getattr(H, 'MUSIQUE', {}).get('bpm', 144.); B.TEMPS0 = p.get('beat0', 0.); P = d["scene"](p, lambda s, x=0.: mot(p, s, x)); t0 = time.time()
         for i in L:
             P.anim(i / H.FPS); f = f"{proj}/_a_{p['nom']}_{i}.png" if mode == "apercu" else f"{dos}/{i:04d}.png"
             bpy.context.scene.render.filepath = f + ".tmp.png"; bpy.ops.render.render(write_still=True); os.replace(f + ".tmp.png", f); vign.append((p, i, f))
@@ -37,6 +37,6 @@ if mode in ("apercu", "rendu"):
         for k, (p, i, f) in enumerate(vign):
             im = Image.open(f).convert("RGB").resize((montage.W, montage.H)); t = i / H.FPS; d = H.PLANS[plans.index(p)]
             for o in d.get("incrustations", lambda p: [])(p): montage.incrustation(im, o, t)
-            montage.sous_titres(im, montage.groupes(p["mots"]), t, getattr(H, "Y_SOUS_TITRES", 1235)); S.paste(im.resize((288, 512)), (k % c * 288, k // c * 512)); os.remove(f)
+            montage.sous_titres(im, montage.groupes(p["mots"]), t, d.get("y_st", getattr(H, "Y_SOUS_TITRES", 1235))); S.paste(im.resize((288, 512)), (k % c * 288, k // c * 512)); os.remove(f)
         S.save(f"{proj}/apercu.png")
 else: montage.monte(H, proj, plans, f"{proj}/video.mp4")

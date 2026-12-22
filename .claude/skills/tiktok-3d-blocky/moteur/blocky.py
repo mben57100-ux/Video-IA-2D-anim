@@ -185,7 +185,7 @@ def _visage(nom, sourcil="#2a1a12", lunettes=None, joues=False):
 
 # ------------------------------------------------------------------ personnages
 PEAUX = ["#f2c08d", "#e0a36c", "#b97a4a", "#8a5430", "#5f3820"]
-BPM = 144.
+BPM = 144.; TEMPS0 = 0.     # tempo et instant d'un temps fort dans le plan (réglés par faire.py)
 def _sm(x): x = max(0, min(1, x)); return x * x * (3 - 2 * x)
 
 # pose : angles en degrés. bras/jambe (x: avant+, y: écart), coude, genou, buste, tête, saut
@@ -218,9 +218,12 @@ def pose(nom, t, ph=0.):
     elif nom == "squat_danse":
         k = s(w * b * 2.4); P.update(jg=(58+10*k, 20), jd=(58+10*k, 20), gg=88+16*k, gd=88+16*k, bu=(34-14*k, 0, 0), te=(-28+10*k, 0, 0),
                  bg=(48, 10), bd=(48, 10), cg=30, cd=30)
-    elif nom == "six_sept":            # geste « 6 7 » : mains qui se soupèsent ; foule synchro (sans ph), 144 BPM
-        k = max(-1, min(1, 1.5 * math.cos(w * t * BPM / 120))); P.update(bg=(24+16*k, 8), bd=(24-16*k, 8), cg=68+26*k, cd=68-26*k,
-                 bu=(0, k*4, 0), te=(0, -k*7, 0), z=abs(s(w*t*BPM/60))*.04, gg=8, gd=8, jg=(4, 5), jd=(4, 5))
+    elif nom == "six_sept":            # geste « 6 7 » : mains qui se soupèsent ; foule synchro (sans ph)
+        k = max(-1, min(1, 1.5 * math.cos(w * (t - TEMPS0) * BPM / 120))); P.update(bg=(24+16*k, 8), bd=(24-16*k, 8), cg=68+26*k, cd=68-26*k,
+                 bu=(0, k*4, 0), te=(0, -k*7, 0), z=abs(s(w*(t-TEMPS0)*BPM/120))*.05, gg=8, gd=8, jg=(4, 5), jd=(4, 5))
+    elif nom == "tient": P.update(bg=(38+resp*2, -4), bd=(38+resp*2, -4), cg=52, cd=52)      # porte un objet devant lui
+    elif nom == "mange": P.update(bg=(62, -14), bd=(62, -14), cg=88+6*s(w*b*2.5), cd=88+6*s(w*b*2.5), te=(6+4*s(w*b*2.5), 0, 0))
+    elif nom == "couche": P.update(bg=(3, 5), bd=(3, 5), chute=-90)
     elif nom == "assis": P.update(jg=(88, 5), jd=(88, 5), gg=88, gd=88, bg=(28, 4), bd=(28, 4), cg=35, cd=35)
     elif nom == "tremble":
         k = s(w * b * 9); P.update(x=k*.018, bg=(10, 2), bd=(10, 2), cg=20, cd=20, te=(0, k*2.5, 0), bu=(3, k, 0))
@@ -352,7 +355,7 @@ class Perso:
         for (ha, ge, sg), j, k in zip(s.jambes, (P["jg"], P["jd"]), (P["gg"], P["gd"])):
             ha.rotation_euler = (-R(j[0]), -sg * R(j[1]), 0); ge.rotation_euler = (R(k), 0, 0)
         m = [v for a, v in s.mines if a <= t][-1]
-        if any(a <= t < b for a, b in s.parle_quand) and int(t * 8 + s.ph) % 2: m = "parle" if m != "rire" else "rire"
+        if any(a <= t < b for a, b in s.parle_quand) and int(t * 8 + s.ph) % 2: m = {"rire": "sourire", "choc": "neutre"}.get(m, "parle")
         elif m in ("neutre", "sourire") and (t + s.ph) % 2.7 < .12: m = "clin"
         s.face.material_slots[0].material = _visage(m, **s.opts)
 
@@ -462,6 +465,27 @@ def piece(l=9, p=8, h=5.5, mur="#f7dcae", sol_mat=None, fenetre=True, nuit=False
         boite((2.1, .12, 2.1), "#fbfbf6", (-l * .25, p / 2 - .12, 3.2)); boite((1.8, .14, 1.8), mat("#16245c" if nuit else "#bfe8ff", .3, .15 if nuit else 1.6), (-l * .25, p / 2 - .13, 3.2), r=.02)
         boite((.08, .16, 1.8), "#fbfbf6", (-l * .25, p / 2 - .14, 3.2), r=.01); boite((1.8, .16, .08), "#fbfbf6", (-l * .25, p / 2 - .14, 3.2), r=.01)
 
+# ------------------------------------------------------------------ accessoires
+def dans_main(p, i, fabrique):
+    """fabrique(parent) construit l'objet dans la main i (0 gauche écran, 1 droite)."""
+    fabrique(vide(p.bras[i][1], (0, 0, -.52)))
+def enceinte(x=0, y=0, z=0, e=1., rot=0, parent=None):
+    o = vide(parent, (x, y, z), (0, 0, math.radians(rot))); o.scale = [e] * 3
+    boite((1.1, .8, 1.7), "#17171c", (0, 0, .85), parent=o)
+    for zz, r in ((.58, .4), (1.3, .24)):
+        cone(r, r, .06, "#4a4a55", (0, -.38, zz), (math.pi / 2, 0, 0), o); cone(r * .72, r * .5, .08, "#e8463c", (0, -.4, zz), (math.pi / 2, 0, 0), o)
+    return o
+def tasty(parent=None, loc=(0, 0, 0), e=1.):
+    """Barquette : riz blanc, poulet croustillant, sauce."""
+    o = vide(parent, loc); o.scale = [e] * 3; R = random.Random(4)
+    boite((1.1, .8, .28), "#1c1c20", (0, 0, .14), parent=o); boite((.98, .68, .16), "#fdf8ea", (0, 0, .27), parent=o)
+    for i in range(12): boite((.24, .2, .17), R.choice(["#e08a2a", "#d2741c", "#eda03c"]), (R.uniform(-.36, .36), R.uniform(-.22, .22), .4 + R.random() * .08), (R.random(), R.random(), R.random() * 3), o, .05)
+    for i in range(4): boite((.05, .55, .04), "#fff3c9", (-.3 + i * .2, 0, .52), (0, 0, .5), o, .02)
+    return o
+def sac_argent(parent=None, loc=(0, 0, 0), e=1.):
+    o = vide(parent, loc); o.scale = [e] * 3; boule(.45, "#c79a5b", (0, 0, .4), o); cone(.16, .26, .28, "#c79a5b", (0, 0, .76), parent=o); cone(.19, .19, .07, "#7a4a28", (0, 0, .78), parent=o)
+    texte("€", .5, "#2c7a34", (0, -.46, .4), parent=o); return o
+
 # ------------------------------------------------------------------ particules (procédurales)
 class Particules:
     """Gerbe de petits objets : confettis, billets, gouttes. Explose à t0 depuis org."""
@@ -483,7 +507,7 @@ AMBIANCES = {  # soleil (couleur, force, élévation, azimut), ciel haut, ciel b
     "jour":      ("#fff0d2", 4.2, 48, -38, "#0c6ce0", "#8cc9f5", "#bfdcff", .55),
     "couchant":  ("#ff9a4a", 3.8, 20, -55, "#4a3aa0", "#ffa35c", "#c79ad0", .42),
     "nuit":      ("#7f9cff", 1.0, 50, 35, "#070b30", "#24307c", "#4358b8", .32),
-    "gris":      ("#dfe6ee", 1.7, 60, -20, "#77828e", "#b9c0c6", "#c3ccd6", .6),
+    "gris":      ("#dfe6ee", 2.4, 60, -20, "#77828e", "#b9c0c6", "#c3ccd6", .85),
     "interieur": ("#ffe6bd", 1.6, 52, -28, "#bfe8ff", "#bfe8ff", "#ffe3c0", .75),
 }
 def ambiance(nom):

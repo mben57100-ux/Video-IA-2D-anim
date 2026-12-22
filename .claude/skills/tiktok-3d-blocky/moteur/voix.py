@@ -58,10 +58,14 @@ def mots(txt, x):
 
 def prepare(H, projet):
     """Retourne la chronologie : plans [{nom, debut, duree, mots, audio}] et la piste voix."""
-    os.makedirs(projet, exist_ok=True); plans = []; T = 0.; piste = []
+    os.makedirs(projet, exist_ok=True); plans = []; T = 0.; piste = []; music = []; tau = 0.; suite = False
     for p in H.PLANS:
         t = p.get("avant", .08); ms = []; plage = []
         for r in p.get("repliques", []):
+            if "duree" in r:                 # passage chanté : la musique remplace la voix
+                q = r.get("qui", "chanson"); G = r.get("temps") or [m[1] for m in mots(r["texte"], np.ones(int(r["duree"] * SR), np.float32))]
+                W = r["texte"].split(" "); F = list(G[1:]) + [r["duree"]]
+                ms += [dict(m=w, a=t + a, b=t + b, qui=q) for w, a, b in zip(W, G, F)]; plage.append((q, t, t + r["duree"])); t += r["duree"]; continue
             f = [q for e in ("mp3", "wav", "m4a") for q in glob.glob(f"{projet}/voix/{r['id']}.{e}")]
             if f: x = lire(f[0])
             elif "PIPER_DIR" in os.environ: x = provisoire(r.get("dire", r["texte"]), r.get("voix", "homme"))
@@ -70,9 +74,23 @@ def prepare(H, projet):
             for m, a, b in mots(r["texte"], x): ms.append(dict(m=m, a=t + a, b=t + b, qui=qui))
             plage.append((qui, t, t + len(x) / SR)); piste.append((T + t, x)); t += len(x) / SR + r.get("pause", .12)
         d = round((max(t + p.get("apres", .1), p.get("min", 0))) * H.FPS) / H.FPS
-        plans.append(dict(nom=p["nom"], debut=T, duree=d, mots=ms, parle=plage)); T += d
+        ch = [q for q in plage if q[0] == "chanson"]
+        if "musique" in p:                   # musique = volume de fond ; plein volume pendant « chanson »
+            deb = ch[0][1] if p.get("attend") else 0.
+            if not suite: tau = 0.
+            if p.get("depuis"): tau = 0.
+            music.append((T, d, deb, tau, p["musique"], ch)); zero = deb - tau + H.MUSIQUE["temps0"]; tau += d - deb; suite = True
+        else: suite = False; zero = 0.
+        plans.append(dict(nom=p["nom"], beat0=zero, debut=T, duree=d, mots=ms, parle=plage)); T += d
     y = np.zeros(int(T * SR) + SR // 10, np.float32)
     for a, x in piste: i = int(a * SR); n = min(len(x), len(y) - i); y[i:i + n] += x[:n]
+    if music:                                # boucle calée sur les temps, volume lissé
+        M = H.MUSIQUE; x = lire(os.path.join(projet, M["fichier"])); x = x[int(M["debut"] * SR):int((M["debut"] + M["boucle"]) * SR)]
+        x = x * (.16 / np.sqrt((x ** 2).mean())); g = np.zeros(len(y)); idx = np.zeros(len(y), int)
+        for a, d, deb, ta, fond, ch in music:
+            i, j = int((a + deb) * SR), min(len(y), int((a + d) * SR)); idx[i:j] = (np.arange(j - i) + int(ta * SR)) % len(x); g[i:j] = fond
+            for _, u, v in ch: g[int((a + u) * SR):int((a + v) * SR)] = 1.
+        n = int(.05 * SR); g = np.convolve(g, np.ones(n) / n, "same"); y = (y + x[idx] * g).astype(np.float32)
     json.dump(plans, open(f"{projet}/chronologie.json", "w"), ensure_ascii=False, indent=1)
     np.save(f"{projet}/voix.npy", y)
     return plans

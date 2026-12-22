@@ -52,6 +52,7 @@ def incrustation(im, o, t):
         if k == "chrono": s = "%02d:%05.2f" % divmod(max(0, o.get("de", 0) + u * o.get("vitesse", 1)), 60)
         t_ = dict(etiquette=46, chrono=74, nom=58, tampon=120, jour=110)[k]; f = police(t_); a, b, c, d = f.getbbox(s); w, h = c - a + 56, t_ + 44
         if k == "jour": w = max(w, 230); h = 250
+        sous = o.get("sous") if k == "nom" else None
         c1 = Image.new("RGBA", (w + 12, h + 12), (0, 0, 0, 0)); dr = ImageDraw.Draw(c1); R = (6, 6, w + 5, h + 5)
         if k == "jour":
             dr.rounded_rectangle(R, 26, fill="#ffffff"); dr.rounded_rectangle((6, 6, w + 5, 86), 26, fill="#e0363c"); dr.rectangle((6, 60, w + 5, 86), fill="#e0363c")
@@ -61,6 +62,9 @@ def incrustation(im, o, t):
         else:
             col = dict(etiquette=("#17171c", "#ffd21a"), chrono=("#17171c", o.get("couleur", "#ffffff")), nom=("#ffd21a", "#17171c"))[k]
             dr.rounded_rectangle(R, 18, fill=col[0], outline=col[1] if k == "chrono" else None, width=5); dr.text((w / 2 + 6, h / 2 + 6), s, font=f, fill=col[1], anchor="mm")
+        if sous:                             # métier sous le nom
+            g = police(40); ws = int(g.getlength(sous)) + 40; c2 = Image.new("RGBA", (max(c1.width, ws + 12), c1.height + 66), (0, 0, 0, 0)); c2.paste(c1, (0, 0)); dr = ImageDraw.Draw(c2)
+            dr.rounded_rectangle((6, c1.height - 2, 6 + ws, c1.height + 58), 14, fill="#17171c"); dr.text((6 + ws / 2, c1.height + 28), sous, font=g, fill="#fff", anchor="mm"); c1 = c2; w = c1.width - 12
         P = dict(etiquette=(60 + w / 2, 290), chrono=(W / 2, 330), nom=(70 + w / 2, 1420), tampon=(W / 2, 560), jour=(230, 360))[k]
         colle(im, c1, *o.get("pos", P), (z if k != "tampon" else 1 + 1.2 * max(0, 1 - u / .12)), dict(tampon=9, jour=3).get(k, 0))
     elif k == "flash": im.paste(Image.blend(im, Image.new("RGB", im.size, "white"), max(0, .8 * (1 - u / .22))))
@@ -98,6 +102,6 @@ def monte(H_, projet, plans, sortie):
             lum = im.resize((W // 6, H // 6)).point(lambda v: max(0, v - 205) * 3).filter(ImageFilter.GaussianBlur(9)).resize((W, H))   # halo
             im = Image.fromarray(np.minimum(255, np.asarray(im).astype("uint16") + np.asarray(lum) // 5).astype("uint8")); im.paste(noir, (0, 0), vig)
             for o in inc: incrustation(im, o, t)
-            sous_titres(im, G, t + .03, getattr(H_, "Y_SOUS_TITRES", 1235)); ff.stdin.write(im.tobytes())
+            sous_titres(im, G, t + .03, d.get("y_st", getattr(H_, "Y_SOUS_TITRES", 1235))); ff.stdin.write(im.tobytes())
     ff.stdin.close(); ff.wait()
     if ff.returncode: raise SystemExit("ffmpeg a échoué")
