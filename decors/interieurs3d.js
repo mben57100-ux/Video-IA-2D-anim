@@ -229,23 +229,39 @@ function vapeur(c, t, id, P, force = 1) {
 
 // dans le siphon : tunnel de tuyau rouillé en 3D, la caméra avance ; au fond, des yeux qui s'allument
 function tuyau(t, cam, o) {
-  const id = 'i3' + (o.id ?? 0) + '_', c = cam.cx ? cam : D.camera({ x: 0, y: 0, z: cam.z ?? 0, f: cam.f ?? 900, cy: 960, roll: cam.roll ?? 0 });
-  const R = .5, N = 30; let s = `<rect width="1080" height="1920" fill="#020100"/>`;
-  const z0 = Math.floor(c.z * 2) / 2;
-  for (let k = 40; k >= 0; k--) {
-    const za = z0 + k * .5, zb = za + .5; if (za < c.z + .2) continue;
-    const courbe = z => [Math.sin(z * .35) * .35, Math.cos(z * .27) * .25];
+  const id = 'i3' + (o.id ?? 0) + '_';
+  const courbe = z => [Math.sin(z * .35) * .3, Math.cos(z * .27) * .2 - .2];
+  const [cx0, cy0] = courbe(cam.z ?? 0);
+  const c = D.camera({ x: cx0 * .85, y: cy0 * .85 + .05, z: cam.z ?? 0, f: cam.f ?? 900, cy: 960, roll: cam.roll ?? 0 });
+  const R = .55, N = 36, L = .3; let s = `<rect width="1080" height="1920" fill="#030201"/>`;
+  const z0 = Math.floor(c.z / L) * L;
+  for (let k = 60; k >= 0; k--) {
+    const za = z0 + k * L, zb = za + L; if (za < c.z + .15) continue;
+    const [ox, oy] = courbe(za), [qx, qy] = courbe(zb), joint = Math.round(za / L) % 6 === 0;
     for (let a = 0; a < N; a++) {
-      const t0 = a / N * Math.PI * 2, t1 = (a + 1) / N * Math.PI * 2, [ox, oy] = courbe(za), [qx, qy] = courbe(zb);
+      const t0 = a / N * Math.PI * 2, t1 = (a + 1) / N * Math.PI * 2, tm = (t0 + t1) / 2;
       const pts = [[ox + Math.cos(t0) * R, oy + Math.sin(t0) * R, za], [ox + Math.cos(t1) * R, oy + Math.sin(t1) * R, za], [qx + Math.cos(t1) * R, qy + Math.sin(t1) * R, zb], [qx + Math.cos(t0) * R, qy + Math.sin(t0) * R, zb]].map(p => proj(c, ...p));
       if (pts.some(p => !p)) continue;
-      const d = za - c.z, lit = Math.exp(-d * .55) * (.35 + .65 * Math.max(0, Math.sin(t0 + 1.9))), rouille = hash(a, Math.floor(za * 2)) < .35, mouille = Math.sin(t0 + 1.9) > .93;
-      const col = mix('#010100', mouille ? '#7a8478' : mix(rouille ? '#3a1a0a' : '#24241f', '#6a5a40', lit * .25), clamp(lit * 1.15, 0, 1));
-      s += `<path d="M${pts.map(p => `${f(p.x)},${f(p.y)}`).join('L')}Z" fill="${col}" stroke="${mix(col, '#000', .4)}" stroke-width="1"/>`;
+      const d = za - c.z, lampe = Math.exp(-d * .42), bas = -Math.sin(tm);          // lampe frontale + eau au fond
+      const eau = bas > .82, rv = Math.sin(za * 1.1 + tm * .8) + Math.sin(za * 2.3 - tm * 1.6) * .6 + Math.sin(tm * 7 + za * 3) * .15, rouille = rv > .7, coulure = Math.sin(tm * 11 + 2) > .92 && !eau;
+      let base = eau ? '#1a2a26' : rouille ? mix('#4a463c', '#4e3020', clamp((rv - .7) * 1.5, 0, 1)) : coulure ? '#3a4a3a' : '#4a463c';
+      if (joint) base = mix(base, '#6a6250', .5);
+      let lit = lampe * (.55 + .45 * Math.max(0, Math.cos(tm - 1.2)));
+      if (eau) lit *= .8 + .5 * Math.max(0, Math.sin(za * 9 + t * 6 + a));                  // reflets qui bougent
+      const col = mix('#020101', base, clamp(lit * 1.6, 0, 1));
+      s += `<path d="M${pts.map(p => `${f(p.x)},${f(p.y)}`).join('L')}Z" fill="${col}" stroke="${col}" stroke-width="1.2"/>`;
+      if (eau && lit > .25 && hash(a, Math.round(za / L) + 3) < .3) s += `<path d="M${f(pts[0].x)},${f(pts[0].y)} L${f(pts[1].x)},${f(pts[1].y)}" stroke="#cfe4dc" stroke-width="${f(1 + 3 * lampe)}" opacity="${f(.5 * lit)}"/>`;
     }
   }
-  // eau qui ruisselle (reflets) + yeux au fond
-  if (o.yeux) { const p = proj(c, Math.sin((c.z + 6) * .35) * .35, Math.cos((c.z + 6) * .27) * .25, c.z + 6); if (p) for (const sd of [-1, 1]) s += `<ellipse cx="${f(p.x + sd * p.k * .1)}" cy="${f(p.y)}" rx="${f(p.k * .045)}" ry="${f(p.k * .028)}" fill="#ffb020" opacity="${f(o.yeux)}"/><ellipse cx="${f(p.x + sd * p.k * .1)}" cy="${f(p.y)}" rx="${f(p.k * .15)}" ry="${f(p.k * .1)}" fill="#ff7010" opacity="${f(.35 * o.yeux)}" filter="url(#${id}fl20)"/><ellipse cx="${f(p.x + sd * p.k * .1)}" cy="${f(p.y)}" rx="${f(p.k * .008)}" ry="${f(p.k * .025)}" fill="#200800" opacity="${f(o.yeux)}"/>`; }
+  // brume au fond + gouttes
+  const fond = proj(c, ...courbe(c.z + 9), c.z + 9);
+  if (fond) s += `<circle cx="${f(fond.x)}" cy="${f(fond.y)}" r="${f(fond.k * .7)}" fill="#000" opacity=".85" filter="url(#${id}fl20)"/>`;
+  for (let i = 0; i < 8; i++) { const zz = c.z + 1 + ((i * 1.3 + t * .1) % 6), [gx, gy] = courbe(zz), ph = (t * 1.4 + i * .37) % 1, p = proj(c, gx + (hash(i, 9) - .5) * .6, gy + R * .9 - ph * R * 1.7, zz); if (p) s += `<ellipse cx="${f(p.x)}" cy="${f(p.y)}" rx="${f(p.k * .008)}" ry="${f(p.k * .02)}" fill="#cfe4e8" opacity="${f(.7 * Math.exp(-(zz - c.z) * .3))}"/>`; }
+  if (o.yeux) {
+    const zz = c.z + 4.5, [ex, ey] = courbe(zz), p = proj(c, ex, ey - .15, zz);
+    if (p) { s += `<ellipse cx="${f(p.x)}" cy="${f(p.y)}" rx="${f(p.k * .5)}" ry="${f(p.k * .3)}" fill="#ff5000" opacity="${f(.25 * o.yeux)}" filter="url(#${id}fl20)"/>`;
+      for (const sd of [-1, 1]) s += `<ellipse cx="${f(p.x + sd * p.k * .11)}" cy="${f(p.y)}" rx="${f(p.k * .18)}" ry="${f(p.k * .11)}" fill="#ff7010" opacity="${f(.5 * o.yeux)}" filter="url(#${id}fl20)"/><ellipse cx="${f(p.x + sd * p.k * .11)}" cy="${f(p.y)}" rx="${f(p.k * .06)}" ry="${f(p.k * .035)}" fill="#ffc040" opacity="${f(o.yeux)}"/><ellipse cx="${f(p.x + sd * p.k * .11)}" cy="${f(p.y)}" rx="${f(p.k * .01)}" ry="${f(p.k * .032)}" fill="#200800" opacity="${f(o.yeux)}"/>`; }
+  }
   return `<defs>${D.defsCommunes(id, '#020100')}</defs><g transform="rotate(${f(c.roll)} 540 960)">${s}</g>`;
 }
 

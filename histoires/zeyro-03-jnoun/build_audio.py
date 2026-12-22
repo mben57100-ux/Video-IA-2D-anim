@@ -12,6 +12,8 @@ GAP = {'Z1': .1, 'N1': .3, 'TITRE': .05, 'N3': .5, 'M1': .3, 'N8': .5, 'D1': .7,
 GAPK = .5
 TITRE = 1.7
 TEMPO = {'N': 1.25, 'Z': 1.2, 'M': 1.15, 'D': 1.06}
+# frontières vérifiées à la main (silences réels, temps après atempo) quand Whisper se perd sur les chuchotements
+FORCE = {'D': [1.3, 3.1, 5.5, 8.6, 10.8, 15.9]}
 MAXP = {'N': .2, 'Z': .26, 'M': .26, 'D': .4}
 
 def load(p, tempo, sr):
@@ -63,12 +65,30 @@ for code, nom in VOIX.items():
     # bornes de chaque réplique = milieu du silence entre la dernière et la première syllabe
     deb = [min(t0[i] for i, (b, _) in enumerate(mots) if b == k) for k in range(len(textes))]
     fin = [max(t1[i] for i, (b, _) in enumerate(mots) if b == k) for k in range(len(textes))]
+    # frontière entre deux répliques = milieu du plus long VRAI silence autour de la frontière Whisper
+    n = int(SR * HOP); m = len(x) // n
+    eng = 20 * np.log10(np.sqrt((x[:m * n].reshape(m, n) ** 2).mean(1) + 1e-12))
+    def frontiere(f0, d1):
+        lo, hi = max(0, int((min(f0, d1) - .6) / HOP)), min(m, int((max(f0, d1) + .6) / HOP))
+        best, i = None, lo
+        while i < hi:
+            if eng[i] < -45:
+                j = i
+                while j < hi and eng[j] < -45: j += 1
+                c = (i + j) / 2 * HOP
+                if best is None or (j - i) - abs(c - (f0 + d1) / 2) * 20 > best[0]: best = ((j - i) - abs(c - (f0 + d1) / 2) * 20, c)
+                i = j
+            else: i += 1
+        return best[1] if best else (f0 + d1) / 2
+    bornes = [0] + (FORCE[code] if code in FORCE else [frontiere(fin[k - 1], deb[k]) for k in range(1, len(textes))]) + [D]
     for k in range(len(textes)):
-        a = 0 if k == 0 else (fin[k - 1] + deb[k]) / 2; b = D if k == len(textes) - 1 else (fin[k] + deb[k + 1]) / 2
-        rs = [r for r in regions(x, a, b) if r[1] > deb[k] - .25 and r[0] < fin[k] + .35] or [[deb[k], fin[k]]]
-        if sum(r[1] - r[0] for r in rs) < .35 * (fin[k] - deb[k]): rs = regions(x, a, b, -50)   # chuchotement : seuil plus bas
-        if sum(r[1] - r[0] for r in rs) < .35 * (fin[k] - deb[k]): rs = [[deb[k], fin[k]]]
+        a, b = bornes[k], bornes[k + 1]
+        rs = regions(x, a, b, -45)
         ws = [dict(w=w, t0=t0[i], t1=t1[i]) for i, (bb, w) in enumerate(mots) if bb == k]
+        r0, r1 = rs[0][0], rs[-1][1]
+        if ws[0]['t0'] < r0 - .3 or ws[-1]['t1'] > r1 + .3 or ws[-1]['t1'] < r0 or ws[0]['t0'] > r1:   # Whisper perdu : on répartit
+            L = [len(w['w']) + 2 for w in ws]; tot = sum(L); c = r0
+            for w, l in zip(ws, L): w['t0'] = c; c += (r1 - r0) * l / tot; w['t1'] = c
         data[f'{code}{k + 1}'] = (x, rs, ws, textes[k])
 
 clips, words, voice, t = {}, [], [], 0.0

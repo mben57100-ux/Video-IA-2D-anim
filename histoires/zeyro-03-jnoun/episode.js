@@ -48,7 +48,7 @@ const CHAUD = { teinte: [1.02, .86, .7], rim: '#ffb46a', dx: 8 };
 // =====================================================================
 function tampon(ok, k) {
   const s = lerp(2.6, 1, easeOut(k)), c = ok ? '#22d36a' : '#ff2626';
-  return `<g transform="translate(840,0) rotate(${ok ? -12 : 12}) scale(${f(s)})" opacity="${f(clamp(k * 3, 0, 1))}">
+  return `<g transform="translate(975,-105) rotate(${ok ? -12 : 12}) scale(${f(s * .8)})" opacity="${f(clamp(k * 3, 0, 1))}">
     <circle r="86" fill="${c}" stroke="#fff" stroke-width="10"/>
     ${ok ? `<path d="M-42,2 L-12,34 L46,-34" stroke="#fff" stroke-width="22" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` : `<path d="M-34,-34 L34,34 M34,-34 L-34,34" stroke="#fff" stroke-width="22" stroke-linecap="round"/>`}</g>`;
 }
@@ -106,8 +106,8 @@ function ecranVS(t, t0, o = {}) {
     <text x="68" y="400" ${FONT} font-size="40" fill="#ffe6c0" letter-spacing="8" transform="rotate(-6 60 330)">LE BLASÉ</text></g>`;
   const bas = `<g transform="translate(${f(offH)},0)" clip-path="url(#${id}cB)"><rect width="1080" height="1920" fill="url(#${id}r)"/>${raies(18, 40, '#000')}
     <g ${lPerd ? `filter="url(#${id}gr)"` : ''}>${gho}</g>
-    <text x="1010" y="1870" text-anchor="end" ${FONT} font-size="120" fill="#fff" stroke="#000" stroke-width="12" paint-order="stroke" letter-spacing="2" transform="rotate(-6 1010 1870)">${o.nom}</text>
-    <text x="1010" y="1770" text-anchor="end" ${FONT} font-size="36" fill="#ffc0c0" letter-spacing="8" transform="rotate(-6 1010 1870)">${o.origine}</text></g>`;
+    <text x="1010" y="1750" text-anchor="end" ${FONT} font-size="120" fill="#fff" stroke="#000" stroke-width="12" paint-order="stroke" letter-spacing="2" transform="rotate(-6 1010 1750)">${o.nom}</text>
+    <text x="1010" y="1650" text-anchor="end" ${FONT} font-size="36" fill="#ffc0c0" letter-spacing="8" transform="rotate(-6 1010 1750)">${o.origine}</text></g>`;
   // couture lumineuse + braises
   const ok = k01(t, t0 + .2, t0 + .4);
   const couture = `<g opacity="${f(ok)}"><path d="M-20,${f(yS(-20))} L1100,${f(yS(1100))}" stroke="#fff6d0" stroke-width="40" filter="url(#${id}gl)" opacity=".8"/>
@@ -196,6 +196,7 @@ function bulle(t, k) {
     <text x="-300" y="-12" font-family="Inter" font-weight="600" font-size="26" fill="#b0b0b8">il y a 2 h · ♥ 14,2 k</text>
     <text x="-400" y="72" ${FONT} font-size="54" fill="#111">fais les jnoun si t'es un homme</text></g>`;
 }
+const SLEEVE = '<path d="M-55,-40 L55,-40 L70,620 L-70,620Z" fill="#141418"/><path d="M-62,-60 L62,-60 L60,-10 L-60,-10Z" fill="#e8742a"/><ellipse cx="0" cy="-95" rx="88" ry="72" fill="#b98258" stroke="#3a2010" stroke-width="5"/><path d="M-60,-120 Q0,-140 60,-120 M-64,-95 Q0,-112 64,-95 M-60,-70 Q0,-86 60,-70" stroke="#7a4a2a" stroke-width="5" fill="none"/>';
 // gros plan versement : casserole qui verse l'eau bouillante dans le siphon (ou le tube de crème)
 function versement(t, k, mode) {
   const creme = mode === 'creme';
@@ -203,17 +204,21 @@ function versement(t, k, mode) {
   s += `<ellipse cx="540" cy="1330" rx="560" ry="260" fill="url(#bacR)"/><ellipse cx="540" cy="1330" rx="470" ry="200" fill="#4a4e56"/><ellipse cx="540" cy="1360" rx="470" ry="180" fill="#2a2e34" opacity=".6"/>`;
   s += `<ellipse cx="540" cy="1360" rx="70" ry="30" fill="url(#trouR)"/>${[-1, 0, 1].map(i => `<path d="M${470 + 0},${1360 + i * 10} L610,${1360 + i * 10}" stroke="#6a6e76" stroke-width="5"/>`).join('')}`;
   if (!creme) {
-    const ang = 38 + 4 * Math.sin(t * 2);
-    s += `<g transform="translate(300,620) rotate(${f(ang)})"><rect x="-210" y="-120" width="420" height="230" rx="30" fill="url(#casL)" stroke="#1a1a1e" stroke-width="6"/><rect x="-230" y="-140" width="460" height="40" rx="18" fill="#9aa0a8" stroke="#1a1a1e" stroke-width="5"/><rect x="200" y="-30" width="260" height="44" rx="20" fill="#1a1410"/></g>`;
-    const pts = `M560,770 C590,900 560,1100 545,1350`;
-    s += `<path d="${pts}" stroke="#d8ecff" stroke-width="54" fill="none" opacity=".55" filter="url(#eaF)"/><path d="${pts}" stroke="#ffffff" stroke-width="18" fill="none" opacity=".75" stroke-dasharray="40 24" stroke-dashoffset="${f(-t * 900)}"/>`;
+    const ang = -(38 + 4 * Math.sin(t * 2)), ra = ang * Math.PI / 180;
+    s += `<g transform="translate(700,600) rotate(${f(ang)})"><rect x="-210" y="-120" width="420" height="230" rx="30" fill="url(#casL)" stroke="#1a1a1e" stroke-width="6"/><rect x="-230" y="-140" width="460" height="40" rx="18" fill="#9aa0a8" stroke="#1a1a1e" stroke-width="5"/><rect x="200" y="-30" width="300" height="44" rx="20" fill="#1a1410"/><g transform="translate(520,-8) rotate(-90)">${SLEEVE}</g></g>`;
+    const lip = [700 + (-232) * Math.cos(ra) - (-128) * Math.sin(ra), 600 + (-232) * Math.sin(ra) + (-128) * Math.cos(ra)];
+    const wob = i => Math.sin(t * 13 + i * 1.7) * 6 * i / 8;
+    const gauche = Array.from({ length: 9 }, (_, i) => `${f(lip[0] - 22 + (545 - lip[0]) * (i / 8) ** 1.6 + wob(i) + 12 * i / 8)},${f(lip[1] + (1350 - lip[1]) * i / 8)}`);
+    const droite = Array.from({ length: 9 }, (_, i) => `${f(lip[0] + 22 + (545 - lip[0]) * (i / 8) ** 1.6 + wob(i) - 12 * i / 8)},${f(lip[1] + (1350 - lip[1]) * i / 8)}`).reverse();
+    s += `<path d="M${gauche.join('L')}L${droite.join('L')}Z" fill="#cfe6f4" opacity=".85" filter="url(#eaF)"/><path d="M${gauche.join('L')}L${droite.join('L')}Z" fill="#ffffff" opacity=".35"/>`;
+    for (let i = 0; i < 6; i++) { const ph = (t * 2.2 + i / 6) % 1, yy = lip[1] + (1350 - lip[1]) * ph, xx = lip[0] + (545 - lip[0]) * ph ** 1.6 + wob(ph * 8) - 4; s += `<path d="M${f(xx)},${f(yy)} l2,${f(50 + 60 * ph)}" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/>`; }
     for (let i = 0; i < 12; i++) { const ph = (t * 1.6 + i / 12) % 1; s += `<circle cx="${f(540 + Math.cos(i * 2.4) * ph * 160)}" cy="${f(1350 - Math.sin(ph * Math.PI) * 90)}" r="${f(6 + 6 * (1 - ph))}" fill="#e8f4ff" opacity="${f(.8 * (1 - ph))}"/>`; }
     for (let i = 0; i < 9; i++) { const ph = (t * .5 + i / 9) % 1; s += `<ellipse cx="${f(540 + Math.sin(i * 1.7 + t) * 120 * ph)}" cy="${f(1300 - ph * 900)}" rx="${f(120 + ph * 220)}" ry="${f(90 + ph * 150)}" fill="#eef2f8" opacity="${f(.32 * Math.sin(ph * Math.PI))}" filter="url(#vpF)"/>`; }
   } else {
-    s += `<g transform="translate(560,780) rotate(160)"><rect x="-70" y="-260" width="140" height="300" rx="20" fill="#f4f6f8" stroke="#1a1a1e" stroke-width="5"/><rect x="-70" y="-140" width="140" height="60" fill="#e8622a"/><rect x="-70" y="-80" width="140" height="22" fill="#2a6ab8"/><text x="0" y="-100" text-anchor="middle" ${FONT} font-size="30" fill="#fff">CRÈME</text><path d="M-30,40 L30,40 L16,90 L-16,90Z" fill="#d8dadc" stroke="#1a1a1e" stroke-width="4"/></g>`;
-    const L = 560 * easeOut(k);
-    s += `<path d="M560,690 C560,${f(690 + L * .4)} 540,${f(690 + L * .8)} 545,${f(690 + L)}" stroke="#ffffff" stroke-width="34" fill="none" stroke-linecap="round"/><path d="M552,690 L552,${f(690 + L * .9)}" stroke="#d8dce4" stroke-width="6" opacity=".7"/>`;
-    if (k > .9) s += `<ellipse cx="540" cy="1350" rx="${f(90 * k01(k, .9, 1))}" ry="34" fill="#f4f6f8"/>`;
+    s += `<rect x="478" y="200" width="140" height="300" rx="20" fill="#f4f6f8" stroke="#1a1a1e" stroke-width="5"/><rect x="478" y="330" width="140" height="64" fill="#e8622a"/><rect x="478" y="394" width="140" height="22" fill="#2a6ab8"/><text x="548" y="374" text-anchor="middle" ${FONT} font-size="30" fill="#fff">CRÈME</text><path d="M518,500 L578,500 L564,550 L532,550Z" fill="#d8dadc" stroke="#1a1a1e" stroke-width="4"/><g transform="translate(548,170) rotate(180)">${SLEEVE}</g>`;
+    const L = 800 * easeOut(k), y0 = 550;
+    s += `<path d="M545,${y0} C${f(545 + 10 * Math.sin(t * 5))},${f(y0 + L * .4)} ${f(540 - 8 * Math.sin(t * 4))},${f(y0 + L * .8)} 543,${f(y0 + L)}" stroke="#f6f4ee" stroke-width="30" fill="none" stroke-linecap="round"/><path d="M537,${y0} L537,${f(y0 + L * .95)}" stroke="#ffffff" stroke-width="7" opacity=".9"/><path d="M553,${y0} L553,${f(y0 + L * .95)}" stroke="#d6d2c6" stroke-width="5" opacity=".8"/>`;
+    if (k > .85) { const q = k01(k, .85, 1); s += `<ellipse cx="540" cy="1360" rx="${f(95 * q)}" ry="${f(32 * q)}" fill="#f4f2ec"/><ellipse cx="540" cy="1345" rx="${f(60 * q)}" ry="${f(22 * q)}" fill="#fff"/><ellipse cx="545" cy="1330" rx="${f(30 * q)}" ry="${f(14 * q)}" fill="#fff"/>`; }
   }
   return s;
 }
@@ -275,7 +280,7 @@ const PLANS = [
     const bg = fond('cuisine', t, 'm', { x: .3, y: 1.4, z: .4, f: 680, cy: 860 }, { clignote: .25 }, 7);
     const m = lum('m1m', femmeBled(540, 1980, 2.3, t, { id: 6, age: 'vieille', expr: 'inquiete', parle: parle(t, 'M1'), regard: [-.2, .1] }), CHAUDI);
     const z = t > dj ? 1.14 + .04 * k01(t, dj, B('M1')) : 1.02 + k * .1;
-    return { c: bg + zoomSur(m, 540, 1000, z) + vignette(.55), fx: { secousse: t > dj && t < dj + .25 ? .35 : 0 } };
+    return { c: bg + zoomSur(m, 540, 1000, z) + vignette(.55), sousY: 1720, fx: { secousse: t > dj && t < dj + .25 ? .35 : 0 } };
   }],
   // ---- N4 → N7 : les 3 règles (chambre de nuit, salle de bain, la porte entrouverte)
   [A('N4'), t => {
@@ -298,7 +303,7 @@ const PLANS = [
   [A('N7'), t => {
     const k = k01(t, A('N7'), A('N8'));
     const cam = D.epaule({ x: 1.25, y: 1.5, z: lerp(.6, 1.0, k), f: 760, cy: 900 }, t, .3);
-    const silP = fe => yeux(lerp(fe[0].x, fe[3].x, .5), lerp(fe[0].y, fe[1].y, .55), .9, k01(t, A('N7') + .6, A('N7') + 1.1), t, 7);
+    const silP = fe => yeux(lerp(fe[0].x, fe[3].x, .5), lerp(fe[0].y, fe[1].y, .55), 1.9, k01(t, A('N7') + .6, A('N7') + 1.1), t, 7) + lueur(lerp(fe[0].x, fe[3].x, .5), lerp(fe[0].y, fe[1].y, .55), 120, '#ff6a10', .4 * k01(t, A('N7') + .6, A('N7') + 1.1));
     return { c: I.interieur('chambre', t, cam, { id: 'r3', porteOuverte: .3, silhouettePorte: silP }) + vignette(.65), ui: regle(3, 'LA MÈRE SE VENGE', 'toujours.', k01(t, A('N7'), A('N7') + .3)) };
   }],
   // ---- N8 : 03:00
@@ -309,9 +314,9 @@ const PLANS = [
   // ---- D1 → D3 : trois appels. Zeyro dort. La porte s'ouvre un peu plus à chaque fois.
   [A('D1') - .1, t => {
     const ouv = t < A('D2') ? .3 : t < A('D3') ? .5 : .75, d3 = t > A('D3');
-    const silP = fe => yeux(lerp(fe[0].x, fe[3].x, .5), lerp(fe[0].y, fe[1].y, .5), .5, d3 ? 1 : .3, t, 2);
+    const silP = fe => yeux(lerp(fe[0].x, fe[3].x, .5), lerp(fe[0].y, fe[1].y, .5), d3 ? 1.9 : 1.5, d3 ? 1 : .8, t, 2);
     if (t > A('D2') - .1 && t < A('D3') - .1) {          // contrechamp : la porte
-      const cam = D.epaule({ x: 1.25, y: 1.2, z: .7, f: 800, cy: 920 }, t, .2);
+      const cam = D.epaule({ x: 1.25, y: 1.5, z: .9, f: 760, cy: 900 }, t, .2);
       return { c: I.interieur('chambre', t, cam, { id: 'pd', porteOuverte: ouv, silhouettePorte: silP }) + vignette(.7) };
     }
     const fum = d3 ? `<g opacity="${f(k01(t, A('D3'), B('D3')))}">${lueur(980, 900, 380, '#ff6a10', .35)}</g>` : '';
@@ -341,7 +346,7 @@ const PLANS = [
     s += yeux(800, 640, 1.5, k01(k, .4, .55) * (1 - k01(k, .7, .8)), t, 5);
     s += lum('z3r', heros(500, 1820, 2.5, t, { id: 73, vue: 'buste', expr: sour ? 'soulage' : 'blase', regard: [0, 0] }), { ...SDB, teinte: [.8, .9, .88] });
     s += `<rect x="0" y="0" width="1080" height="1920" fill="#8ab0b8" opacity=".07"/><path d="M80,140 L380,140 L80,700Z" fill="#fff" opacity=".05"/></g>`;
-    s += flouG('z3d', 14, lum('z3z', heros(-80, 3000, 2.6, t, { id: 74, vue: 'dos', pose: 0, lampe: false }), { teinte: [.4, .45, .45], rim: '#c8e0d8', dx: -6 }));
+    s += flouG('z3d', 14, lum('z3z', heros(-230, 3000, 2.6, t, { id: 74, vue: 'dos', pose: 0, lampe: false }), { teinte: [.22, .25, .25], rim: '#c8e0d8', dx: -6 }));
     return { c: zoomSur(s, 540, 900, 1 + k * .1) + vignette(.6), sousY: 1500 };
   }],
   // ---- D4 : SCREAMER — elle jaillit du miroir
@@ -388,7 +393,7 @@ const PLANS = [
     const bi = W('Z5', 'biafine'), k = k01(t, bi, bi + .2);
     const bg = fond('sdb', t, 'z5', { x: .1, y: 1.5, z: .5, f: 700, cy: 800 }, {}, 9);
     const z = zeyB('z5', t, { pid: 77, expr: 'determine', parle: parle(t, 'Z5'), regard: [.6, -.2] }, SDB);
-    const tube = `<g transform="translate(900,1500) rotate(-18) scale(${f(1 + .25 * (1 - easeOut(k)))})"><rect x="-70" y="-260" width="140" height="300" rx="20" fill="#f4f6f8" stroke="#1a1a1e" stroke-width="6"/><rect x="-70" y="-150" width="140" height="64" fill="#e8622a"/><rect x="-70" y="-86" width="140" height="22" fill="#2a6ab8"/><text x="0" y="-106" text-anchor="middle" ${FONT} font-size="30" fill="#fff">CRÈME</text><path d="M-30,40 L30,40 L16,90 L-16,90Z" fill="#d8dadc" stroke="#1a1a1e" stroke-width="4"/></g>`;
+    const tube = `<g transform="translate(880,1430) rotate(-14) scale(${f(1 + .25 * (1 - easeOut(k)))})"><rect x="-70" y="-260" width="140" height="300" rx="20" fill="#f4f6f8" stroke="#1a1a1e" stroke-width="6"/><rect x="-70" y="-150" width="140" height="64" fill="#e8622a"/><rect x="-70" y="-86" width="140" height="22" fill="#2a6ab8"/><text x="0" y="-106" text-anchor="middle" ${FONT} font-size="30" fill="#fff">CRÈME</text><path d="M-30,40 L30,40 L16,90 L-16,90Z" fill="#d8dadc" stroke="#1a1a1e" stroke-width="4"/><g transform="translate(0,75)">${SLEEVE}</g></g>`;
     const etinc = t > bi ? [0, 1, 2, 3, 4, 5].map(i => { const a = i / 6 * Math.PI * 2, r = 160 + 60 * k; return `<path d="M${f(840 + Math.cos(a) * r)},${f(1080 + Math.sin(a) * r)} l${f(Math.cos(a) * 50)},${f(Math.sin(a) * 50)}" stroke="#ffd040" stroke-width="10" stroke-linecap="round" opacity="${f(1 - k01(t, bi + .3, bi + .8))}"/>`; }).join('') : '';
     const main = C.main('z5h', 760, 1330, 210, 30, { peau: '#c99a6a', bord: '#3a2010', t, pli: .9, cote: -1 });
     return { c: zoomSur(bg + z + tube + etinc, 640, 1100, t > bi ? 1.12 : 1) + vignette(.5) };
@@ -417,7 +422,7 @@ const PLANS = [
   // ---- N12 : ralenti héroïque : Zeyro et la djinniya calmée, la lumière revient
   [A('N12'), t => {
     const k = k01(t, A('N12'), B('N12'));
-    const cam = { x: lerp(.35, .1, k), y: 1.3, z: lerp(.3, .55, k), f: 720, cy: 900 };
+    const cam = { x: lerp(.35, .1, k), y: 1.3, z: lerp(.3, .55, k), f: 720, cy: 900, focus: 1.7, ouverture: .25 };
     const acteurs = [ZEY({ X: -.45, Z: 1.9, rendu: (x, y, s2) => heros(x, y, s2, t, { id: 80, vue: 'pied', expr: 'blase', poches: true, regard: [.6, -.3], lampe: false }) }),
       { X: .45, Z: 2.3, hauteur: 1.85, refPx: 884, eclairage: false, rendu: (x, y, s2) => djinniya(x, y, s2, t, { id: 81, vue: 'pied', doux: 1, colere: .1 }) }];
     return { c: I.interieur('sdb', t, cam, { id: 's4', acteurs, lumiere: lerp(.4, 1.1, k) }) + lueur(540, 700, 500, '#ffd8a0', .2 * k) + vignette(.55) };
@@ -438,19 +443,19 @@ const PLANS = [
     const dx = W('N13', 'deux'), cm = W('N13', 'commente');
     const c = ecranVS(t, A('N13'), { id: 'vf', z: t < dx ? 1 : 2, l: 1, slam: dx, slamSur: 'z', perdant: 'l', nom: 'LES JNOUN', origine: 'LÉGENDE DU MAGHREB',
       monstre: (tt, perd) => djinniya(640, 2150, 2.2, tt, { id: 93, vue: 'buste', doux: perd ? 1 : 0, colere: perd ? .1 : .8, mains: perd ? false : 'griffes', open: perd ? 0 : .3 }) });
-    return { c, ui: t > cm ? bouton(t, k01(t, cm, cm + .25), 1610) : '', sansSous: t > cm, sousY: 1630, fx: { flash: t > dx && t < dx + 2 / 30 ? .8 : 0, chroma: t > dx ? 10 * (1 - k01(t, dx, dx + .4)) : 0 } };
+    return { c, ui: t > cm ? bouton(t, k01(t, cm, cm + .25), 1430) : '', sansSous: t > cm, sousY: 1630, fx: { flash: t > dx && t < dx + 2 / 30 ? .8 : 0, chroma: t > dx ? 10 * (1 - k01(t, dx, dx + .4)) : 0 } };
   }],
   // ---- D7 / Z8 : post-générique — Lyon, le robinet s'ouvre tout seul, des yeux partout
   [B('N13') + .3, t => {
     const t0 = B('N13') + .3, k = k01(t, t0, DUR);
-    const lbl = t < t0 + 1.4 ? `<g opacity="${f(1 - k01(t, t0 + 1.1, t0 + 1.4))}"><text x="540" y="300" text-anchor="middle" ${FONT} font-size="60" fill="#fff" stroke="#000" stroke-width="10" paint-order="stroke">PENDANT CE TEMPS… À LYON</text></g>` : '';
-    const famille = Array.from({ length: 9 }, (_, i) => yeux(120 + hash(i, 41) * 840, 260 + hash(i, 42) * 1200, .5 + hash(i, 43) * .6, k01(t, A('D7') + i * .25, A('D7') + i * .25 + .3), t, i)).join('');
+    const lbl = t < t0 + 1.4 ? `<g opacity="${f(1 - k01(t, t0 + 1.1, t0 + 1.4))}"><text x="540" y="330" text-anchor="middle" ${FONT} font-size="54" fill="#fff" stroke="#000" stroke-width="10" paint-order="stroke">PENDANT CE TEMPS…</text><text x="540" y="430" text-anchor="middle" ${FONT} font-size="110" fill="#ff3030" stroke="#000" stroke-width="12" paint-order="stroke">À LYON</text></g>` : '';
+    const famille = Array.from({ length: 9 }, (_, i) => yeux(120 + hash(i, 41) * 840, 520 + hash(i, 42) * 1000, .8 + hash(i, 43) * .7, k01(t, A('D7') + i * .25, A('D7') + i * .25 + .3), t, i)).join('');
     if (t < A('Z8') - .1) {
       const cam = D.epaule({ x: -.6, y: 1.5, z: lerp(.2, 1.2, easeInOut(k01(t, t0, A('Z8')))), f: 720, cy: 900 }, t, .3);
-      return { c: I.interieur('lyon', t, cam, { id: 'ly', robinet: k01(t, t0 + .8, t0 + 1.2) }) + famille + vignette(.6), ui: lbl };
+      return { c: I.interieur('lyon', t, cam, { id: 'ly', lumiere: .55, robinet: k01(t, t0 + .8, t0 + 1.2) }) + famille + vignette(.5), ui: lbl };
     }
-    const bg = fond('lyon', t, 'ly2', { x: 0, y: 1.6, z: .6, f: 700, cy: 800 }, { robinet: 1 }, 8);
-    return { c: bg + famille + zeyB('z8', t, { pid: 84, expr: 'blase', parle: parle(t, 'Z8'), regard: [-.4, -.2] }, LUNE) + vignette(.55) };
+    const bg = fond('lyon', t, 'ly2', { x: 0, y: 1.6, z: .6, f: 700, cy: 800 }, { robinet: 1, lumiere: .55 }, 8);
+    return { c: bg + famille + zeyB('z8', t, { pid: 84, expr: 'blase', parle: parle(t, 'Z8'), regard: [-.4, -.2] }, { teinte: [.9, .86, .9], rim: '#ffb070', dx: 8 }) + vignette(.55) };
   }],
 ];
 
