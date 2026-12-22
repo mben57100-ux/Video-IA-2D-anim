@@ -60,17 +60,19 @@ def prepare(H, projet):
     """Retourne la chronologie : plans [{nom, debut, duree, mots, audio}] et la piste voix."""
     os.makedirs(projet, exist_ok=True); plans = []; T = 0.; piste = []; music = []; tau = 0.; suite = False
     for p in H.PLANS:
-        t = p.get("avant", .08); ms = []; plage = []
+        t = p.get("avant", .08); ms = []; plage = []; amp = {}
         for r in p.get("repliques", []):
             if "duree" in r:                 # passage chanté : la musique remplace la voix
                 q = r.get("qui", "chanson"); G = r.get("temps") or [m[1] for m in mots(r["texte"], np.ones(int(r["duree"] * SR), np.float32))]
                 W = r["texte"].split(" "); F = list(G[1:]) + [r["duree"]]
                 ms += [dict(m=w, a=t + a, b=t + b, qui=q) for w, a, b in zip(W, G, F)]; plage.append((q, t, t + r["duree"])); t += r["duree"]; continue
-            f = [q for e in ("mp3", "wav", "m4a") for q in glob.glob(f"{projet}/voix/{r['id']}.{e}")]
+            f = [q for e in ("mp3", "wav", "m4a") for q in glob.glob(f"{projet}/voix/{r.get('fichier', r['id'])}.{e}")]
             if f: V = getattr(H, "VITESSE", {}); x = lire(f[0], V.get(r.get("qui", "narrateur"), V.get("autres", 1.)))   # sans changer le timbre
             elif "PIPER_DIR" in os.environ: x = provisoire(r.get("dire", r["texte"]), r.get("voix", "homme"))
             else: raise SystemExit(f"Voix manquante : {projet}/voix/{r['id']}.mp3")
             x = nettoie(x); qui = r.get("qui", "narrateur")
+            e = enveloppe(x, 1 / H.FPS); e = np.clip(e / (np.percentile(e, 92) + 1e-6), 0, 1); q = amp.setdefault(qui, []); i0 = int(round(t * H.FPS)); q += [0.] * (i0 + len(e) - len(q))
+            for i, v in enumerate(e): q[i0 + i] = round(float(v), 2)      # ouverture de la bouche, image par image
             for m, a, b in mots(r["texte"], x): ms.append(dict(m=m, a=t + a, b=t + b, qui=qui))
             plage.append((qui, t, t + len(x) / SR)); piste.append((T + t, x)); t += len(x) / SR + r.get("pause", .06)
         d = round((max(t + p.get("apres", .1), p.get("min", 0))) * H.FPS) / H.FPS
@@ -81,7 +83,7 @@ def prepare(H, projet):
             if p.get("depuis"): tau = 0.
             music.append((T, d, deb, tau, p["musique"], ch)); zero = deb - tau + H.MUSIQUE["temps0"]; tau += d - deb; suite = True
         else: suite = False; zero = 0.
-        plans.append(dict(nom=p["nom"], beat0=zero, debut=T, duree=d, mots=ms, parle=plage)); T += d
+        plans.append(dict(nom=p["nom"], beat0=zero, debut=T, duree=d, mots=ms, parle=plage, amp=amp)); T += d
     y = np.zeros(int(T * SR) + SR // 10, np.float32)
     for a, x in piste: i = int(a * SR); n = min(len(x), len(y) - i); y[i:i + n] += x[:n]
     if music:                                # boucle calée sur les temps, volume lissé

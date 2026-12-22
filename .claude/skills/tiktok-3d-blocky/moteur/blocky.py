@@ -221,6 +221,14 @@ def pose(nom, t, ph=0.):
     elif nom == "six_sept":            # geste « 6 7 » : mains qui se soupèsent ; foule synchro (sans ph)
         k = max(-1, min(1, 1.5 * math.cos(w * (t - TEMPS0) * BPM / 120))); P.update(bg=(24+16*k, 8), bd=(24-16*k, 8), cg=68+26*k, cd=68-26*k,
                  bu=(0, k*4, 0), te=(0, -k*7, 0), z=abs(s(w*(t-TEMPS0)*BPM/120))*.05, gg=8, gd=8, jg=(4, 5), jd=(4, 5))
+    elif nom == "telephone":           # main droite à l'oreille
+        k = s(w * b * .7); P.update(bd=(122 + 2*k, -9), cd=112, bg=(20 + 5*k, 10), cg=48 + 8*k, te=(2 + 2*k, -7, 4*k), bu=(0, 2*k, 0))
+    elif nom == "front":               # main gauche sur le front, téléphone à droite
+        k = s(w * b * .5); P.update(bd=(122, -9), cd=112, bg=(112 + 2*k, -30), cg=88, te=(9 + 2*k, -5, 0))
+    elif nom == "leve": P.update(bd=(172, 6), cd=6 + 6*s(w*b*2), bg=(4, 7))
+    elif nom == "menton": P.update(bd=(48, -26), cd=112, bg=(40, -22), cg=70, te=(6, 5, 0))
+    elif nom == "hanches": P.update(bg=(-14, 40), bd=(-14, 40), cg=62, cd=62, bu=(-3, 0, 0))
+    elif nom == "barreaux": P.update(bg=(76, -4), bd=(76, -4), cg=34, cd=34)
     elif nom == "tient": P.update(bg=(38+resp*2, -4), bd=(38+resp*2, -4), cg=52, cd=52)      # porte un objet devant lui
     elif nom == "mange": P.update(bg=(62, -14), bd=(62, -14), cg=88+6*s(w*b*2.5), cd=88+6*s(w*b*2.5), te=(6+4*s(w*b*2.5), 0, 0))
     elif nom == "couche": P.update(bg=(3, 5), bd=(3, 5), chute=-90)
@@ -355,6 +363,9 @@ class Perso:
             ep.rotation_euler = (-R(b[0]), -sg * R(b[1]), 0); co.rotation_euler = (-R(k), sg * R(84) * cr, 0)
         for (ha, ge, sg), j, k in zip(s.jambes, (P["jg"], P["jd"]), (P["gg"], P["gd"])):
             ha.rotation_euler = (-R(j[0]), -sg * R(j[1]), 0); ge.rotation_euler = (R(k), 0, 0)
+        s._mimique(t)
+
+    def _mimique(s, t):
         m = [v for a, v in s.mines if a <= t][-1]
         if any(a <= t < b for a, b in s.parle_quand) and int(t * 8 + s.ph) % 2: m = {"rire": "sourire", "choc": "neutre"}.get(m, "parle")
         elif m in ("neutre", "sourire") and (t + s.ph) % 2.7 < .12: m = "clin"
@@ -510,7 +521,17 @@ def fige():
     """Réunit tout le décor déjà posé en un seul maillage : à appeler avant de créer les personnages."""
     import numpy as np
     sc = bpy.context.scene; bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get()
-    L = [o for o in sc.objects if o.type in ("MESH", "FONT") and o.visible_shadow and o.material_slots and not o.material_slots[0].material.name.startswith("sol")]
+    L = [o for o in sc.objects if o.type in ("MESH", "FONT") and o.visible_shadow and len(o.material_slots) == 1 and not o.material_slots[0].material.name.startswith("sol")]
+    return _fusion(L, dg)
+
+def soude(pivot):
+    """Réunit en un maillage tout ce qui est accroché à un pivot (hors autres pivots) : moins d'objets à animer."""
+    bpy.context.view_layer.update(); L = [o for o in pivot.children if o.type in ("MESH", "FONT") and o.visible_shadow]
+    if len(L) > 1: _fusion(L, bpy.context.evaluated_depsgraph_get(), pivot)
+
+def _fusion(L, dg, pivot=None):
+    import numpy as np
+    inv = np.array(pivot.matrix_world.inverted(), np.float32) if pivot else np.eye(4, dtype=np.float32)
     def lit(me):
         V, F, C = len(me.vertices), len(me.polygons), len(me.loops)
         g = lambda col, att, n, t: (lambda a: (col.foreach_get(att, a), a)[1])(np.empty(n, t))
@@ -521,7 +542,7 @@ def fige():
     for o in L:
         if o.type == "MESH": d = cache.get(o.data.name) or cache.setdefault(o.data.name, lit(o.data))
         else: e = o.evaluated_get(dg); d = lit(e.to_mesh()); e.to_mesh_clear()
-        M = np.array(o.matrix_world, np.float32); m = o.material_slots[0].material; k = mats.setdefault(m, len(mats))
+        M = inv @ np.array(o.matrix_world, np.float32); m = o.material_slots[0].material; k = mats.setdefault(m, len(mats))
         P.append((d[0] @ M[:3, :3].T + M[:3, 3], d[1] + nv, d[2], d[3], d[4] + nv, np.full(len(d[2]), k, np.int32))); nv += len(d[0])
     co, li, lt, sm, sh, mi = (np.concatenate(x) for x in zip(*P))
     me = bpy.data.meshes.new("decor"); me.vertices.add(len(co)); me.vertices.foreach_set("co", co.ravel()); me.loops.add(len(li)); me.loops.foreach_set("vertex_index", li)
@@ -530,7 +551,7 @@ def fige():
     n = len(co); E = np.empty(2 * len(me.edges), np.int32); me.edges.foreach_get("vertices", E); E = np.sort(E.reshape(-1, 2), 1).astype(np.int64); sh = np.sort(sh, 1).astype(np.int64)
     me.edges.foreach_set("use_edge_sharp", np.isin(E[:, 0] * n + E[:, 1], sh[:, 0] * n + sh[:, 1]))
     for m in mats: me.materials.append(m)
-    _link(bpy.data.objects.new("decor", me))
+    _link(bpy.data.objects.new("decor", me), pivot)
     bpy.data.batch_remove(L)
     return len(L), len(lt)
 
@@ -638,14 +659,19 @@ def ambiance(nom):
     b1.inputs[0].default_value = rgb(amb); b1.inputs[1].default_value = fa
     lk(lp.outputs["Is Camera Ray"], mx.inputs[0]); lk(b1.outputs[0], mx.inputs[1]); lk(b2.outputs[0], mx.inputs[2]); lk(mx.outputs[0], out.inputs[0])
 
+def contre_jour(force=1.6, c="#cfe4ff", az=155, el=28):
+    """Lumière arrière : liseré clair qui détache les personnages du décor."""
+    L = bpy.data.lights.new("contre", "SUN"); L.color = rgb(c)[:3]; L.energy = force; L.angle = math.radians(6)
+    _link(bpy.data.objects.new("contre", L), rot=(math.radians(90 - el), 0, math.radians(az)))
+
 def lampe(loc, force=120, c="#ffd9a0", r=.6):
     L = bpy.data.lights.new("l", "POINT"); L.color = rgb(c)[:3]; L.energy = force; L.shadow_soft_size = r
     return _link(bpy.data.objects.new("l", L), loc=loc)
 
 class Camera:
     """cam = Camera([(t, (pos), (cible), focale), ...], secousse=[(t0, force, durée)])"""
-    def __init__(s, cles, secousse=(), lineaire=False):
-        s.k, s.sec, s.lin = cles, secousse, lineaire
+    def __init__(s, cles, secousse=(), lineaire=False, flou=None):
+        s.k, s.sec, s.lin, s.flou = cles, secousse, lineaire, flou     # flou = ouverture (petit nombre : fond plus flou)
         d = bpy.data.cameras.new("cam"); d.clip_end = 400; d.sensor_fit = "VERTICAL"; d.sensor_height = 36
         s.o = _link(bpy.data.objects.new("cam", d)); bpy.context.scene.camera = s.o
     def anim(s, t):
@@ -659,6 +685,7 @@ class Camera:
             if t0 <= t < t0 + du:
                 q = fo * (1 - (t - t0) / du); d = Vector((math.sin(t * 71), 0, math.sin(t * 93 + 1))) * q; p += d; c += d * .6
         s.o.location = p; s.o.rotation_euler = (c - p).to_track_quat("-Z", "Y").to_euler(); s.o.data.lens = f
+        if s.flou: q = s.o.data.dof; q.use_dof = True; q.focus_distance = (c - p).length; q.aperture_fstop = s.flou
 
 class Plan:
     """Un plan = une scène + une durée. Tout objet ayant .anim(t) est animé."""
@@ -668,11 +695,12 @@ class Plan:
             for q in (o if isinstance(o, (list, tuple)) else [o]): q.anim(t)
         if s.libre: s.libre(t)
 
-def reglages(w=720, h=1280, ech=5):
+def reglages(w=720, h=1280, ech=5, fin=False):
     sc = bpy.context.scene; r = sc.render; r.engine = "CYCLES"; c = sc.cycles
     c.device = "CPU"; c.samples = ech; c.use_adaptive_sampling = True; c.adaptive_threshold = .05
     c.use_denoising = True; c.denoiser = "OPENIMAGEDENOISE"; c.denoising_prefilter = "FAST"
     c.denoising_quality = "FAST"; c.max_bounces = 2; c.diffuse_bounces = 1; c.glossy_bounces = 1; c.transparent_max_bounces = 6; c.caustics_reflective = c.caustics_refractive = False
+    if fin: c.denoising_quality = "HIGH"; c.pixel_filter_type = "BLACKMAN_HARRIS"; c.filter_width = 1.15; c.use_light_tree = False      # plus net, et 30 % plus rapide avec peu de lampes
     c.sample_clamp_indirect = 3; r.use_persistent_data = True
     r.resolution_x, r.resolution_y, r.resolution_percentage = w, h, 100
     sc.view_settings.view_transform = "Standard"; sc.view_settings.look = "None"

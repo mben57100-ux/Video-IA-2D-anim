@@ -25,7 +25,7 @@ if mode in ("apercu", "rendu"):
         N = round(p["duree"] * H.FPS); dos = f"{proj}/images/{p['nom']}"; os.makedirs(dos, exist_ok=True)
         L = ([int(N * float(x)) for x in os.environ["INSTANTS"].split(",")] if "INSTANTS" in os.environ else [int(N * .4), int(N * .92)]) if mode == "apercu" else [i for i in range(N) if not os.path.exists(f"{dos}/{i:04d}.png")]
         if not L: continue
-        random.seed(p["nom"]); B.reset(); B.reglages(*((288, 512, 4) if mode == "apercu" else (*getattr(H, "RESOLUTION", (576, 1024)), getattr(H, "ECHANTILLONS", 4))))
+        random.seed(p["nom"]); B.reset(); B.reglages(*((288, 512, 4) if mode == "apercu" else (*getattr(H, "RESOLUTION", (576, 1024)), getattr(H, "ECHANTILLONS", 4))), fin=getattr(H, "FIN", False))
         B.BPM = getattr(H, 'MUSIQUE', {}).get('bpm', 144.); B.TEMPS0 = p.get('beat0', 0.); P = d["scene"](p, lambda s, x=0.: mot(p, s, x)); t0 = time.time()
         for i in L:
             P.anim(i / H.FPS); f = f"{proj}/_a_{p['nom']}_{i}.png" if mode == "apercu" else f"{dos}/{i:04d}.png"
@@ -35,7 +35,7 @@ if mode in ("apercu", "rendu"):
         from PIL import Image
         n = len(vign); c = min(6, n); S = Image.new("RGB", (c * 288, -(-n // c) * 512))
         for k, (p, i, f) in enumerate(vign):
-            im = Image.open(f).convert("RGB").resize((montage.W, montage.H)); im = montage.ImageEnhance.Contrast(montage.ImageEnhance.Color(im).enhance(1.22)).enhance(1.07); t = i / H.FPS; d = H.PLANS[plans.index(p)]
+            im = Image.open(f).convert("RGB").resize((montage.W, montage.H)); im = montage.ImageEnhance.Contrast(montage.ImageEnhance.Color(im).enhance(getattr(H, "SATURATION", 1.22))).enhance(1.07); t = i / H.FPS; d = H.PLANS[plans.index(p)]
             for o in d.get("incrustations", lambda p: [])(p): montage.incrustation(im, o, t)
             montage.sous_titres(im, montage.groupes(p["mots"]), t, d.get("y_st", getattr(H, "Y_SOUS_TITRES", 1235))); S.paste(im.resize((288, 512)), (k % c * 288, k // c * 512)); os.remove(f)
         S.save(f"{proj}/apercu.png")

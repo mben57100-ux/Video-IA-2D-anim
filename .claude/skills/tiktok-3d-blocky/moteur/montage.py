@@ -36,7 +36,7 @@ def sous_titres(im, G, t, y):
     g = None
     for q in G:
         if q[0]["a"] <= t: g = q
-    if not g: return
+    if not g or t > G[-1][-1]["b"] + .9: return
     act = max([i for i, m in enumerate(g) if m["a"] <= t] or [0]); u = t - g[0]["a"]; v = t - g[act]["a"]
     ims = [image_texte(m["m"], 106, "#ffee00" if i == act else "#ffffff", 13) for i, m in enumerate(g)]
     k = [1.1 + .09 * math.sin(math.pi * min(1, v / .16)) if i == act else 1. for i in range(len(g))]
@@ -54,7 +54,7 @@ def incrustation(im, o, t):
     if k == "titre": colle(im, image_texte(s, o.get("taille", 130), o.get("couleur", "#ffd21a"), 16), W / 2, o.get("y", 420), z * min(1, 980 / image_texte(s, o.get("taille", 130), o.get("couleur", "#ffd21a"), 16).width), o.get("rot", 3))
     elif k in ("etiquette", "chrono", "nom", "tampon", "jour"):
         if k == "chrono": s = "%02d:%05.2f" % divmod(max(0, o.get("de", 0) + u * o.get("vitesse", 1)), 60)
-        t_ = dict(etiquette=46, chrono=74, nom=58, tampon=120, jour=110)[k]; f = police(t_); a, b, c, d = f.getbbox(s); w, h = c - a + 56, t_ + 44
+        t_ = dict(etiquette=72, chrono=74, nom=58, tampon=120, jour=110)[k]; f = police(t_); a, b, c, d = f.getbbox(s); w, h = c - a + 56, t_ + 44
         if k == "jour": w = max(w, 230); h = 250
         sous = o.get("sous") if k == "nom" else None
         c1 = Image.new("RGBA", (w + 12, h + 12), (0, 0, 0, 0)); dr = ImageDraw.Draw(c1); R = (6, 6, w + 5, h + 5)
@@ -88,6 +88,24 @@ def bruit(nom):
     if nom == "ding": t = n(.9); return .28 * sum(np.sin(2 * np.pi * f * t) / (i + 1) for i, f in enumerate((1320, 2640, 3960))) * np.exp(-t * 5)
     if nom == "tampon": t = n(.25); return .8 * np.sin(2 * np.pi * 85 * t) * np.exp(-t * 20) + .3 * R.normal(size=len(t)) * np.exp(-t * 60)
     if nom == "criquets": t = n(1.4); return .07 * np.sin(2 * np.pi * 4300 * t) * (np.sin(2 * np.pi * 27 * t) > 0) * (np.sin(2 * np.pi * 2.2 * t) > 0)
+    if nom == "sonnerie":                    # vieux téléphone : deux timbres battus
+        t = n(1.1); return .13 * (np.sin(2 * np.pi * 1180 * t) + .7 * np.sin(2 * np.pi * 1490 * t) + .3 * np.sin(2 * np.pi * 2960 * t)) * (.55 + .45 * np.sign(np.sin(2 * np.pi * 22 * t))) * np.minimum(1, (1.1 - t) * 6)
+    if nom == "vibreur": t = n(.35); return .3 * np.sin(2 * np.pi * 145 * t) * (.6 + .4 * np.sin(2 * np.pi * 31 * t)) * np.sin(np.pi * t / .35) ** .5
+    if nom == "toc":
+        y = np.zeros(int(SR * .5))
+        for a in (0, .15, .3): t = n(.12); i = int(a * SR); y[i:i + len(t)] += .75 * np.sin(2 * np.pi * (190 * t - 300 * t * t)) * np.exp(-t * 45) + .2 * R.normal(size=len(t)) * np.exp(-t * 160)
+        return y
+    if nom == "marteau":
+        y = np.zeros(int(SR * .6))
+        for a in (0, .24): t = n(.3); i = int(a * SR); y[i:i + len(t)] += .85 * np.sin(2 * np.pi * 260 * t) * np.exp(-t * 32) + .3 * R.normal(size=len(t)) * np.exp(-t * 110)
+        return y
+    if nom == "coeur":
+        y = np.zeros(int(SR * 3.4))
+        for k in range(5):
+            for d, g in ((0, 1), (.19, .7)): t = n(.22); i = int((k * .64 + d) * SR); y[i:i + len(t)] += .75 * g * np.sin(2 * np.pi * (62 * t - 40 * t * t)) * np.exp(-t * 17)
+        return y
+    if nom == "sirene": t = n(1.3); f = np.where((t * 1.7) % 1 < .5, 435., 580.); return .12 * np.sin(2 * np.pi * np.cumsum(f) / SR) * np.minimum(1, t * 10) * np.minimum(1, (1.3 - t) * 3)
+    if nom == "grille": t = n(.9); return .5 * sum(np.sin(2 * np.pi * f * t) * np.exp(-t * d) for f, d in ((210, 9), (547, 6), (1213, 8), (2390, 12))) * .5 + .35 * R.normal(size=len(t)) * np.exp(-t * 45)
     raise ValueError(nom)
 
 def fond_musical(style, duree):
@@ -130,9 +148,10 @@ def monte(H_, projet, plans, sortie):
         for i in range(round(p["duree"] * fps)):
             f = f"{projet}/images/{p['nom']}/{i:04d}.png"
             im = Image.open(f).convert("RGB").resize((W, H), Image.LANCZOS); t = i / fps
+            if getattr(H_, "FIN", False): im = im.filter(ImageFilter.UnsharpMask(1.6, 70, 2))
             lum = im.resize((W // 6, H // 6)).point(lambda v: max(0, v - 205) * 3).filter(ImageFilter.GaussianBlur(9)).resize((W, H))   # halo
             im = Image.fromarray(np.minimum(255, np.asarray(im).astype("uint16") + np.asarray(lum) // 5).astype("uint8")); im.paste(noir, (0, 0), vig)
-            im = ImageEnhance.Contrast(ImageEnhance.Color(im).enhance(1.22)).enhance(1.07)
+            im = ImageEnhance.Contrast(ImageEnhance.Color(im).enhance(getattr(H_, "SATURATION", 1.22))).enhance(1.07)
             for o in inc: incrustation(im, o, t)
             sous_titres(im, G, t + .03, d.get("y_st", getattr(H_, "Y_SOUS_TITRES", 1235))); ff.stdin.write(im.tobytes())
     ff.stdin.close(); ff.wait()

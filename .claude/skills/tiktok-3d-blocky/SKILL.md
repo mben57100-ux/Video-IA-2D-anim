@@ -63,3 +63,12 @@ Rester sur **Cycles CPU** : sans carte graphique, EEVEE a mis 54 s pour une imag
 - Ouverture type : plongée depuis le ciel, `cam(p, ((0, -30, 46), (0, 5, 0)), (fin proche), 24, 36)` avec le son `plongee` ; en remettre une aux changements de lieu.
 - `VITESSE = dict(narrateur=1.22, autres=1.1)` accélère les voix sans changer le timbre. Changer la vitesse change le minutage : refaire tout le rendu.
 - Contrôler les mouvements de caméra : `INSTANTS=0,.15,.35,.9 python3 faire.py … apercu PLAN`.
+
+## 8. Personnages v2 et qualité haute (à utiliser par défaut)
+- `from acteur import *` : `Acteur(tenue=…, cheveux=…, chapeau=…, moustache=…, telephone=…)` et `passants(positions, graine)`. Mêmes méthodes que `Perso`, plus `levres(p, "qui")` (bouche calée sur la voix), `regarde`, `tourne`. Listes : voir `acteur.py` (MINES, tenues, coiffures, chapeaux).
+- `from decors import *` : `ville`, `banque`, `hopital`, `cimetiere`. Boulangerie, tribunal, classe, cellule, jardin de nains, espace : `histoires/greg/histoire.py`.
+- En tête d'histoire : `RESOLUTION = (720, 1280); FIN = True; SATURATION = 1.13`. `Camera(…, flou=.7)` : fond flou ; `contre_jour()` : liseré lumineux.
+- Coût : environ 7 à 8 s par image, soit à peu près 3 h pour 60 s de vidéo.
+- Un son récurrent = un fichier par variante (bébé, mort, chien, foule) fait avec `asetrate`/`atempo`.
+- Plans sans narration (lieu écrit en étiquette + son récurrent) : excellents pour le rythme et la durée.
+- Boucle : dernier plan au même cadre que l'accroche, qui prend alors son sens.
