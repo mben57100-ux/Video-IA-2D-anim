@@ -25,7 +25,7 @@ if mode in ("apercu", "rendu"):
         N = round(p["duree"] * H.FPS); dos = f"{proj}/images/{p['nom']}"; os.makedirs(dos, exist_ok=True)
         L = [int(N * .4), int(N * .92)] if mode == "apercu" else [i for i in range(N) if not os.path.exists(f"{dos}/{i:04d}.png")]
         if not L: continue
-        random.seed(p["nom"]); B.reset(); B.reglages(*((288, 512, 4) if mode == "apercu" else (*getattr(H, "RESOLUTION", (720, 1280)), getattr(H, "ECHANTILLONS", 5))))
+        random.seed(p["nom"]); B.reset(); B.reglages(*((288, 512, 4) if mode == "apercu" else (*getattr(H, "RESOLUTION", (576, 1024)), getattr(H, "ECHANTILLONS", 4))))
         B.BPM = getattr(H, 'MUSIQUE', {}).get('bpm', 144.); B.TEMPS0 = p.get('beat0', 0.); P = d["scene"](p, lambda s, x=0.: mot(p, s, x)); t0 = time.time()
         for i in L:
             P.anim(i / H.FPS); f = f"{proj}/_a_{p['nom']}_{i}.png" if mode == "apercu" else f"{dos}/{i:04d}.png"
