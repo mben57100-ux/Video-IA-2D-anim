@@ -46,6 +46,20 @@ def sous_titres(im, G, t, y):
     for i in ims: P.append(x + i.width * z / 2); x += (i.width + esp) * z
     for j in sorted(range(len(g)), key=lambda j: j == act): colle(im, ims[j], P[j], y, z * k[j])
 
+def sous_titres_simples(im, ms, t, y, taille=92):
+    """Un seul mot à la fois, blanc, sans contour ni ponctuation, ombre douce."""
+    m = next((q for q in reversed(ms) if q["a"] <= t), None)
+    if not m or t > m["b"] + .9: return
+    s = m["m"].strip(" ?!,.…:;«»\u00a0"); k = ("simple", s, taille)
+    if not s: return
+    if k not in _t:
+        f = police(taille, "Poppins-Bold.ttf"); L = int(f.getlength(s)) + 80; o = Image.new("L", (L, taille * 2), 0)
+        ImageDraw.Draw(o).text((L / 2, taille + 4), s, font=f, fill=255, anchor="mm", stroke_width=3)
+        o = o.filter(ImageFilter.GaussianBlur(7)).point(lambda v: min(235, int(v * 1.5)))
+        c = Image.new("RGBA", o.size, (0, 0, 0, 0)); c.putalpha(o)
+        h = Image.new("RGBA", o.size, (255, 255, 255, 0)); ImageDraw.Draw(h).text((L / 2, taille), s, font=f, fill="#fff", anchor="mm"); _t[k] = Image.alpha_composite(c, h)
+    i = _t[k]; colle(im, i, W / 2, y, min(1, 980 / i.width))
+
 def incrustation(im, o, t):
     """types : titre, etiquette, tampon, jour, chrono, nom"""
     u = t - o["a"]
@@ -129,6 +143,18 @@ def fond_musical(style, duree):
         if k > 0: y[j:j + k] += (.09 if i % 2 else .04) * np.diff(R.normal(size=k + 1)) * np.exp(-np.arange(k) / 420)
     y = y[:int(duree * SR)]; m = min(len(y) // 3, int(.12 * SR)); y[-m:] *= np.linspace(1, 0, m); return y / np.sqrt((y ** 2).mean())
 
+def _image(n):
+    H_, vig, T = _ctx; f, t, ms, inc, d = T[n]
+    im = Image.open(f).convert("RGB").resize((W, H), Image.LANCZOS)
+    if getattr(H_, "FIN", False): im = im.filter(ImageFilter.UnsharpMask(1.6, 70, 2))
+    lum = im.resize((W // 6, H // 6)).point(lambda v: max(0, v - 205) * 3).filter(ImageFilter.GaussianBlur(9)).resize((W, H))   # halo
+    im = Image.fromarray(np.minimum(255, np.asarray(im).astype("uint16") + np.asarray(lum) // 5).astype("uint8")); im.paste(Image.new("RGB", (W, H), "black"), (0, 0), vig)
+    im = ImageEnhance.Contrast(ImageEnhance.Color(im).enhance(getattr(H_, "SATURATION", 1.22))).enhance(1.07)
+    for o in inc: incrustation(im, o, t)
+    if getattr(H_, "STYLE_SOUS_TITRES", "jaune") == "simple": sous_titres_simples(im, ms, t + .03, d.get("y_st", getattr(H_, "Y_SOUS_TITRES", 1190)))
+    else: sous_titres(im, groupes(ms), t + .03, d.get("y_st", getattr(H_, "Y_SOUS_TITRES", 1235)))
+    return im.tobytes()
+
 def monte(H_, projet, plans, sortie):
     y = np.load(f"{projet}/voix.npy").astype(np.float64); fps = H_.FPS
     for p, d in zip(plans, H_.PLANS):
@@ -143,16 +169,14 @@ def monte(H_, projet, plans, sortie):
     noir = Image.new("RGB", (W, H), "black")
     ff = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(fps), "-i", "-", "-i", f"{projet}/son.wav",
         "-af", ("loudnorm=I=-14:TP=-1.5:LRA=9," if np.abs(y).max() > .01 else "") + "aresample=44100", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", sortie], stdin=subprocess.PIPE)
+    import multiprocessing as mp
+    global _ctx; T = []
     for p, d in zip(plans, H_.PLANS):
-        G = groupes([m for m in p["mots"] if m["m"].strip(" ?!,.…\u00a0").lower() not in getattr(H_, "SANS_SOUS_TITRE", ())]); inc = d.get("incrustations", lambda p: [])(p)
-        for i in range(round(p["duree"] * fps)):
-            f = f"{projet}/images/{p['nom']}/{i:04d}.png"
-            im = Image.open(f).convert("RGB").resize((W, H), Image.LANCZOS); t = i / fps
-            if getattr(H_, "FIN", False): im = im.filter(ImageFilter.UnsharpMask(1.6, 70, 2))
-            lum = im.resize((W // 6, H // 6)).point(lambda v: max(0, v - 205) * 3).filter(ImageFilter.GaussianBlur(9)).resize((W, H))   # halo
-            im = Image.fromarray(np.minimum(255, np.asarray(im).astype("uint16") + np.asarray(lum) // 5).astype("uint8")); im.paste(noir, (0, 0), vig)
-            im = ImageEnhance.Contrast(ImageEnhance.Color(im).enhance(getattr(H_, "SATURATION", 1.22))).enhance(1.07)
-            for o in inc: incrustation(im, o, t)
-            sous_titres(im, G, t + .03, d.get("y_st", getattr(H_, "Y_SOUS_TITRES", 1235))); ff.stdin.write(im.tobytes())
+        ms = [m for m in p["mots"] if m["m"].strip(" ?!,.…\u00a0").lower() not in getattr(H_, "SANS_SOUS_TITRE", ())]
+        inc = d.get("incrustations", lambda p: [])(p)
+        T += [(f"{projet}/images/{p['nom']}/{i:04d}.png", i / fps, ms, inc, d) for i in range(round(p["duree"] * fps))]
+    _ctx = (H_, vig, T)
+    with mp.get_context("fork").Pool(os.cpu_count()) as pool:      # images composées en parallèle, écrites dans l'ordre
+        for o in pool.imap(_image, range(len(T)), chunksize=4): ff.stdin.write(o)
     ff.stdin.close(); ff.wait()
     if ff.returncode: raise SystemExit("ffmpeg a échoué")

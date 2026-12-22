@@ -72,3 +72,4 @@ Rester sur **Cycles CPU** : sans carte graphique, EEVEE a mis 54 s pour une imag
 - Un son récurrent = un fichier par variante (bébé, mort, chien, foule) fait avec `asetrate`/`atempo`.
 - Plans sans narration (lieu écrit en étiquette + son récurrent) : excellents pour le rythme et la durée.
 - Boucle : dernier plan au même cadre que l'accroche, qui prend alors son sens.
+- Sous-titres : préférence de l'utilisateur = `STYLE_SOUS_TITRES = "simple"` (un mot blanc à la fois, Poppins, sans contour ni ponctuation). `SANS_SOUS_TITRE = ("mot",)` : mots dits mais jamais écrits.
