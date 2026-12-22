@@ -79,7 +79,7 @@ def boite(dim, m, loc=(0, 0, 0), rot=(0, 0, 0), parent=None, r=.06):
         bmesh.ops.scale(bm, vec=dim, verts=bm.verts)
         rr = min(r, min(dim) * .45)
         if rr > .002:
-            bmesh.ops.bevel(bm, geom=bm.edges[:], offset=rr, segments=3, profile=.5, affect="EDGES")
+            bmesh.ops.bevel(bm, geom=bm.edges[:], offset=rr, segments=1 if rr <= .03 else 3, profile=.5, affect="EDGES")
         for f in bm.faces: f.smooth = True
         me = bpy.data.meshes.new("b"); bm.to_mesh(me); bm.free()
         me.set_sharp_from_angle(angle=math.radians(40)); _mesh[k] = me
@@ -318,6 +318,7 @@ class Perso:
         if not st: return
         if st == "casquette": boite((.74, .7, .26), c, (0, .02, .7), parent=H, r=.1); boite((.6, .34, .07), c, (0, -.46, .62), parent=H, r=.03)
         elif st == "bonnet": boite((.76, .7, .3), c, (0, .02, .74), parent=H, r=.12); boite((.8, .74, .14), "#f4f4f4", (0, .02, .6), parent=H, r=.05); boule(.13, "#f4f4f4", (0, .02, .97), H)
+        elif st == "calot": boite((.78, .72, .34), c, (0, .02, .72), parent=H, r=.13); boite((.8, .74, .1), c, (0, .02, .58), parent=H, r=.03)
         elif st == "chapeau": cone(.52, .52, .06, c, (0, .02, .62), parent=H); cone(.35, .32, .32, c, (0, .02, .65), parent=H); cone(.36, .36, .07, "#111111", (0, .02, .69), parent=H)
         elif st == "couronne":
             cone(.36, .39, .18, "#f2b81c", (0, .02, .62), parent=H)
@@ -374,51 +375,164 @@ def foule(positions, palette=HAUTS, graine=1, **kw):
 # ------------------------------------------------------------------ décors
 def sol(c="#5cc21f", taille=220): return boite((taille, taille, .1), mat(c, .8) if isinstance(c, str) else c, (0, 0, -.05), r=0)
 def place_ronde(r, m, loc=(0, 0, 0)): return cone(r, r, .04, m, loc, n=96)
-def paves(c1="#efc9a0", c2="#e2b486", joint="#bf9468", taille=1.): return mat_damier(c1, c2, taille, True, joint)
+def paves(c1="#eec3a2", c2="#e0ab8c", joint="#b98268", taille=1.7): return mat_damier(c1, c2, taille, True, joint)
+
 def parquet(): return mat_damier("#c98a4e", "#b87a40", 1.6, True, "#8c5527")
 
-def montagnes(n=9, dist=75, c=("#4f9a3c", "#5fae48", "#3f8838"), graine=3, neige=False):
+def montagnes(n=11, dist=78, c=("#3f9a35", "#52ad42", "#318a35"), graine=3, neige=False, nuages=True):
     R = random.Random(graine)
     for i in range(n):
-        a = math.pi * (.12 + .76 * i / (n - 1)); h = R.uniform(11, 24)
-        x, y = dist * math.cos(a), dist * math.sin(a) + R.uniform(-6, 6)
-        cone(h * .8, 0, h, mat(R.choice(c), .9), (x, y, -.5), (0, 0, R.random() * 2), n=5)
-        if neige: cone(h * .3, 0, h * .375, mat("#ffffff", .8), (x, y, h * .63 - .5), n=5)
+        a = math.pi * (.08 + .84 * i / (n - 1)); h = R.uniform(14, 27); x, y = dist * math.cos(a), dist * math.sin(a) + R.uniform(-6, 6); rz = R.random() * 2
+        cone(h * .8, 0, h, mat(R.choice(c), .9), (x, y, -.5), (0, 0, rz), n=5)
+        if neige or h > 22: cone(h * .8 * .29, 0, h * .29, mat("#ffffff", .8), (x, y, h * .742 - .5), (0, 0, rz), n=5)
+    if nuages:
+        for i in range(7):
+            x, y, z = -52 + i * 17 + R.uniform(-4, 4), 88, R.uniform(27, 44)
+            for dx, r in ((-3.6, 2.), (-1.2, 3.), (1.8, 2.6), (4.2, 1.7)): boule(r, mat("#ffffff", .9, .35), (x + dx, y, z + r * .35)).scale = (1.25, .6, .8)
 
 def arbre(x, y, h=1., c="#3fae2a"):
-    p = vide(loc=(x, y, 0)); p.scale = [h] * 3
-    boite((.42, .42, 2.2), "#8a5a34", (0, 0, 1.1), parent=p)
-    boite((2.5, 2.3, .85), c, (0, 0, 2.5), parent=p, r=.18); boite((1.7, 1.6, .75), c, (.1, 0, 3.2), parent=p, r=.18)
+    p = vide(loc=(x, y, 0)); p.scale = [h] * 3; k = rgb(c); f = lambda q: "#%02x%02x%02x" % tuple(int(255 * min(1, (v * q)) ** (1 / 2.2)) for v in k[:3])
+    cone(.3, .2, 2.4, "#7d4c2a", (0, 0, 0), parent=p, n=10)
+    for dx, dy, dz, r, q in ((0, 0, 3.3, 1.25, 1), (-.85, -.1, 2.75, .85, .8), (.85, .1, 2.8, .9, .85), (.1, -.75, 2.65, .8, .9), (.1, .1, 4.2, .85, 1.2)): boite((r * 1.9, r * 1.8, r * 1.5), f(q), (dx, dy, dz), (0, 0, dx), p, .3 * r)
 
-def maison(x, y, rot=0, l=5., h=4.4, p=4., mur="#f2c14e", toit="#c4392b", volets="#1f6fd6", porte="#7a3f1d", enseigne=None,
-           col_enseigne="#1f3fae", allume=False, store=None, etages=2):
-    """Façade vers -Y avant rotation."""
-    o = vide(loc=(x, y, 0), rot=(0, 0, math.radians(rot)))
-    boite((l, p, h), mur, (0, 0, h / 2), parent=o, r=.05)
-    a, H = p / 2 + .5, 1.9; k = ("toit", l, p)
-    if k not in _mesh:
-        L = l / 2 + .45; me = bpy.data.meshes.new("toit")
-        me.from_pydata([(-L, -a, 0), (L, -a, 0), (L, a, 0), (-L, a, 0), (-L, 0, H), (L, 0, H)], [], [(0, 1, 5, 4), (2, 3, 4, 5), (1, 2, 5), (3, 0, 4), (3, 2, 1, 0)]); _mesh[k] = me
-    _obj(_mesh[k], toit, o, (0, 0, h), (0, 0, 0))
-    f = -p / 2; vit = mat("#ffd978", .4, 2.2) if allume else mat("#a9dcf5", .15)
-    boite((1.05, .14, 1.9), porte, (0, f, .95), parent=o); boule(.07, "#f2c94c", (.36, f - .1, .95), o)
-    n = max(2, int(l // 2.2)); et = [h * .77] if h > 3.4 else []
-    for z in et + [1.55]:
-        if z == 1.55 and store: continue
+FLEURS = ["#ff4f7b", "#ffd21a", "#ffffff", "#ff7a2a", "#b45cff"]
+def fenetre(o, x, f, z, l=.95, h=1.2, volets="#1f6fd6", allume=True, fleurs=True, graine=0):
+    """Fenêtre à croisillons, volets à lamelles et jardinière, sur une façade en y=f."""
+    boite((l + .2, .12, h + .2), "#fffaf0", (x, f, z), parent=o, r=.03)
+    boite((l, .14, h), mat("#ffdc6e", .35, 1.1) if allume else mat("#9fdcf7", .12), (x, f - .01, z), parent=o, r=.02)
+    boite((.06, .17, h), "#fffaf0", (x, f - .01, z), parent=o, r=.01); boite((l, .17, .06), "#fffaf0", (x, f - .01, z + h * .12), parent=o, r=.01)
+    if volets:
+        for sx in (-1, 1):
+            X = x + sx * (l / 2 + .33); boite((.42, .1, h + .16), volets, (X, f - .04, z), parent=o, r=.02)
+            for i in range(5): boite((.31, .06, .1), volets, (X, f - .1, z - h * .4 + i * h * .2), (-.5, 0, 0), o, .01)
+    if fleurs:
+        R = random.Random(graine); boite((l + .5, .34, .24), "#8a4f28", (x, f - .2, z - h / 2 - .2), parent=o, r=.03); boite((l + .4, .26, .1), "#2f9a34", (x, f - .2, z - h / 2 - .06), parent=o, r=.04)
+        for i in range(5): boite((.17, .17, .17), R.choice(FLEURS), (x - l / 2 + l * i / 4, f - .22 - .05 * (i % 2), z - h / 2 + .05 + .05 * (i % 2)), (.3, .2, i), o, .05)
+
+def _toit(o, l, p, h, H, c, deb=.4):
+    """Toit à deux pans, pignon en façade, rangs de tuiles."""
+    L = l / 2 + deb; pente = math.atan2(H, l / 2); lon = L / math.cos(pente); k = rgb(c); c2 = "#%02x%02x%02x" % tuple(int(255 * (v * .72) ** (1 / 2.2)) for v in k[:3])
+    for sx in (-1, 1):
+        n = 6
         for i in range(n):
-            wx = -l / 2 + l * (i + .5) / n
-            if z == 1.55 and abs(wx) < 1.1: wx += math.copysign(.45, wx or 1)
-            boite((.9, .1, 1.05), "#fbfbf6", (wx, f, z), parent=o, r=.03); boite((.74, .12, .89), vit, (wx, f - .01, z), parent=o, r=.02)
-            boite((.05, .15, .89), "#fbfbf6", (wx, f - .01, z), parent=o, r=.01)
-            if volets and l / n > 1.7:
-                for sx in (-.62, .62): boite((.3, .1, 1.1), volets, (wx + sx, f - .02, z), parent=o, r=.03)
+            d = lon * (i + .5) / n
+            boite((lon / n + .1, p + 2 * deb, .15), c if i % 2 else c2, (sx * d * math.cos(pente), 0, h + H - d * math.sin(pente) + .1), (0, sx * (pente + .06), 0), o, .035)
+    boite((.34, p + 2 * deb + .1, .2), c2, (0, 0, h + H + .16), parent=o)
+
+def maison(x, y, rot=0, l=5., h=5., p=5., mur="#f2c14e", toit="#c4392b", volets="#1f6fd6", porte="#7a3f1d", enseigne=None,
+           col_enseigne="#1f3fae", allume=True, store=None, etages=2):
+    """Maison à pignon, façade vers -Y avant rotation."""
+    o = vide(loc=(x, y, 0), rot=(0, 0, math.radians(rot))); f = -p / 2; g = int(abs(x * 7 + y * 3)); H = l * .42; bl = "#fffaf0"
+    boite((l, p, h), mur, (0, 0, h / 2), parent=o, r=.03); boite((l + .14, p + .14, .4), "#b9aa98", (0, 0, .2), parent=o, r=.04)
+    k = ("pignon", l, p)
+    if k not in _mesh:
+        me = bpy.data.meshes.new("pignon"); a, b = l / 2, p / 2
+        me.from_pydata([(-a, -b, 0), (a, -b, 0), (0, -b, H), (-a, b, 0), (a, b, 0), (0, b, H)], [], [(0, 1, 2), (4, 3, 5), (0, 2, 5, 3), (1, 4, 5, 2), (0, 3, 4, 1)]); _mesh[k] = me
+    _obj(_mesh[k], mur, o, (0, 0, h), (0, 0, 0)); _toit(o, l, p, h, H, toit)
+    boite((l + .1, .1, .16), bl, (0, f - .02, h), parent=o, r=.02)
+    for sx in (-1, 1): boite((.2, .1, h), bl, (sx * (l / 2 - .07), f - .02, h / 2), parent=o, r=.02)
+    cone(.42, .42, .1, bl, (0, f + .02, h + H * .38), (math.pi / 2, 0, 0), o); cone(.31, .31, .14, mat("#ffdc6e", .35, 1.1), (0, f + .02, h + H * .38), (math.pi / 2, 0, 0), o)
+    boite((.6, .6, 1.5), "#a5533a", (l * .27, p * .2, h + H * .75), parent=o); boite((.74, .74, .18), "#7a3b28", (l * .27, p * .2, h + H * .75 + .75), parent=o)
+    # porte
+    boite((1.45, .14, 2.35), bl, (0, f, 1.17), parent=o, r=.03); boite((1.15, .18, 2.15), porte, (0, f - .01, 1.12), parent=o, r=.03)
+    for zz in (.65, 1.55): boite((.78, .2, .62), porte, (0, f - .025, zz), parent=o, r=.05)
+    boule(.07, "#f2c94c", (.42, f - .15, 1.1), o); boite((1.7, .7, .18), "#cfc3b2", (0, f - .35, .09), parent=o, r=.03)
+    if not store: boite((1.9, .75, .12), toit, (0, f - .35, 2.55), (.3, 0, 0), o, .03)
+    zh = h - 1.15; n = 2 if l < 6.5 else 3
+    for i in range(n):
+        wx = -l / 2 + l * (i + .5) / n
+        if not enseigne or h > 5.6: fenetre(o, wx, f, zh, volets=volets, allume=allume or (g + i) % 3 > 0, graine=g + i)
+        elif True: fenetre(o, wx, f, h - .78, .8, .8, volets=None, allume=True, fleurs=False)
+        if store and abs(wx) > .8:
+            boite((l / n - .75, .14, 1.45), bl, (wx * 1.12, f, 1.25), parent=o, r=.03); boite((l / n - .93, .17, 1.27), mat("#ffe9a8", .15, .9), (wx * 1.12, f - .01, 1.25), parent=o, r=.02)
+        elif abs(wx) > .8 and l >= 4.6: fenetre(o, wx * 1.1, f, 1.6, .75, 1., volets=None, allume=True, graine=g + i + 5)
+    for sx in (-1, 1):                       # côtés visibles depuis la rue
+        s2 = vide(o, rot=(0, 0, sx * math.pi / 2))
+        for yy in (-p * .22, p * .24): fenetre(s2, yy, -l / 2, zh, .85, 1.1, volets=volets, allume=True, graine=g)
     if store:
-        N = int(l / .45)
-        for i in range(N): boite((l / N, 1., .08), store if i % 2 else "#fbfbf6", (-l/2 + l*(i+.5)/N, f - .42, 2.15), (math.radians(24), 0, 0), o, .02)
+        N = int(l / .5)
+        for i in range(N):
+            c = store if i % 2 else "#fffaf0"; X = -l / 2 + l * (i + .5) / N
+            boite((l / N, 1.25, .08), c, (X, f - .52, 2.6), (math.radians(26), 0, 0), o, .01); cone(l / N / 2, l / N / 2, .07, c, (X, f - 1.07, 2.3), (math.pi / 2, 0, 0), o, 12)
     if enseigne:
-        boite((l * .8, .16, .72), col_enseigne, (0, f - .08, 2.75), parent=o, r=.05)
-        texte(enseigne, .46, "#ffffff", (0, f - .18, 2.75), parent=o, largeur=l * .72)
+        zz = 3.35 if store else 3.1
+        boite((l * .9, .2, .86), "#ffd21a", (0, f - .1, zz), parent=o, r=.06); boite((l * .9 - .14, .24, .72), col_enseigne, (0, f - .11, zz), parent=o, r=.05); texte(enseigne, .56, "#ffffff", (0, f - .25, zz), parent=o, largeur=l * .78)
     return o
+
+def mairie(x, y):
+    o = vide(loc=(x, y, 0)); mur = "#fff0d2"; bl = "#fffaf0"; f = -2.6
+    boite((9.6, 5.2, 6), mur, (0, 0, 3), parent=o, r=.04); boite((10.2, 5.8, .5), "#c9bca8", (0, 0, .25), parent=o)
+    for i in range(3): boite((4.6 - i * .5, .6, .2), "#ded2bd", (0, f - 1.6 + i * .5, .1 + i * .18), parent=o, r=.02)
+    for sx in (-1.9, -.95, .95, 1.9): cone(.24, .2, 3.6, bl, (sx, f - .7, .5), parent=o, n=20); boite((.6, .6, .2), bl, (sx, f - .7, 4.05), parent=o); boite((.6, .6, .2), bl, (sx, f - .7, .55), parent=o)
+    boite((4.9, 1.5, .3), bl, (0, f - .5, 4.3), parent=o)
+    for i in range(11): boite((.09, .09, .6), "#f2b81c", (-2.25 + i * .45, f - 1.15, 4.75), parent=o, r=.01)
+    boite((4.7, .12, .1), "#f2b81c", (0, f - 1.15, 5.08), parent=o)
+    boite((1.5, .16, 2.5), bl, (0, f, 1.75), parent=o); boite((1.2, .2, 2.3), "#1f3fae", (0, f - .01, 1.65), parent=o); boite((.05, .24, 2.3), "#16307f", (0, f - .01, 1.65), parent=o, r=.01)
+    for i, wx in enumerate((-3.7, -2.7, 2.7, 3.7)):
+        if i in (0, 3): fenetre(o, wx, f, 1.9, .9, 1.3, "#1f4fb8", graine=i)
+        fenetre(o, (-3.6, -1.6, 1.6, 3.6)[i], f, 5., .85, 1.1, "#1f4fb8" if i in (0, 3) else None, graine=i)
+    _toit(o, 9.6, 5.2, 6, 2.6, "#1f4fb8"); k = ("pignonM",)
+    if k not in _mesh:
+        me = bpy.data.meshes.new("pm"); me.from_pydata([(-4.8, -2.6, 0), (4.8, -2.6, 0), (0, -2.6, 2.6), (-4.8, 2.6, 0), (4.8, 2.6, 0), (0, 2.6, 2.6)], [], [(0, 1, 2), (4, 3, 5), (0, 2, 5, 3), (1, 4, 5, 2)]); _mesh[k] = me
+    _obj(_mesh[k], mur, o, (0, 0, 6), (0, 0, 0)); boite((9.7, .2, .24), bl, (0, f - .03, 6), parent=o)
+    cone(.72, .72, .14, "#1f3fae", (0, f + .02, 7.1), (math.pi / 2, 0, 0), o); cone(.6, .6, .18, "#ffffff", (0, f + .02, 7.1), (math.pi / 2, 0, 0), o)
+    boite((.07, .06, .42), "#17171c", (0, f - .19, 7.26), parent=o, r=.01); boite((.32, .06, .07), "#17171c", (.13, f - .19, 7.1), parent=o, r=.01)
+    boite((2.9, .2, .72), "#1f3fae", (0, f - 1.25, 4.3), parent=o); texte("MAIRIE", .56, "#ffffff", (0, f - 1.37, 4.3), parent=o)
+    for sx in (-2.9, 2.9):
+        cone(.05, .05, 2.2, "#d8d8dc", (sx, f - .3, 3.2), (.5, 0, 0), o)
+        for i, c in enumerate(("#1f3fae", "#ffffff", "#d8202c")): boite((.36, .05, .8), c, (sx - .36 + i * .36, f - 1.35, 4.75), parent=o, r=.01)
+    return o
+
+def arche(txt, y, l=9., z=5.4, c="#d8202c"):
+    for sx in (-1, 1): boite((.42, .42, z + 1), c, (sx * l / 2, y, (z + 1) / 2)); boite((.8, .8, .5), "#fffaf0", (sx * l / 2, y, .25)); boule(.32, "#ffd21a", (sx * l / 2, y, z + 1.25))
+    boite((l + .4, .3, 1.35), "#ffd21a", (0, y, z + .3)); boite((l + .1, .36, 1.1), c, (0, y, z + .3)); texte(txt, .85, "#fff3c9", (0, y - .21, z + .3), largeur=l * .86)
+    for sx in (-1, 1):
+        for i, k in enumerate(("#ff4f7b", "#25b7f0", "#ffd21a")): b = boule(.36, k, (sx * (l / 2 + .15) + (i - 1) * .42, y - .35, z - .55 - .3 * (i % 2))); b.scale = (1, 1, 1.2)
+
+def jardiniere(x, y, l=2., rot=0, graine=0):
+    o = vide(loc=(x, y, 0), rot=(0, 0, math.radians(rot))); R = random.Random(graine); boite((l, .75, .5), "#8a4f28", (0, 0, .25), parent=o); boite((l - .15, .6, .12), "#4a2a16", (0, 0, .5), parent=o, r=.02)
+    for i in range(int(l * 3.5)):
+        X = -l / 2 + .2 + (l - .4) * i / (l * 3.5 - 1); Y = .17 * (-1) ** i; h = R.uniform(.3, .5); boite((.06, .06, h), "#2f9a34", (X, Y, .5 + h / 2), parent=o, r=.01); boite((.22, .22, .2), FLEURS[(i + graine) % 5], (X, Y, .55 + h), (0, 0, i), o, .07)
+
+def etagere(x, y, l=3., h=3.6, graine=0, rot=0):
+    """Bibliothèque pleine de livres colorés."""
+    o = vide(loc=(x, y, 0), rot=(0, 0, math.radians(rot))); R = random.Random(graine); boite((l, .5, h), "#7a4524", (0, .1, h / 2), parent=o); n = int(h / .9)
+    for j in range(n):
+        z = .12 + j * (h - .1) / n; boite((l, .62, .1), "#8f5530", (0, 0, z), parent=o, r=.02); X = -l / 2 + .12
+        while X < l / 2 - .3:
+            w, k = R.uniform(.13, .24), R.uniform(.48, .68); boite((w, .3, k), R.choice(HAUTS), (X + w / 2, -.16, z + .05 + k / 2), parent=o, r=.015); X += w + .015
+
+def plante(x, y, e=1.):
+    o = vide(loc=(x, y, 0)); o.scale = [e] * 3; cone(.3, .42, .65, "#d8693a", (0, 0, 0), parent=o)
+    for i in range(9): a = i * 2.4; boite((.24, .08, 1.15), "#2f9a34" if i % 2 else "#45b548", (.25 * math.cos(a), .25 * math.sin(a), 1.15), (.45 * math.sin(a), .45 * math.cos(a), a), o, .04)
+
+def fige():
+    """Réunit tout le décor déjà posé en un seul maillage : à appeler avant de créer les personnages."""
+    import numpy as np
+    sc = bpy.context.scene; bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get()
+    L = [o for o in sc.objects if o.type in ("MESH", "FONT") and o.visible_shadow and o.material_slots and not o.material_slots[0].material.name.startswith("sol")]
+    def lit(me):
+        V, F, C = len(me.vertices), len(me.polygons), len(me.loops)
+        g = lambda col, att, n, t: (lambda a: (col.foreach_get(att, a), a)[1])(np.empty(n, t))
+        sh = me.attributes.get("sharp_edge"); e = g(me.edges, "vertices", 2 * len(me.edges), np.int32); q = g(me.edges, "use_edge_sharp", len(me.edges), bool)
+        return (g(me.vertices, "co", 3 * V, np.float32).reshape(-1, 3), g(me.loops, "vertex_index", C, np.int32), g(me.polygons, "loop_total", F, np.int32),
+                g(me.polygons, "use_smooth", F, bool), e.reshape(-1, 2)[q])
+    cache, mats, P = {}, {}, []; nv = 0
+    for o in L:
+        if o.type == "MESH": d = cache.get(o.data.name) or cache.setdefault(o.data.name, lit(o.data))
+        else: e = o.evaluated_get(dg); d = lit(e.to_mesh()); e.to_mesh_clear()
+        M = np.array(o.matrix_world, np.float32); m = o.material_slots[0].material; k = mats.setdefault(m, len(mats))
+        P.append((d[0] @ M[:3, :3].T + M[:3, 3], d[1] + nv, d[2], d[3], d[4] + nv, np.full(len(d[2]), k, np.int32))); nv += len(d[0])
+    co, li, lt, sm, sh, mi = (np.concatenate(x) for x in zip(*P))
+    me = bpy.data.meshes.new("decor"); me.vertices.add(len(co)); me.vertices.foreach_set("co", co.ravel()); me.loops.add(len(li)); me.loops.foreach_set("vertex_index", li)
+    me.polygons.add(len(lt)); me.polygons.foreach_set("loop_start", np.concatenate([[0], np.cumsum(lt)[:-1]]).astype(np.int32))
+    me.polygons.foreach_set("material_index", mi); me.polygons.foreach_set("use_smooth", sm); me.update(calc_edges=True)
+    n = len(co); E = np.empty(2 * len(me.edges), np.int32); me.edges.foreach_get("vertices", E); E = np.sort(E.reshape(-1, 2), 1).astype(np.int64); sh = np.sort(sh, 1).astype(np.int64)
+    me.edges.foreach_set("use_edge_sharp", np.isin(E[:, 0] * n + E[:, 1], sh[:, 0] * n + sh[:, 1]))
+    for m in mats: me.materials.append(m)
+    _link(bpy.data.objects.new("decor", me))
+    bpy.data.batch_remove(L)
+    return len(L), len(lt)
 
 def panneau(x, y, lignes, l=4., h=2.6, z=1.2, rot=0, fond="#fff6e0", bord="#c4242c", pieds="#7a4a28"):
     """lignes = [(texte, taille, couleur)]"""
@@ -430,7 +544,9 @@ def panneau(x, y, lignes, l=4., h=2.6, z=1.2, rot=0, fond="#fff6e0", bord="#c424
     return o
 
 def lampadaire(x, y, allume=False):
-    cone(.09, .07, 3.6, "#1b1b20", (x, y, 0)); boule(.32, mat("#fff2c4", .3, 14) if allume else mat("#fffdf2", .3), (x, y, 3.8))
+    cone(.26, .2, .4, "#1b1b20", (x, y, 0)); cone(.09, .07, 3.9, "#1b1b20", (x, y, 0)); boite((.62, .62, .1), "#1b1b20", (x, y, 3.9)); boite((.46, .46, .62), mat("#ffdf8a", .3, 9 if allume else 1.6), (x, y, 4.25), r=.05)
+    cone(.46, .1, .32, "#1b1b20", (x, y, 4.56), (0, 0, math.pi / 4), n=4)
+    for sx in (-1, 1): boule(.24, "#ff6f9d" if sx < 0 else "#ffd21a", (x + sx * .3, y - .05, 2.9)); boule(.2, "#2f9a34", (x + sx * .14, y, 2.8))
 
 def fanions(a, b, n=12, creux=.8):
     A, B = Vector(a), Vector(b); ang = math.atan2(B.y - A.y, B.x - A.x)
@@ -504,8 +620,8 @@ class Particules:
 
 # ------------------------------------------------------------------ lumière / caméra / rendu
 AMBIANCES = {  # soleil (couleur, force, élévation, azimut), ciel haut, ciel bas, ambiance
-    "jour":      ("#fff0d2", 4.2, 48, -38, "#0c6ce0", "#8cc9f5", "#bfdcff", .55),
-    "couchant":  ("#ff9a4a", 3.8, 20, -55, "#4a3aa0", "#ffa35c", "#c79ad0", .42),
+    "jour":      ("#ffe9c0", 4.5, 46, -40, "#0560e6", "#5db4fa", "#a9ccff", .42),
+    "couchant":  ("#ffa050", 4.6, 34, -30, "#4a3aa0", "#ffa35c", "#c79ad0", .62),
     "nuit":      ("#7f9cff", 1.0, 50, 35, "#070b30", "#24307c", "#4358b8", .32),
     "gris":      ("#dfe6ee", 2.4, 60, -20, "#77828e", "#b9c0c6", "#c3ccd6", .85),
     "interieur": ("#ffe6bd", 1.6, 52, -28, "#bfe8ff", "#bfe8ff", "#ffe3c0", .75),

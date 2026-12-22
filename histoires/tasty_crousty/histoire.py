@@ -10,26 +10,47 @@ SAMI = dict(haut="#f2b81c", bas="#2356c9", cheveux="court", col_cheveux="#1d120c
 MAIRE = dict(peau=PEAUX[0], haut="#20294d", bas="#20294d", chaussures="#111114", col_cheveux="#9a9aa2", echarpe=True, lunettes="rondes", ph=.9)
 VOLEUR = dict(peau=PEAUX[0], haut="#26262c", bas="#17171b", chaussures="#555560", cheveux="court", col_cheveux="#15100d", chapeau="bonnet", col_chapeau="#101013", ph=.5)
 MOMO = dict(peau=PEAUX[2], haut="#fafafa", bas="#7a4a28", chapeau="toque", col_cheveux="#1d120c", ph=.1)
-DOC = dict(peau=PEAUX[3], haut="#2fa88f", bas="#2fa88f", chapeau="bonnet", col_chapeau="#24897a", lunettes="rondes", ph=.7)
+DOC = dict(peau=PEAUX[3], haut="#2fa88f", bas="#2fa88f", chapeau="calot", col_chapeau="#24897a", lunettes="rondes", ph=.7)
 CURE = dict(peau=PEAUX[0], haut="#17171b", bas="#17171b", chaussures="#111111", cheveux="chauve", col_cheveux="#b0b0b5", robe=True, ph=.4)
 
 # ---------------------------------------------------------------- décors
+MURS = [("#f58bb0", "#c2185b", "#ffffff", "#d8202c"), ("#ffab2e", "#d8432a", "#fff3d8", "#7b2fb0"), ("#b57be6", "#6a2aa8", "#ffe9a8", "#c2185b"), ("#2fb7ae", "#17607f", "#ffd21a", "#1f4fb8"),
+        ("#ff7d5c", "#a8281f", "#fff3d8", "#1f7a4d"), ("#58b4f0", "#1f4fb8", "#ffffff", "#e0632a"), ("#ffd34d", "#e0632a", "#2f9a5a", "#a8281f")]
 def ville(mood="jour"):
-    ambiance(mood); sol(); montagnes(); place_ronde(11, paves(), (0, 3, 0)); al = mood in ("nuit", "couchant")
-    maison(-9.5, 12, 22, mur="#f2c14e", toit="#d2452e", enseigne="CHEZ MOMO", col_enseigne="#b5342a", store="#d8342c", allume=al)
-    maison(-3.6, 16, 5, mur="#f7a6b8", toit="#8a3fc4", volets="#ffffff", porte="#c4392b", allume=al)
-    maison(3.6, 16, -5, l=6, h=5, mur="#fbf1dc", toit="#1f4fb8", volets=None, enseigne="MAIRIE", porte="#1f3fae", allume=al)
-    maison(10, 12, -22, l=5.6, mur="#fff3e0", toit="#d8202c", volets=None, enseigne="TASTY CROUSTY", col_enseigne="#d8202c", store="#f07a1c", allume=al)
-    maison(-14, 5, 60, mur="#f07a1c", toit="#a8321f", volets="#fff3d8", allume=al); maison(14.5, 5, -60, mur="#b58ae0", toit="#5a2a94", volets="#fff3d8", allume=al)
-    for x, y, c in ((-7, 18, "#3fae2a"), (7.6, 18, "#e97aa6"), (-12, 0, "#e97aa6"), (12, -1, "#3fae2a")): arbre(x, y, 1, c)
-    for x in (-6, 6): lampadaire(x, 8.5, al)
-    fanions((-7, 9.5, 5), (0, 11, 5.2)); fanions((0, 11, 5.2), (7, 9.5, 5))
+    ambiance(mood); sol("#4fb81f"); montagnes(nuages=mood == "jour"); boite((44, 46, .06), paves(), (0, 2, 0), r=0); al = mood != "jour"
+    boite((44.6, 46.6, .04), "#d9c7b0", (0, 2, 0), r=0)
+    mairie(0, 16.5).scale = (.82, .82, .9); fontaine(0, 10.6)
+    maison(-6.7, 13.4, 24, l=5.8, h=5.4, mur="#ffc83a", toit="#d2452e", porte="#8a3a1c", enseigne="CHEZ MOMO", col_enseigne="#b5342a", store="#d8342c")
+    t = maison(6.7, 13.4, -24, l=5.8, h=5.4, mur="#fff0dc", toit="#d8202c", porte="#d8202c", volets=None, enseigne="TASTY CROUSTY", col_enseigne="#d8202c", store="#f07a1c"); tasty(t, (0, -2.2, 6.1), 1.7)
+    for i, y in enumerate((7.6, 2.2, -3.2, -8.6)):
+        for sx in (-1, 1):
+            m, r, v, d = MURS[(i * 2 + (sx > 0)) % 7]; maison(sx * 10.9, y, -sx * 90, l=5.1, h=5 + (i + (sx > 0)) % 2 * .7, mur=m, toit=r, volets=v, porte=d)
+    for x, y, c in ((-5.6, 19.5, "#3fae2a"), (5.8, 19.5, "#3fae2a"), (-10.8, 13, "#ff86b3"), (10.8, 13, "#ff86b3")): arbre(x, y, 1, c)
+    for x in (-7, 7):
+        for y in (5.6, -1, -7): lampadaire(x, y, al)
+        for y, g in ((2.4, 1), (-4, 3)): jardiniere(x, y, 2.2, 90, g)
+    arche("CROUSTYVILLE", 7.6)
+    fanions((-8.4, 10.3, 6), (8.4, 10.3, 6), 20, .9)
+    fanions((-8.4, 5.6, 4.6), (-4.6, 7.4, 5.9), 6, .4); fanions((4.6, 7.4, 5.9), (8.4, 5.6, 4.6), 6, .4); fige()
 def banque(mood="interieur", signe=True):
-    ambiance(mood); piece(11, 9, 6, mur="#dfe6ee", sol_mat=mat_damier("#f3efe4", "#b9c4d4", 1.1), fenetre=False)
-    if signe: boite((6.4, .2, .95), "#1f3fae", (0, 4.3, 4.75)); texte("BANQUE", .75, "#ffd21a", (0, 4.17, 4.75))
-    cone(1.25, 1.25, .25, "#8f9aa8", (0, 4.4, 2.1), (math.pi / 2, 0, 0)); cone(.95, .95, .3, "#aeb8c4", (0, 4.4, 2.1), (math.pi / 2, 0, 0)); cone(.3, .3, .5, "#f2b81c", (0, 4.4, 2.1), (math.pi / 2, 0, 0))
-    for x in (-3.7, 3.7): boite((2.6, .9, 1.35), "#8a4f28", (x, 2.9, .67)); boite((2.8, 1.1, .1), "#f3efe4", (x, 2.9, 1.4))
-    lampe((0, -1, 5.4), 260)
+    ambiance(mood); piece(12, 9, 6.4, mur="#e9d3a4", sol_mat=mat_damier("#fff6e2", "#c98a4e", 1.1), fenetre=False); bl = "#fffaf0"; F = 4.3
+    boite((12, .14, 1.5), "#7a3f22", (0, F, .75), r=.01); boite((12, .2, .14), "#f2b81c", (0, F - .03, 1.55), r=.02); boite((12, .5, .35), bl, (0, F, 6.05)); boite((12, .56, .1), "#f2b81c", (0, F, 5.82), r=.02)
+    if signe: boite((6.6, .2, 1.05), "#f2b81c", (0, 4.28, 5.05)); boite((6.4, .26, .88), "#1f3fae", (0, 4.26, 5.05)); texte("BANQUE", .75, "#ffd21a", (0, 4.1, 5.05))
+    for x in (-5.2, -2.15, 2.15, 5.2):
+        cone(.32, .28, 5.2, bl, (x, 3.95, .4), n=20); boite((.85, .85, .4), "#f2b81c", (x, 3.95, .2)); boite((.85, .85, .3), "#f2b81c", (x, 3.95, 5.65))
+    cone(1.5, 1.5, .25, "#6f7c8c", (0, 4.4, 2.5), (math.pi / 2, 0, 0)); cone(1.25, 1.25, .34, "#b9c4d0", (0, 4.4, 2.5), (math.pi / 2, 0, 0)); cone(.8, .8, .4, "#8f9cab", (0, 4.4, 2.5), (math.pi / 2, 0, 0)); cone(.22, .22, .62, "#f2b81c", (0, 4.4, 2.5), (math.pi / 2, 0, 0))
+    for i in range(4): boite((1.5, .09, .09), "#f2b81c", (0, 3.85, 2.5), (0, i * math.pi / 4, 0), r=.03)
+    for i in range(12): a = i * math.pi / 6; boule(.09, "#f2b81c", (1.36 * math.cos(a), 4.1, 2.5 + 1.36 * math.sin(a)))
+    for x in (-3.7, 3.7):
+        boite((2.5, .9, 1.35), "#8a4526", (x, 2.9, .67)); boite((2.7, 1.1, .12), "#f2b81c", (x, 2.9, 1.4)); boite((1.9, .06, .8), "#6b3218", (x, 2.44, .68))
+        for i in range(3):
+            for j in range(3 - i): boite((.5, .26, .16), "#ffcf33", (x - .55 + j * .55 + i * .27, 2.9, 1.55 + i * .17), r=.03)
+        fenetre(vide(), x * 1.0, 4.28, 3.5, 1.1, 1.7, volets=None, fleurs=False)
+    for x in (-5.2, 5.2): plante(x, 2.4, 1.15)
+    for x in (-3.1, 3.1): cone(.22, .2, .08, "#f2b81c", (x, 1.9, 0)); cone(.05, .05, 1.1, "#f2b81c", (x, 1.9, 0)); boule(.1, "#f2b81c", (x, 1.9, 1.15))
+    boite((3.2, 7, .05), "#c4182c", (0, .4, .02), r=.01)
+    for x in (-1.5, 1.5): boite((.12, 7, .06), "#f2b81c", (x, .4, .02), r=.01)
+    cone(.05, .05, .9, "#f2b81c", (0, 1.2, 5.5)); fige(); lampe((0, -1, 5.4), 240)
 VIGILE = dict(haut="#2b4f9e", bas="#1a2238", chapeau="casquette", col_chapeau="#1a2f66", cravate="#111111")
 def rang(xs, y, g, act="six_sept", mine="rire", **k):
     F = foule([(x, y + .25 * (i % 2), -x * 4) for i, x in enumerate(xs)], graine=g, **k)
@@ -63,13 +84,27 @@ def s_danser(p, m):
     ville(); F = danseurs()
     return Plan(F, cam(p, ((3.8, -7, 6), (0, 2.4, 1.2)), ((-3.6, -7.6, 6.6), (0, 2.4, 1.2)), 34, lineaire=True))
 def s_momo(p, m):
-    ambiance("jour"); sol(); montagnes(); place_ronde(9, paves()); maison(0, 5, 0, l=6.4, mur="#f2c14e", toit="#d2452e", enseigne="CHEZ MOMO", col_enseigne="#b5342a", store="#d8342c")
-    boite((3.4, 1, 1.1), "#8a4f28", (0, 1.9, .55))
-    for i in range(6): boite((.36, .8, .3), "#d9974a", (-1.3 + i * .52, 1.8, 1.25), r=.12)
+    ville(); o = maison(0, 5.2, 0, l=7, h=5.6, mur="#ffc83a", toit="#d2452e", porte="#8a3a1c", enseigne="CHEZ MOMO", col_enseigne="#b5342a", store="#d8342c")
+    boite((3.6, 1, 1.05), "#8a4526", (0, 1.95, .52)); boite((3.8, 1.2, .12), "#fff3d8", (0, 1.95, 1.1))
+    for i in range(4): boite((.7, .06, .7), "#a85a30", (-1.3 + i * .87, 1.44, .52))
+    for i in range(7): boite((.36, .8, .3), "#e0a04c" if i % 2 else "#d08a38", (-1.5 + i * .5, 1.85, 1.3), r=.12)
+    for x in (-2.7, 2.7): jardiniere(x, 1.9, 1.2, graine=int(x))
+    fige()
     M = Perso(**MOMO).place(0, .6).joue("six_sept").mine("rire"); tablier(M); baguettes(M)
     return Plan(M, cam(p, ((.4, -4.6, 2.2), (0, .6, 1.75)), ((0, -3.9, 2.2), (0, .6, 1.8))))
+def hopital():
+    ambiance("interieur"); piece(9, 8, 5.8, mur="#a9e4e6", sol_mat=mat_damier("#ffffff", "#9fd9e0", 1.1)); F = 3.86
+    boite((9, .1, 1.5), "#3fb3b8", (0, F, .75), r=.01); boite((9, .16, .12), "#ffffff", (0, F - .02, 1.55), r=.02)
+    boite((1.5, .14, 1.5), "#ffffff", (.35, F - .05, 4.2)); boite((.95, .18, .3), "#e0262e", (.35, F - .07, 4.2), r=.02); boite((.3, .2, .95), "#e0262e", (.35, F - .08, 4.2), r=.02)
+    boite((1.9, .6, 3.3), "#f7fbfc", (3.2, 3.5, 1.65))
+    for j in range(3):
+        boite((1.7, .5, .07), "#cfe3e8", (3.2, 3.3, .75 + j * .95), r=.01)
+        for k in range(5): cone(.12, .1, .38, HAUTS[(j * 2 + k) % 9], (2.55 + k * .33, 3.1, .8 + j * .95), n=12)
+    boite((.12, .12, 2.6), "#9aa8b4", (-3.2, 2.2, 1.3)); boite((1.5, .3, 1.1), "#20303c", (-3.2, 2.1, 2.9)); boite((1.3, .32, .9), mat("#0c2a22", .3, .2), (-3.2, 2.08, 2.9), r=.02)
+    for i, (dz, a) in enumerate(((0, 0), (.1, -.9), (0, .9), (.02, -.4), (0, 0))): boite((.3, .02, .05), mat("#4dff9a", .3, 3), (-3.7 + i * .25, 1.9, 2.9 + dz), (0, a, 0), r=.005)
+    plante(-3.9, 3.2, .95); cone(.06, .06, .6, "#c9d2d8", (0, 1, 5.2)); cone(.95, .5, .35, "#eef4f6", (0, 1, 4.9)); cone(.8, .8, .04, mat("#fffbe6", .3, 4), (0, 1, 4.87)); fige(); lampe((0, 0, 4.6), 200)
 def s_doc(p, m):
-    ambiance("interieur"); piece(9, 8, 5.6, mur="#c9ecec", sol_mat=mat_damier("#ffffff", "#cfe6ea", 1.1)); lampe((0, 0, 5), 220)
+    hopital()
     boite((3.4, 1.35, .9), "#f7fafb", (0, .1, .45)); boite((3.2, 1.2, .16), "#7fc6d8", (0, .1, .95))
     pa = Perso(peau=PEAUX[0], haut="#f4f4f4", bas="#9fd8e6", cheveux="piquant", col_cheveux="#a33d1c").place(1.35, .1, 90, 1.27).joue("couche").mine("choc")
     M = Perso(**DOC).place(-.1, 1.7).joue("six_sept").mine("rire")
@@ -77,10 +112,21 @@ def s_doc(p, m):
     I = Perso(peau=PEAUX[1], haut="#e84a93", bas="#e84a93", cheveux="chignon", col_cheveux="#3a2214").place(2.2, 2.1, -14).joue("six_sept").mine("rire")
     return Plan(pa, M, I, cam(p, ((-1.2, -4.6, 3.6), (.1, .8, 1.65)), ((-.4, -3.9, 3.3), (.1, .9, 1.75)), 36))
 def cimetiere():
-    ambiance("gris"); sol("#4d8a3c"); montagnes(c=("#5d7a5a", "#6b8766", "#516b50"))
-    for i in range(7):
-        x = -6 + i * 2; boite((.8, .25, 1.2), "#a9afb6", (x, 6.5, .6), r=.12); boite((.12, .28, .5), "#83898f", (x, 6.45, .75), r=.01); boite((.34, .28, .12), "#83898f", (x, 6.45, .82), r=.01)
-    for x in (-5, 5): arbre(x, 8.5, 1.1, "#3d6b35")
+    ambiance("gris"); sol("#4a9336"); montagnes(c=("#5d8a5a", "#6b9766", "#517b50"), nuages=False); R = random.Random(2); boite((3.4, 30, .05), paves("#c9c2b8", "#b5ada2", "#8f877c", 1.2), (0, 2, 0), r=0)
+    o = vide(loc=(0, 15, 0)); boite((5, 6, 5), "#ece2cf", (0, 0, 2.5), parent=o); _k2 = "#5a6b8a"
+    from blocky import _toit; _toit(o, 5, 6, 5, 2.2, _k2); boite((2.2, 2.2, 8.5), "#f4ebd9", (0, -3, 4.25), parent=o); cone(1.75, 0, 3.4, _k2, (0, -3, 8.5), (0, 0, math.pi / 4), o, 4)
+    boite((.12, .12, 1.1), "#f2b81c", (0, -3, 12.2), parent=o, r=.02); boite((.6, .12, .12), "#f2b81c", (0, -3, 12.4), parent=o, r=.02); boite((1.1, .2, 2.2), "#6b3a1c", (0, -4.1, 1.1), parent=o)
+    cone(.5, .5, .12, mat("#ffdc6e", .3, 1.2), (0, -4.05, 6), (math.pi / 2, 0, 0), o)
+    for j, y in enumerate((6.2, 9)):
+        for i in range(6):
+            x = (-7.2, -4.9, -2.7, 2.7, 4.9, 7.2)[i] + .3 * j; g = "#%02x%02x%02x" % ((R.randint(150, 185),) * 3); boite((1.5, 1, .25), "#8d9299", (x, y - .1, .12)); h = R.uniform(1.1, 1.6)
+            if (i + j) % 3 == 0: boite((.24, .22, h + .5), g, (x, y, h / 2 + .4), r=.04); boite((.9, .22, .24), g, (x, y, h + .15), r=.04)
+            else: boite((.95, .28, h), g, (x, y, h / 2 + .2), r=.14); boite((.5, .3, .06), "#6f747b", (x, y - .02, h * .75), r=.01); boite((.6, .3, .06), "#6f747b", (x, y - .02, h * .6), r=.01)
+            for k in range(3): boite((.16, .16, .16), FLEURS[(i + k) % 5], (x - .25 + k * .25, y - .5, .35), (0, 0, k), r=.05)
+    for i in range(23): x = -11 + i; boite((.09, .09, 1.5), "#1b1b20", (x, 11, .75), r=.01); cone(.1, 0, .22, "#1b1b20", (x, 11, 1.5), n=4)
+    for z in (.4, 1.2): boite((22, .07, .08), "#1b1b20", (0, 11, z), r=.01)
+    for x in (-8, 8): arbre(x, 8, 1.15, "#2f6b2f")
+    fige()
 def cercueil(y=1.):
     boite((3.1, 1.15, .8), "#6b3a1c", (0, y, .85)); boite((3.3, 1.35, .5), "#4a2812", (0, y, .22))
     for x in (-1, 0, 1): boite((.34, .05, .1), "#f2b81c", (x, y - .59, .85), r=.02)
@@ -109,13 +155,15 @@ def s_sami(p, m):
     F = danseurs(7); F[2].place(0, 6.4)
     return Plan(S_, F, cam(p, ((0, -7.6, 2.7), (0, 0, 1.6)), ((0, -4, 1.75), (0, -.6, 1.45)), 38))
 def s_exam(p, m):
-    ambiance("interieur"); piece(9, 8, 5.6, mur="#c9ecec", sol_mat=mat_damier("#ffffff", "#cfe6ea", 1.1)); lampe((0, 0, 5), 220)
+    hopital()
     boite((2.4, 1.2, .8), "#f7fafb", (0, .75, .4)); S_ = Perso(**SAMI).place(0, .35, 0, .42).joue("assis").mine("neutre")
     D = Perso(**DOC).place(-1.5, .5, 50).joue("montre").mine("choc"); stetho(D)
     E = Perso(peau=PEAUX[0], haut="#fafafa", bas="#5a6b8a", cheveux="long", col_cheveux="#d9a53a", lunettes="rondes").place(1.5, .6, -38).joue("mains_tete").mine("choc"); stetho(E)
     return Plan(S_, D, E, cam(p, ((0, -7.6, 2.8), (0, .4, 1.6)), ((0, -6.6, 2.6), (0, .4, 1.65)), 36))
 def s_enquete(p, m):
-    ambiance("interieur"); piece(8, 7, 5.6, mur="#e8c99a", fenetre=False); lampe((0, -.5, 5), 240); boite((4.4, .16, 2.9), "#8a5a34", (0, 3.35, 2.9)); boite((4.1, .18, 2.6), "#c99a5e", (0, 3.33, 2.9))
+    ambiance("interieur"); piece(9.5, 7, 5.8, mur="#3f8f7a", fenetre=False); lampe((0, -.5, 5), 260); boite((9.3, .16, 1.3), "#7a4524", (0, 3.33, .68), r=.01); boite((9.3, .24, .12), "#f2b81c", (0, 3.31, 1.35), r=.02)
+    etagere(-3.6, 3.1, 2, 4, 1); etagere(3.6, 3.1, 2, 4, 2); plante(2.2, 2.7, .9); boite((5.5, 4, .04), "#b5342a", (0, .8, .02), r=.01); boite((5.9, 4.4, .03), "#f2b81c", (0, .8, .01), r=.01)
+    boite((4.4, .16, 2.9), "#8a5a34", (0, 3.35, 2.9)); boite((4.1, .18, 2.6), "#c99a5e", (0, 3.33, 2.9))
     boite((2.7, .05, .55), "#fffdf2", (0, 3.2, 3.85), r=.01); texte("AFFAIRE SAMI", .4, "#d8202c", (0, 3.16, 3.85), largeur=2.5)
     for x, s in ((-1.35, "6 ?"), (0, "???"), (1.35, "7 ?")): boite((.95, .05, 1.15), "#fffdf2", (x, 3.2, 2.7), (0, x * .05, 0), r=.01); texte(s, .5, "#1c1c22", (x, 3.16, 2.7))
     for a, b in ((-1.35, 0), (0, 1.35)): boite((1.3, .03, .035), "#d8202c", ((a + b) / 2, 3.12, 3.32), (0, .12, 0), r=.005)
@@ -222,12 +270,12 @@ R = lambda i, t, **k: dict(id=i, texte=t, **k)
 C67 = lambda d=2.62: dict(texte="Six seven j'aime le Tasty Crousty", duree=d, temps=CHANT)
 C67c = lambda d: dict(texte="Six seven !", duree=d, temps=[0, .37])
 nom = lambda s, j, a=.12, **k: dict(type="nom", texte=s, sous=j, a=a, **k)
-t67 = lambda a=0: dict(type="titre", texte="6 7 !", a=a, taille=200, y=400)
+t67 = lambda a=0, y=455, b=99: dict(type="titre", texte="6 7 !", a=a, taille=200, y=y, b=b)
 def _t(p, s): return next((q["a"] for q in p["mots"] if s.lower() in q["m"].lower()), 0)
 pop = lambda p: [(.12, "pop")]
 PLANS = [
     dict(nom="01_place", scene=s_place, repliques=[R("l01a", "Dans cette ville, dès que", pause=.02)], apres=0),
-    dict(nom="02_chanson", scene=s_67, avant=0, apres=.05, repliques=[C67()], musique=.2, incrustations=lambda p: [t67()]),
+    dict(nom="02_chanson", scene=s_67, avant=0, apres=.05, repliques=[C67()], musique=.2, incrustations=lambda p: [t67(y=505)]),
     dict(nom="03_danser", scene=s_danser, repliques=[R("l01b", "se lance, tout le monde se met à danser.")], musique=.25),
     dict(nom="04_momo", scene=s_momo, repliques=[R("l02", "Le boulanger.")], min=1.35, musique=.25, incrustations=lambda p: [nom("MOMO", "boulanger")], sons=pop),
     dict(nom="05_doc", scene=s_doc, repliques=[R("l03", "Le chirurgien, en pleine opération.")], musique=.25, incrustations=lambda p: [nom("DR SOFIANE", "chirurgien")], sons=pop),
@@ -254,5 +302,7 @@ PLANS = [
     dict(nom="26_premier", scene=s_premier, y_st=330, repliques=[R("l18", "Ton premier Tasty Crousty !", qui="maire")], sons=lambda p: [(.05, "ding")]),
     dict(nom="27_croque", scene=s_croque, repliques=[R("l19", "Sami croque dedans.")], apres=.25),
     dict(nom="28_ohnon", scene=s_ohnon, repliques=[R("l20", "Oh non…", qui="sami")], avant=.25, apres=.25),
-    dict(nom="29_fin", scene=s_fin, avant=0, apres=.1, repliques=[C67(3.3)], musique=.2, incrustations=lambda p: [t67()]),
+    dict(nom="29_fin", scene=s_fin, avant=0, apres=.1, repliques=[C67(3.3)], musique=.2, incrustations=lambda p: [t67(y=440, b=1.9)]),
 ]
+
+FOND = [("01_place", "01_place", "malice"), ("09_exam", "12_avoue", "malice"), ("14_voleur", "16_lance", "mystere"), ("22_non", "22_non", "mystere"), ("24_sauve", "27_croque", "triomphe")]

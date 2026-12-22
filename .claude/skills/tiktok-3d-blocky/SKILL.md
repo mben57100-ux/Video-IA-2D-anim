@@ -53,3 +53,10 @@ Rester sur **Cycles CPU** : sans carte graphique, EEVEE a mis 54 s pour une imag
 - `MUSIQUE = dict(fichier, debut, boucle, temps0, bpm)` : boucle calée sur les temps. Plan : `musique=<volume de fond>`, `depuis=True` (reprend au début), `attend=True` (démarre à la réplique chantée). Réplique `dict(texte, duree, temps)` = passage chanté, sans voix.
 - Pose `six_sept` calée sur ces temps. Exemple complet : `histoires/tasty_crousty/histoire.py`.
 - Un personnage créé mais absent de `Plan(...)` reste planté à l'origine. Lunettes ou masque noirs : éviter les yeux fermés (rire, effort).
+
+## 7. Décor riche et finitions
+- Poser le décor, puis `fige()` **avant** les personnages (des milliers de pièces réunies en un maillage ; les matériaux `sol*` restent à part). Deux faces au même endroit donnent du noir : décaler d'au moins 0,02.
+- `maison()` (pignon, volets à lamelles, jardinières, tuiles, store, enseigne), `mairie`, `arche`, `jardiniere`, `etagere`, `plante`, `fenetre`. Décors complets à réutiliser : `ville`, `banque`, `hopital`, `cimetiere` dans `histoires/tasty_crousty/histoire.py`.
+- Rien entre la caméra et les personnages (fanions compris).
+- `FOND = [(premier_plan, dernier_plan, style)]` : musique originale générée (malice, mystere, triomphe), coupée quand une chanson joue et au moment du « Silence total ».
+- Le montage sature (+22 %) et contraste : juger les couleurs sur `apercu.png`.

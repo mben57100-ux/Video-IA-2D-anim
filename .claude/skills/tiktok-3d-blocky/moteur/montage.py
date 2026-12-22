@@ -1,7 +1,7 @@
 """Images 3D -> MP4 1080x1920 : sous-titres mot actif jaune, incrustations, bruitages."""
 import glob, math, os, subprocess, wave
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont, ImageFilter
+from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
 W, H = 1080, 1920; SR = 44100
 ICI = os.path.dirname(os.path.abspath(__file__)); _f = {}; _t = {}
 def police(t, nom="LilitaOne-Regular.ttf"):
@@ -14,7 +14,7 @@ def image_texte(s, taille, col, contour=12, bord=(12, 10, 10)):
         f = police(taille); a, b, c, d = f.getbbox(s, stroke_width=contour); asc = f.getmetrics()[0]
         im = Image.new("RGBA", (c - a + 16, int(taille * 1.35) + 2 * contour + 14), (0, 0, 0, 0)); dr = ImageDraw.Draw(im)
         o = (8 - a, contour + 2)
-        dr.text((o[0], o[1] + 6), s, font=f, fill=bord, stroke_width=contour, stroke_fill=bord)     # épaisseur en bas
+        dr.text((o[0], o[1] + 4), s, font=f, fill=bord, stroke_width=contour, stroke_fill=bord)     # épaisseur en bas
         dr.text(o, s, font=f, fill=col, stroke_width=contour, stroke_fill=bord); _t[k] = im
     return _t[k]
 
@@ -32,15 +32,19 @@ def groupes(ms, n=3, car=17):
     return G
 
 def sous_titres(im, G, t, y):
+    """Mot actif jaune vif et plus gros, petit rebond à l'arrivée du groupe et à chaque mot."""
     g = None
     for q in G:
         if q[0]["a"] <= t: g = q
     if not g: return
-    act = max([i for i, m in enumerate(g) if m["a"] <= t] or [0])
-    ims = [image_texte(m["m"], 80 if i != act else 88, "#ffe21a" if i == act else "#ffffff") for i, m in enumerate(g)]
-    esp = 2; L = sum(i.width for i in ims) + esp * (len(ims) - 1)
-    z = min(1, 940 / L) * (.72 + .28 * min(1, (t - g[0]["a"]) / .09)); x = W / 2 - L * z / 2
-    for i in ims: colle(im, i, x + i.width * z / 2, y, z); x += (i.width + esp) * z
+    act = max([i for i, m in enumerate(g) if m["a"] <= t] or [0]); u = t - g[0]["a"]; v = t - g[act]["a"]
+    ims = [image_texte(m["m"], 106, "#ffee00" if i == act else "#ffffff", 13) for i, m in enumerate(g)]
+    k = [1.1 + .09 * math.sin(math.pi * min(1, v / .16)) if i == act else 1. for i in range(len(g))]
+    esp = 18; L = sum(i.width * 1.0 for i in ims) + esp * (len(ims) - 1); z = min(1, 930 / (L + ims[act].width * .1))
+    z *= .55 + .52 * u / .07 if u < .07 else 1.07 - .07 * min(1, (u - .07) / .08)
+    x = W / 2 - L * z / 2; P = []
+    for i in ims: P.append(x + i.width * z / 2); x += (i.width + esp) * z
+    for j in sorted(range(len(g)), key=lambda j: j == act): colle(im, ims[j], P[j], y, z * k[j])
 
 def incrustation(im, o, t):
     """types : titre, etiquette, tampon, jour, chrono, nom"""
@@ -83,12 +87,36 @@ def bruit(nom):
     if nom == "criquets": t = n(1.4); return .07 * np.sin(2 * np.pi * 4300 * t) * (np.sin(2 * np.pi * 27 * t) > 0) * (np.sin(2 * np.pi * 2.2 * t) > 0)
     raise ValueError(nom)
 
+def fond_musical(style, duree):
+    """Petite musique originale (marimba, contrebasse, shaker) : malice, mystere ou triomphe."""
+    bpm, acc, mel = dict(
+        malice=(118, [(48, (64, 67, 72)), (53, (65, 69, 72)), (55, (62, 67, 71)), (48, (64, 67, 72))], [76, 0, 79, 76, 0, 74, 72, 0, 77, 0, 81, 77, 0, 76, 74, 0, 79, 0, 77, 74, 0, 71, 74, 0, 76, 72, 0, 67, 72, 0, 0, 0]),
+        mystere=(96, [(45, (57, 60, 64)), (45, (57, 60, 64)), (41, (57, 60, 65)), (40, (56, 59, 64))], [69, 0, 0, 72, 0, 71, 0, 0, 69, 0, 0, 76, 0, 75, 0, 0, 77, 0, 0, 76, 0, 72, 0, 0, 71, 0, 68, 0, 64, 0, 0, 0]),
+        triomphe=(126, [(48, (64, 67, 72)), (55, (62, 67, 71)), (57, (64, 69, 72)), (53, (65, 69, 72))], [72, 0, 76, 79, 0, 84, 0, 79, 74, 0, 79, 83, 0, 86, 0, 83, 76, 0, 81, 84, 0, 88, 0, 84, 81, 0, 84, 81, 79, 0, 77, 0]))[style]
+    c = 30 / bpm; n = int((duree + 1) * SR); y = np.zeros(n); R = np.random.default_rng(2)
+    def note(t, m, a, d, h):
+        i = int(t * SR); k = min(n - i, int(d * 4 * SR))
+        if k > 0: q = np.arange(k) / SR; f = 440 * 2 ** ((m - 69) / 12); y[i:i + k] += a * sum(p * np.sin(2 * np.pi * f * r * q) * np.exp(-q / d * w) for r, p, w in h) * np.minimum(1, q / .003)
+    mar = ((1, 1, 1), (4, .35, 3), (9.2, .08, 8)); bas = ((1, 1, 1), (2, .45, 1.6), (3, .15, 3))
+    for i in range(int(duree / c) + 1):
+        t = i * c; b, ac = acc[i // 8 % 4]
+        if i % 4 == 0: note(t, b - (0 if i % 8 == 0 else 5), .9, .28, bas)
+        if i % 4 == 2:
+            for m in ac: note(t, m, .2, .12, mar)
+        if mel[i % 32]: note(t, mel[i % 32], .5, .2, mar)
+        j = int(t * SR); k = min(n - j, 1800)
+        if k > 0: y[j:j + k] += (.09 if i % 2 else .04) * np.diff(R.normal(size=k + 1)) * np.exp(-np.arange(k) / 420)
+    y = y[:int(duree * SR)]; m = min(len(y) // 3, int(.12 * SR)); y[-m:] *= np.linspace(1, 0, m); return y / np.sqrt((y ** 2).mean())
+
 def monte(H_, projet, plans, sortie):
     y = np.load(f"{projet}/voix.npy").astype(np.float64); fps = H_.FPS
     for p, d in zip(plans, H_.PLANS):
         for t, nom in d.get("sons", lambda p: [])(p):
             x = bruit(nom); i = int((p["debut"] + t) * SR); n = min(len(x), len(y) - i)
             if n > 0: y[i:i + n] += x[:n]
+    deb = {p["nom"]: p for p in plans}
+    for a, b, style in getattr(H_, "FOND", []):      # (premier plan, dernier plan, style)
+        i = int(deb[a]["debut"] * SR); x = fond_musical(style, deb[b]["debut"] + deb[b]["duree"] - deb[a]["debut"]); n = min(len(x), len(y) - i); y[i:i + n] += x[:n] * getattr(H_, "VOL_FOND", .032)
     y = np.tanh(y * 1.1); wf = wave.open(f"{projet}/son.wav", "wb"); wf.setparams((1, 2, SR, 0, "NONE", "")); wf.writeframes((y * 32000).astype("<i2").tobytes()); wf.close()
     yy, xx = np.mgrid[0:H, 0:W]; v = ((xx / W - .5) ** 2 * 1.1 + (yy / H - .5) ** 2 * 1.0); vig = Image.fromarray((255 * np.clip((v - .16) * .95, 0, .4)).astype("uint8"))
     noir = Image.new("RGB", (W, H), "black")
@@ -101,6 +129,7 @@ def monte(H_, projet, plans, sortie):
             im = Image.open(f).convert("RGB").resize((W, H), Image.LANCZOS); t = i / fps
             lum = im.resize((W // 6, H // 6)).point(lambda v: max(0, v - 205) * 3).filter(ImageFilter.GaussianBlur(9)).resize((W, H))   # halo
             im = Image.fromarray(np.minimum(255, np.asarray(im).astype("uint16") + np.asarray(lum) // 5).astype("uint8")); im.paste(noir, (0, 0), vig)
+            im = ImageEnhance.Contrast(ImageEnhance.Color(im).enhance(1.22)).enhance(1.07)
             for o in inc: incrustation(im, o, t)
             sous_titres(im, G, t + .03, d.get("y_st", getattr(H_, "Y_SOUS_TITRES", 1235))); ff.stdin.write(im.tobytes())
     ff.stdin.close(); ff.wait()

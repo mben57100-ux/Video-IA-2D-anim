@@ -35,7 +35,7 @@ if mode in ("apercu", "rendu"):
         from PIL import Image
         n = len(vign); c = min(6, n); S = Image.new("RGB", (c * 288, -(-n // c) * 512))
         for k, (p, i, f) in enumerate(vign):
-            im = Image.open(f).convert("RGB").resize((montage.W, montage.H)); t = i / H.FPS; d = H.PLANS[plans.index(p)]
+            im = Image.open(f).convert("RGB").resize((montage.W, montage.H)); im = montage.ImageEnhance.Contrast(montage.ImageEnhance.Color(im).enhance(1.22)).enhance(1.07); t = i / H.FPS; d = H.PLANS[plans.index(p)]
             for o in d.get("incrustations", lambda p: [])(p): montage.incrustation(im, o, t)
             montage.sous_titres(im, montage.groupes(p["mots"]), t, d.get("y_st", getattr(H, "Y_SOUS_TITRES", 1235))); S.paste(im.resize((288, 512)), (k % c * 288, k // c * 512)); os.remove(f)
         S.save(f"{proj}/apercu.png")
