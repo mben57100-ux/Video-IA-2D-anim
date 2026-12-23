@@ -2,7 +2,7 @@ import * as Z from '/engine3d/zk3d.js';
 import * as A from '/engine3d/anim.js';
 import * as F2 from '/engine3d/zk3d_foret.js';
 import { ZEYRO3 } from '/histoires/_meshy-zey3/scene3d.js';
-import { WENDIGO_GLB } from '/histoires/_meshy-wendigo/scene3d.js';
+import { WENDIGO_CARTOON } from '/histoires/_meshy-wendigo/cartoon.js';
 const THREE = Z.THREE, cl = x => Math.max(0, Math.min(1, x)), ease = x => x * x * (3 - 2 * x);
 // temps « ralenti » autour des impacts : renvoie le temps d'animation
 const IMP = [6.55, 8.0];
@@ -12,7 +12,7 @@ export async function build({ canvas }) {
   const F = F2.foret2(W, {});
   const P = Z.persoLights(W, { keyI: 3.5, fillI: .9, rimI: 2.2, rim2I: 1.4 });
   const zey = await Z.zeyroGLB(W, '/modeles/zeyro_v3b.glb', ZEYRO3);
-  const wen = await Z.zeyroGLB(W, '/modeles/wendigo.glb', Object.assign({}, WENDIGO_GLB, { hauteur: 2.5 }));
+  const wen = await Z.zeyroGLB(W, '/modeles/wendigo_cartoon.glb', Object.assign({}, WENDIGO_CARTOON, { hauteur: 2.5 }));
   const lib = await A.chargerAnims(['/modeles/anim/UAL1_Standard.glb', '/modeles/anim/UAL2_Standard.glb']);
   const C = (p, l, f, t, tgt, o) => { Z.cam(W, p, l, f, t, o); P.aim(tgt || [l[0], 1.0, l[2]], p); };
   // positions : combat près du feu, Zeyro regarde -Z (vers le Wendigo)

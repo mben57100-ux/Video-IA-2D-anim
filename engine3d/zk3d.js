@@ -724,7 +724,7 @@ export async function zeyroGLB(world, url, o = {}) {
     const hd = sstep(R.neck - .015, R.neck + .015, y);                                   // tête
     // bras : |x| au-delà du flanc, entre poignet-bas et épaule ; pas le sac à dos (z très négatif)
     let arm = 0;
-    if (R.tpose) { arm = Math.abs(y - R.armY) < R.armBand ? sstep(R.shoulderX - .025, R.shoulderX + .01, ax) : 0; }
+    if (R.tpose) { arm = Math.abs(y - R.armY) < (ax > R.shoulderX + .08 ? R.armBand * 2 : R.armBand) ? sstep(R.shoulderX - .025, R.shoulderX + .01, ax) : 0; }
     else {
     if (y < R.shoulderY + .05 && y > (R.armMinY ?? R.hips - .02) && z > R.sacZ) arm = sstep(R.armX - .006, R.armX + .008, ax) * (1 - sstep(R.shoulderY - .03, R.shoulderY + .04, y) * sstep(R.armX + .02, R.armX + .04, ax) * 0) ;
     if (y > R.shoulderY - .02) arm *= sstep(R.armX + .01, R.armX + .045, ax);         // épaule : seulement le bout
