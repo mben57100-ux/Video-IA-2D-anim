@@ -24,7 +24,7 @@ export async function build({ canvas, timeline: TL }) {
   const W = Z.makeWorld({ canvas, bloom: .22 }); W.bloom.threshold = .95;
   // ---------------- décors : forêt (coucher de soleil) + maison (loin, dans un groupe)
   const avant = new Set(W.scene.children);
-  const F = F2.foret2(W, { crepuscule: true }); await PR.habiller(W, F, { vide: [[0, 2, 3.4], [-3.5, -5.8, 1.6], [.5, 6.5, 1.4]], extra: [
+  const F = F2.foret2(W, { crepuscule: true }); await PR.habiller(W, F, { vide: [[0, 2, 3.4], [-3.5, -5.8, 1.6], [.5, 6.5, 1.4], [-1.2, -4.4, 2.0], [-2.6, -7.2, .6]], extra: [
     [-3.9, 5.2, .5], [4.1, 6.0, .45], [-4.4, 1.0, .5], [4.6, .4, .45], [-4.8, -3.2, .5], [5.0, -2.6, .45], [-2.4, -7.6, .5], [2.8, -6.6, .45], [-6.2, -5.0, .55], [1.0, -9.5, .5] ] });
   const foret = W.scene.children.filter(c => !avant.has(c)), fondForet = W.scene.background, brumeForet = W.scene.fog;
   const MX = 500, gM = new THREE.Group(); gM.position.set(MX, 0, 0); W.scene.add(gM);
@@ -171,7 +171,7 @@ export async function build({ canvas, timeline: TL }) {
   I.forEach((ti, j) => { poser(ti); let best = null, bd = 9;
     for (const h of ['handL', 'handR']) { zey.bones[h].getWorldPosition(v); for (const b of ['chest', 'head', 'spine']) { wen.bones[b].getWorldPosition(w); const d = v.distanceTo(w); if (d < bd) { bd = d; best = v.clone(); } } }
     console.log('DBG impact', j, 'distance poing-cible', bd.toFixed(2)); F.impact(best, ti); POINGS.push(best); });
-  { const tc = I[2] + 1.0; poser(tc); wen.bones.hips.getWorldPosition(w); w.y = F.solY(w.x, w.z) + .1; F.impact(w.clone(), tc); }
+  { const tc = I[2] + 1.5; poser(tc); wen.bones.hips.getWorldPosition(w); w.y = F.solY(w.x, w.z) + .1; F.impact(w.clone(), tc); }
 
   // ---------------- expressions du visage de Zeyro (temps réels)
   const EX = [[0, 'blase'], [W_('N2', 'mauvaise'), 'narquois'], [B_('N2'), 'blase'], [W_('N3', 'pourquoi'), 'agace'], [A_('Z1'), 'agace'],
@@ -216,7 +216,7 @@ export async function build({ canvas, timeline: TL }) {
     // secousses
     let shake = 0;
     for (const i of I) { const d = t - i; if (d > 0 && d < .45) shake = Math.max(shake, .045 * (1 - d / .45)); }
-    { const d = t - (I[2] + 1.0); if (d > 0 && d < .5) shake = Math.max(shake, .05 * (1 - d / .5)); }
+    { const d = t - (I[2] + 1.5); if (d > 0 && d < .5) shake = Math.max(shake, .05 * (1 - d / .5)); }
     if (t > A_('W1') && t < B_('W1')) shake = .022; if (t > A_('W2') && t < B_('W2')) shake = .016;
     const hh = { shake };
     // ======================= PLANS (≈ 1,5 s chacun, toujours en mouvement) =======================
@@ -233,7 +233,7 @@ export async function build({ canvas, timeline: TL }) {
       [W_('N3', 'pourquoi'), k => plan(t, [zPos[0] - .4, .55, zPos[1] - 2.3], [zPos[0], .75, zPos[1]], 34, { ap: .004 }, L3(zh))],                              // de face, il avance vers nous
       [A_('Z1'), k => plan(t, face(1.5, -.4), add(zh, 0, -.07, 0), 28, { ap: .009 })],                                                                       // « tout droit »
       [W_('Z1', 'putain'), k => plan(t, face(lerp(2.0, 1.7, k), .6, -.3), add(zh, 0, -.2, 0), 32, { ap: .006 })],                                            // soupir + buée
-      [A_('N4'), k => plan(t, [zh.x + .7, zh.y + .12, zh.z + 2.0 - k * .3], [wc.x, wc.y + .2, wc.z], 34, { ap: .004, fp: L3(wc) }, L3(wh))],                            // par-dessus son épaule : la chose rôde au loin
+      [A_('N4'), k => plan(t, [zh.x + 1.5, zh.y + .15, zh.z + 2.2 - k * .2], [-3.4, 1.3, -5.6], 38, { ap: .004, fp: L3(wc) }, L3(wh))],                            // par-dessus son épaule : la chose rôde au loin
       [W_('N4', 'trois'), k => plan(t, [wf.x + .9, G(wf.x, wf.z) + .15, wf.z + 1.6], add(wh, 0, -.2, 0), 60, { ap: .003 }, L3(wh))],                           // « trois mètres » : contre-plongée
       [W_('N4', 'un'), k => plan(t, [wh.x + .6 - k * .3, wh.y - .1, wh.z + 1.6], L3(wh), 32, { ap: .008 }, L3(wh))],                                                     // crâne de profil
       [A_('N5'), k => plan(t, faceW(lerp(1.8, 1.15, ease(k)), 0, -.05), L3(wh), 30, { ap: .009 }, L3(wh))],                                                   // « le Wendigo »
@@ -262,7 +262,7 @@ export async function build({ canvas, timeline: TL }) {
       [I[1] + .32, k => plan(t, face(.6, -1.15), add(zh, 0, -.05, 0), 32, Object.assign({ ap: .01 }, hh))],                                                    // visage : il arme
       [FT + 3.0, k => plan(t, [lerp(2.3, 2.0, k), .3, (zPos[1] + wPos[1]) / 2], [0, 1.25, (zPos[1] + wPos[1]) / 2], 50, Object.assign({ ap: .002 }, hh), L3(wh))],                                // uppercut sauté au ralenti (contre-plongée)
       [I[2] + .55, k => plan(t, [2.9, .9, lerp(1.6, 2.6, k)], [0, .8, lerp(1.9, 3.6, k)], 46, Object.assign({ ap: .002 }, hh), L3(wc))],                       // vol plané et chute
-      [FT + 4.9, k => plan(t, [zh.x + 1.7 - k * .4, .4, zh.z - 1.7], [(zh.x + wc.x) / 2, .55, (zh.z + wc.z) / 2 + .4], 46, { ap: .003, fp: L3(zh) }, L3(zh))],                                          // K.O.
+      [FT + 4.9, k => plan(t, [zh.x - .9 + k * .2, .35, zh.z - 2.3], [(zh.x + wc.x) / 2, .6, (zh.z + wc.z) / 2], 44, { ap: .003, fp: L3(zh) }, L3(zh))],                                          // K.O.
       [A_('W3'), k => plan(t, [wc.x + .8, 2.6 - k * .3, wc.z + .5], [wc.x, .2, wc.z], 40, { ap: .004 }, L3(wc))],                                              // au tapis, sonné
       [A_('W3') + 1.1, k => plan(t, [wh.x - .9, .35, wh.z + .9], L3(wh), 36, { ap: .006 }, L3(wh))],
       [A_('Z6'), k => plan(t, face(lerp(1.6, 1.35, k), .4), add(zh, 0, -.06, 0), 28, { ap: .009 })],                                                          // « Ça, c'était le dîner »
@@ -341,7 +341,7 @@ export async function build({ canvas, timeline: TL }) {
     if (t >= A_('N9') && t < A_('W3')) { const hpR = 1 - (t > I[0] ? .3 : 0) - (t > I[1] ? .3 : 0) - (t > I[2] ? .4 : 0);
       g += hudFight(t - A_('N9'), { left: 'Zeyro', right: 'Wendigo', hpL: 1, hpR: Math.max(0, hpR), timer: 3 });
       ['1', '2', '3'].forEach((n, j) => { if (t > I[j]) g += hudImpact(t - I[j], n, { y: 640, x: 300 + j * 240, size: 200, dur: j < 2 ? .9 : 1.1, rot: j % 2 ? 8 : -8 }); });
-      if (t > I[2] + 1.2) g += hudAnnounce(t - I[2] - 1.2, 'K.O.', { y: 900, size: 240, dur: 1.6 }); }
+      if (t > I[2] + 1.75) g += hudAnnounce(t - I[2] - 1.75, 'K.O.', { y: 900, size: 240, dur: 1.6 }); }
     if (t >= A_('N11') - .1 && t < A_('M3')) { const a = prog(t, A_('N11') - .1, A_('N11') + .15) * (1 - prog(t, A_('M3') - .2, A_('M3')));
       g += `<rect width="1080" height="1920" fill="#000" opacity="${a}"/><text x="540" y="980" text-anchor="middle" font-family="SE" font-size="96" fill="#fff" opacity="${a}">3 JOURS PLUS TARD</text>`; }
     if (t >= A_('N12')) { const sl = W_('N12', 'trois'), k = prog(t, sl, sl + .18); g += scoreBar(t < sl ? 2 : 3, 2, { y: 260, slamZ: t < sl ? 1 : 1 + 1.4 * (1 - k) }); }

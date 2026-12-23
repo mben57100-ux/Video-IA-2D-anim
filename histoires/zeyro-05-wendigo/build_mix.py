@@ -33,7 +33,7 @@ def reverb(x, d=1.6, mix=.35):
     out = np.zeros(len(y)); out[:len(x)] += x * (1 - mix); return out + y * mix
 
 FIGHT = A("FIGHT"); FEND = Bf("FIGHT"); MAISON = A("N11")
-IMP = [FIGHT + .55, FIGHT + 1.6, FIGHT + 2.8]
+IMP = [FIGHT + .85, FIGHT + 2.25, FIGHT + 3.4]; LAND = IMP[2] + 1.5
 
 # ---------- MUSIQUE ----------
 t_all = tt(N / SR)
@@ -123,17 +123,17 @@ add(sfx, .02, hit(.9, 45), .5)
 add(sfx, A("N1") - .1, whoosh(1.0, 100, 600), .35)
 add(sfx, A("N2") - .2, rugit(1.6, 60), .35)
 add(sfx, A("TITRE") - .5, whoosh(.5, 300, 4000)[::-1], .5); add(sfx, A("TITRE"), hit(1.4, 40), 1.1)
-for k in range(int((Bf("N3") - A("N3")) / .5)): add(sfx, A("N3") + .2 + k * .5, pasneige(), .45, .2 * (-1) ** k)
+for k in range(int((Bf("Z1") + .1 - A("N3")) / .595)): add(sfx, A("N3") + .1 + k * .595, pasneige(), .4, .2 * (-1) ** k)
 add(sfx, W("N3", "gps"), gps(), .5); add(sfx, W("Z1", "tout") , gps(), .45); add(sfx, Bf("Z1") - .6, erreur(), .25)
 add(sfx, W("Z1", "putain"), soupir(), .55)
 add(sfx, W("N4", "trois"), hit(1.0, 48), .8); add(sfx, W("N4", "crane"), os_(), .5)
 add(sfx, A("N5"), whoosh(.6, 100, 900), .4); add(sfx, W("N5", "wendigo"), hit(1.4, 38), 1.0); add(sfx, W("N5", "wendigo"), rugit(1.8, 55), .45)
 add(sfx, A("N6") + .1, hit(.6, 70), .5); add(sfx, A("N7") + .1, hit(.6, 70), .5)
-for k in range(int((Bf("N7") - A("N7")) / .62)): add(sfx, A("N7") + .1 + k * .62, pasneige(), .35, -.3)     # il approche dans son dos
+for k in range(int((A("M1b") - .25 - A("N7")) / .534)): add(sfx, A("N7") + .2 + k * .534, pasneige(), .5, -.3); add(sfx, A("N7") + .25 + k * .534, craque(), .25, -.3)   # pas lourds, à-coups
 add(sfx, A("M1b") - .3, souffle(1.6), .25)
 add(sfx, A("W1") + .15, soupir(), .45)                                   # Zeyro soupire
 add(sfx, W("Z2", "jamais"), blip(660), .2)
-add(sfx, A("W1"), glitch(.6), .35)                                       # le Wendigo bugue
+add(sfx, A("N8") + .2, os_(), .25)                                       # craquement de cou (tête penchée)
 add(sfx, A("Z3") - .25, whoosh(.4, 200, 2000), .45)                      # il se retourne
 add(sfx, A("W2") - .1, riser(.3), .4); add(sfx, A("W2"), rugit(2.0, 65), .85); add(sfx, A("W2"), hit(1.0, 42), .7)
 add(sfx, W("Z5", "viens") - .2, soupir(), .45)
@@ -145,12 +145,17 @@ for i, ti in enumerate(IMP):
     add(sfx, ti, punch(), 1.3); add(sfx, ti, hit(1.6 if i == 2 else 1.0, 40 if i == 2 else 55), 1.2 if i == 2 else .8)
     add(sfx, ti + .05, os_(), .5 if i < 2 else .8)
 add(sfx, IMP[0] + .1, rugit(.6, 90), .4); add(sfx, IMP[1] + .1, rugit(.6, 100), .4)
-add(sfx, IMP[2] + 1.0, chute(), 1.0); add(sfx, IMP[2] + .9, whoosh(.5, 100, 800), .5)
-add(sfx, IMP[2] + 1.4, ding(), .45)                                      # K.O.
+add(sfx, LAND, chute(), 1.1); add(sfx, IMP[2] + .3, whoosh(1.1, 100, 900), .5)
+add(sfx, IMP[2] + 1.75, ding(), .45)                                     # K.O.
+add(sfx, FIGHT + .05, whoosh(.45, 300, 3000), .7); add(sfx, FIGHT + .3, rugit(.5, 95), .35)          # il se jette, griffe
+add(sfx, FIGHT + .4, whoosh(.25, 800, 6000), .5, -.3)                                              # esquive
+add(sfx, FIGHT + 1.35, whoosh(.35, 600, 5000), .7, .3); add(sfx, FIGHT + 1.5, whoosh(.25, 800, 6000), .45, -.3)   # revers + esquive arrière
+add(sfx, FIGHT + 2.7, pasneige(), .6); add(sfx, IMP[2] - .4, whoosh(.35, 200, 2500), .6)          # appel, saut
+add(sfx, IMP[2] + .6, pasneige(), .7)                                                              # réception
 add(sfx, A("W3"), souffle(1.4), .4)
 add(sfx, A("N10") + .2, trombone(), .3)
 add(sfx, A("M2") + .1, soupir(), .5)
-add(sfx, A("Z7") + .2, glitch(.3), .2)
+
 for k in range(int((Bf("Z7") - A("Z7") - .5) / .55)): add(sfx, A("Z7") + .3 + k * .55, pasneige(), .3)
 add(sfx, MAISON - .4, whoosh(.6, 80, 700), .45)
 add(sfx, MAISON, frigo(DUR - MAISON), .08)
