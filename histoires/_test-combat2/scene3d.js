@@ -8,9 +8,12 @@ const THREE = Z.THREE, cl = x => Math.max(0, Math.min(1, x)), ease = x => x * x 
 // temps « ralenti » autour des impacts : renvoie le temps d'animation
 const IMP = [6.55, 8.0];
 function tempsAnim(t) { let a = t; for (const i of IMP) { const d = t - i; if (d > 0) a -= Math.min(d, .5) * .7; } return a; }
+const PF = new THREE.Vector3();
 export async function build({ canvas }) {
   const W = Z.makeWorld({ canvas });
-  const F = F2.foret2(W, {}); await PR.habiller(W, F);
+  const F = F2.foret2(W, {}); await PR.habiller(W, F, { extra: [
+    [-1.1, 2.0, .42], [1.2, 2.8, .5], [-1.2, 3.8, .38], [1.1, 4.6, .46], [-1.1, 5.4, .5], [-1.9, .8, .55], [1.6, 1.4, .4],                 // le long du chemin (vue du dessus au début)
+    [-2.0, -1.2, .45], [-2.4, -3.3, .5], [-1.2, -4.4, .4], [1.0, -4.6, .48], [-3.2, -2.3, .55], [1.6, -.9, .38] ] });                   // autour du Wendigo au tapis (vue du dessus finale)
   const P = Z.persoLights(W, { keyI: 3.5, fillI: .9, rimI: 2.2, rim2I: 1.4 });
   const zey = await Z.zeyroGLB(W, '/modeles/zeyro_v3b.glb', ZEYRO3);
   const wen = await Z.zeyroGLB(W, '/modeles/wendigo_cartoon.glb', Object.assign({}, WENDIGO_CARTOON, { hauteur: 2.5 }));
@@ -44,9 +47,9 @@ export async function build({ canvas }) {
   const v = new THREE.Vector3(), w = new THREE.Vector3();
   for (const i of IMP) { poser(i); wen.bones.chest.getWorldPosition(w); let best = null;
     for (const h of ['handL', 'handR']) { zey.bones[h].getWorldPosition(v); if (!best || v.distanceTo(w) < best.distanceTo(w)) best = v.clone(); }
-    F.impact(best, i); }
+    F.impact(best, i); if (i === IMP[1]) PF.copy(best); }
   function render(t) {
-    const a = tempsAnim(t); poser(a);
+    const a = tempsAnim(t); zey.bones.head.scale.setScalar(1); poser(a);
     F.follow(0, 0);
     // ---- caméra : alterne plans normaux, gros plans visage et vue subjective (yeux de Zeyro)
     let flash = 0, shake = .004;
@@ -58,14 +61,20 @@ export async function build({ canvas }) {
     const A_ = (v, x, y, z) => [v.x + x, v.y + y, v.z + z], L_ = v => [v.x, v.y, v.z];
     const net = (cp, tg, ap = .006) => W.focus(Math.hypot(cp[0] - tg[0], cp[1] - tg[1], cp[2] - tg[2]), ap);
     const plan = (cp, tg, fov, o, lum) => { C(cp, tg, fov, t, lum || tg, o); net(cp, tg, o && o.ap); };
-    const pov = (o) => { const e = A_(zh, 0, .05, -.45); C(e, L_(wh), 50, t, L_(wh), o); W.focus(0); };
+    const pov = (o, poing) => { const hb = zey.bones.head.getWorldPosition(new THREE.Vector3()); const e = [hb.x + fw.x * .36, hb.y + .22, hb.z + fw.z * .36]; let tg = L_(wh), fov = 50;
+      if (poing) { let best = null; for (const n of ['handL', 'handR']) { const h = zey.bones[n].getWorldPosition(new THREE.Vector3()); if (!best || h.distanceTo(wh) < best.distanceTo(wh)) best = h; }
+        tg = [best.x * .6 + wh.x * .4, best.y * .6 + wh.y * .4, best.z * .6 + wh.z * .4]; fov = 70; }
+      C(e, tg, fov, t, L_(wh), o); W.focus(0); };
     if (t < 1.6) plan([zh.x + 1.4, 3.6, zh.z + 2.2], [zh.x - .2, .3, zh.z - 1.2], 44, { ap: .002 });                              // plongée du dessus : il marche dans la neige
     else if (t < 3.3) plan(face(1.9, .55, .1), A_(zh, 0, -.12, 0), 28, { ap: .007 });                                         // gros plan visage qui marche
     else if (t < 4.4) pov({ shake: .002 });                                                                            // vue subjective : le Wendigo sort des arbres
     else if (t < 5.3) plan(face(1.7, -.5), A_(zh, 0, -.15, 0), 28, { ap: .007 });                                          // gros plan : bras croisés, blasé
     else if (t < 6.2) plan([zh.x + .35, .35, zh.z + 1.1], [wh.x, wh.y - .2, wh.z], 46, { ap: .004, roll: -6 }, L_(wh));         // contre-plongée derrière Zeyro : le Wendigo le domine
     else if (t < 7.2) plan([3.2, 1.15, -.6], [0, 1.2, -.7], 44, { shake, ap: .004 }, [0, 1.1, -.3]);                   // profil : esquive + coup au ventre
-    else if (t < 8.0) pov({ shake });                                                                                  // vue subjective : crochet sauté
+    else if (t < 7.6) plan([3.2, 1.15, -.6], [0, 1.3, -.8], 44, { ap: .004 }, [0, 1.1, -.5]);                       // profil : il prend son élan
+    else if (t < 8.25) { const wc = wen.bones.chest.getWorldPosition(new THREE.Vector3()), hb = zey.bones.head.getWorldPosition(new THREE.Vector3());
+      zey.bones.head.scale.setScalar(.001); zey.root.updateMatrixWorld(true);                                          // vraie vue subjective : on « enlève » sa tête, ses bras restent
+      C([hb.x, hb.y + .2, hb.z - .05], [wc.x * .5 + wh.x * .5, (wc.y + wh.y) / 2 - .6, wc.z], 100, t, L_(wh), { shake }); W.focus(0); }   // ses yeux : le poing part dans le Wendigo
     else if (t < 10.0) plan([2.6, .55, .9], [-.1, 1.5, -1.3], 52, { shake, ap: .003 }, [0, 1.2, -.4]);                 // contre-plongée : il tombe
     else if (t < 11.4) plan(face(1.8, .6), A_(zh, 0, -.12, 0), 28, { ap: .007 });                                            // gros plan final : nonchalant
     else plan([1.8, 4.2, 1.6], [-.2, .2, -2.2], 44, { ap: .002 }, [0, 1, -.8]);                                          // plongée du dessus : le Wendigo au tapis

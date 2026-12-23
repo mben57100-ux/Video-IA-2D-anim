@@ -57,6 +57,7 @@ export async function habiller(world, F, o = {}) {
   F.sapins.forEach(s => s.visible = false);
   const tous = []; F.places.forEach(L => L.forEach(p => tous.push(p)));
   const lots = variantes.map(() => []);
+  for (const [x, z, sc] of (o.extra || [])) tous.push([x, z, sc || 1.1, x * 7.3 + z]);
   tous.forEach(([x, z, s, r], i) => lots[i % variantes.length].push([x, F.solY(x, z) - .05, z, s * (3.6 + (i % 7) * .3), r, .95 + (i % 5) * .06]));
   variantes.forEach((v, i) => poser(S, v, lots[i]));
   // rochers enneigés
