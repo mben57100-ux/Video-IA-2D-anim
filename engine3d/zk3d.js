@@ -585,11 +585,14 @@ export function chibiHead(o = {}) {
   const r = o.r || .15, G = new THREE.Group(), skin = o.peau || '#f1c6a2', hairC = o.cheveux || '#221a17';
   const CW = 2048, CH = 1024, c = document.createElement('canvas'); c.width = CW; c.height = CH; const g = c.getContext('2d');
   const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8;
-  const cy = r * .78;                                    // centre de la tête au-dessus du cou
+  const cy = r * 1.12;                                    // centre de la tête au-dessus du cou
   const headM = new THREE.MeshPhysicalMaterial({ map: tx, roughness: .5, sheen: .6, sheenColor: new THREE.Color('#ff9a8a'), sheenRoughness: .6, clearcoat: .08 });
   const hg = new THREE.SphereGeometry(r, 96, 64); hg.scale(1.04, .97, .98);
   const head = new THREE.Mesh(hg, headM); head.position.y = cy; head.castShadow = head.receiveShadow = true; G.add(head);
   const skinM = new THREE.MeshPhysicalMaterial({ color: skin, roughness: .5, sheen: .6, sheenColor: new THREE.Color('#ff9a8a') });
+  // cou bien visible (sort du col du sweat), avec ombre sous le menton
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(r * .3, r * .34, r * .75, 32), skinM); neck.position.set(0, r * .12, -r * .05); neck.castShadow = neck.receiveShadow = true; G.add(neck);
+  const neckSh = new THREE.Mesh(new THREE.CylinderGeometry(r * .305, r * .305, r * .12, 32, 1, true), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: .18, depthWrite: false })); neckSh.position.set(0, r * .38, -r * .05); G.add(neckSh);
   // joues / mâchoire légèrement plus larges en bas
   const P = (lon, lat, rr = r) => new THREE.Vector3(Math.sin(lon) * Math.cos(lat) * rr * 1.04, cy + Math.sin(lat) * rr * .97, Math.cos(lon) * Math.cos(lat) * rr * .98);
   const nose = new THREE.Mesh(new THREE.SphereGeometry(r * .068, 24, 16), skinM);
@@ -628,7 +631,7 @@ export function chibiHead(o = {}) {
   for (let k = 0; k < 5; k++) lock(Math.PI + (k - 2) * .5, .6, r * .8, r * .45, (k - 2) * .05, false, 1.0, .38);
   // crête : 2 mèches dressées vers l'arrière
   [[-.15, 1.2, .5, -.2], [.25, 1.22, .55, .2]].forEach(([lon, lat, l, sw]) => lock(lon, lat, r * l, r * .36, sw, true, .97, .5));
-  const top = cy + r * 1.3;
+  const top = cy + r * 1.25;
   // ---------- visage peint sur la sphère (équirectangulaire, face = u .25) ----------
   const X = lon => (.25 + lon / (Math.PI * 2)) * CW, Y = lat => (.5 - lat / Math.PI) * CH, PX = CW / (Math.PI * 2);
   let last = '';
