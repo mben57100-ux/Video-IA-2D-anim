@@ -782,6 +782,26 @@ export async function zeyroGLB(world, url, o = {}) {
         for (const [s, k] of [[0, 'L'], [1, 'R']]) { const p = ph + s * Math.PI; rot('thigh' + k, -Math.sin(p) * a); rot('shin' + k, Math.max(0, Math.cos(p)) * (run ? 1.5 : .6)); rot('arm' + k, Math.sin(p) * a * .9, 0, (k === 'L' ? -1 : 1) * .08); rot('fore' + k, run ? -1.3 : -.3); }
         B.hips.position.y = R.hips + Math.abs(Math.sin(ph)) * (run ? .025 : .008);
         rot('spine', run ? .18 : .03, Math.sin(ph) * .07); rot('head', run ? -.12 : 0);
+      } else if (mode === 'frime') {           // démarche de caïd : lent, épaules qui roulent, mains dans les poches, buste en arrière
+        const ph = t * 4.2;
+        for (const [s, k] of [[0, 'L'], [1, 'R']]) { const p = ph + s * Math.PI; rot('thigh' + k, -Math.sin(p) * .36, 0, (k === 'L' ? -1 : 1) * .05); rot('shin' + k, Math.max(0, Math.cos(p)) * .55); rot('foot' + k, 0, (k === 'L' ? -1 : 1) * .2); }
+        B.hips.position.y = R.hips + Math.abs(Math.sin(ph)) * .012;
+        rot('spine', -.06, Math.sin(ph) * .12, Math.sin(ph) * .05); rot('chest', -.04, Math.sin(ph) * .1, -Math.sin(ph) * .06);
+        rot('armL', .3, 0, -.22); rot('armR', .3, 0, .22); rot('foreL', -1.05, .4); rot('foreR', -1.05, -.4);
+      } else if (mode === 'garde' || mode === 'coup' || mode === 'crochet' || mode === 'pied' || mode === 'uppercut') {
+        // garde de combat décontractée (main gauche basse, droite près du menton) + attaques ; st.k = avancement 0..1 de l'attaque
+        const k = clamp(st.k ?? 0), hit = Math.sin(Math.min(1, k * 1.6) * Math.PI) , bob = Math.sin(t * 5) * .5 + .5;
+        B.hips.position.y = R.hips - .012 - bob * .006;
+        rot('thighL', -.28, 0, -.08); rot('shinL', .3); rot('thighR', .2, 0, .08); rot('shinR', .3); rot('footL', .05, .3); rot('footR', -.1, -.3);
+        rot('spine', .08, -.35, 0); rot('chest', .04, -.1, 0);
+        rot('armL', -.9, 0, -.25); rot('foreL', -1.6, .3); rot('armR', -.5, 0, .35); rot('foreR', -2.1, -.5);
+        if (mode === 'coup') { rot('spine', .1, -.35 + hit * .75, 0); rot('armR', -1.45 * hit - .5 * (1 - hit), 0, .35 - hit * .3); rot('foreR', -2.1 * (1 - hit) - .05 * hit, -.5 * (1 - hit)); rot('thighR', .2 + hit * .15); }
+        if (mode === 'crochet') { rot('spine', .1, -.35 + hit * 1.0, 0); rot('armR', -.5 - hit * .9, 0, .35 + hit * 1.0); rot('foreR', -2.1 + hit * .6, -.5 - hit * 1.0); }
+        if (mode === 'uppercut') { rot('spine', .1 - hit * .25, -.35 + hit * .6, 0); rot('armR', -.5 - hit * 2.2, 0, .3); rot('foreR', -2.1 + hit * .9, -.3); B.hips.position.y += hit * .04; rot('shinL', .3 - hit * .3); rot('shinR', .3 - hit * .3); }
+        if (mode === 'pied') { rot('spine', .05 - hit * .35, -.2, 0); rot('thighR', .2 - hit * 1.9, 0, .08); rot('shinR', .3 + (1 - hit) * .9 - hit * .2); rot('footR', hit * .5); rot('armL', -.6, 0, -.5 - hit * .3); rot('armR', -.2 + hit * .3, 0, .6); }
+      } else if (mode === 'craque') {          // se craque la nuque / les doigts avant le combat
+        rot('chest', .05); rot('spine', -.05); rot('armL', -.95, 0, -.1); rot('armR', -.95, 0, .1); rot('foreL', -1.5, .9); rot('foreR', -1.5, -.9);
+        rot('handL', 0, 0, .4); rot('handR', 0, 0, -.4);
       } else {
         const br = Math.sin(t * 1.6);
         rot('chest', br * .012 + .05); rot('spine', .04, 0, -.03); rot('armL', .03, 0, -.03 - br * .01); rot('armR', .03, 0, .03 + br * .01); rot('foreL', -.12); rot('foreR', -.12);
@@ -789,7 +809,7 @@ export async function zeyroGLB(world, url, o = {}) {
         if (st.apose) { rot('armL', 0, 0, -.5); rot('armR', 0, 0, .5); rot('foreL', -.05); rot('foreR', -.05); }
         if (st.peur) { rot('armL', -.6, 0, -.5); rot('armR', -.6, 0, .5); rot('foreL', -1.8); rot('foreR', -1.8); }
       }
-      rot('head', (st.tilt ?? .0) + (mode === 'course' ? -.12 : 0) + (st.fixe ? 0 : Math.sin(t * .7) * .015), (st.turn || 0) + (st.fixe ? 0 : Math.sin(t * .45) * .03), st.roll ?? .09);
+      rot('head', (st.tilt ?? .0) + (mode === 'course' ? -.12 : mode === 'frime' ? .08 : 0) + (st.fixe ? 0 : Math.sin(t * .7) * .015), (st.turn || 0) + (mode === 'garde' || mode === 'coup' || mode === 'crochet' || mode === 'uppercut' || mode === 'pied' ? .3 : 0) + (st.fixe ? 0 : Math.sin(t * .45) * .03), (st.roll ?? .09) + (mode === 'craque' ? Math.sin(t * 3) * .35 : 0));
       if (st.parle) B.head.rotation.x += Math.sin(t * 17) * .02 * st.parle;
       if (face) face.draw({ expr: st.expr || 'blase', parle: st.parle ? clamp(st.parle * (.5 + .5 * Math.abs(Math.sin(t * 15)))) : 0, curedent: st.curedent, look: st.look || [.2, .3], blink: (t % 4.6) < .16, sueur: false }, t);
     },

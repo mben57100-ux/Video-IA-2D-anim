@@ -10,20 +10,14 @@
 [long pause]
 [whispering, scary] Règle numéro deux : s'il imite quelqu'un que tu aimes... ne te retourne pas.
 [long pause]
-[cold, slow] Règle numéro trois : [pause] sa faim... ne s'arrête jamais.
+[surprised, amused] Personne... ne lui avait jamais répondu ça.
 [long pause]
-[slow, shocked] Personne... n'avait jamais démasqué le Wendigo comme ça.
+[hype, fast] Trois coups. [pause] Pas un de plus.
 [long pause]
-[tense, fast] Il ouvre la bouche. [pause] Ses côtes craquent. [pause] Il grandit.
+[slow, ironic] Le Wendigo est resté à genoux dans la neige... [pause] et il a fait la seule chose qu'il savait faire.
 [long pause]
-[fast, tense] Zeyro court dans la neige. [pause] Et il fait la seule chose intelligente de sa vie : il appelle sa mère.
+[announcer] Trois jours plus tard.
 [long pause]
-[slow, ominous] Mais le Wendigo... [pause] avait appris une nouvelle voix.
+[hype, announcer] Zeyro, trois. [pause] Les légendes, deux.
 [long pause]
-[ironic, deadpan] Le Wendigo n'a pas mangé Zeyro. [pause] Il a fait bien pire.
-[long pause]
-[calm, ironic] Trois jours plus tard.
-[long pause]
-[deadpan] Le Wendigo, trois. [pause] Zeyro, deux.
-[long pause]
-[warm, fast] Et chez toi, c'est quoi la légende qui fait peur ? [pause] Écris-la en commentaire.
+[friendly, fast] Écris en commentaire quelle légende il doit affronter maintenant.

@@ -372,6 +372,16 @@ export function wendigo(world, o = {}) {
         for (const k of ['L', 'R']) { R('thigh' + k, -1.5); R('shin' + k, 1.45); R('foot' + k, 0); }
         R('armL', -.7, 0, -.15); R('foreL', -1.3); R('armR', -.7, 0, .15); R('foreR', -1.35 + Math.sin(t * 2.5) * .15);
       }
+      if (pose === 'touche' || pose === 'ko') {   // encaisse un coup (st.k 0..1) / K.O. au sol
+        const k = clamp(st.k ?? 0), r = Math.sin(Math.min(1, k * 2) * Math.PI / 2);
+        if (pose === 'touche') {   // part d'une posture penchée (tête à hauteur de Zeyro) puis la tête part en arrière
+          const sw = Math.sin(t * 1.3) * .04;
+          R('spine', .75 - r * .7, .3 * r * (st.cote ?? 1), .12 * r); R('chest', .5 - r * .45, 0, 0); R('neck', .1 + r * .2, 0, 0); R('head', -.45 - r * .9 + sw, .5 * r * (st.cote ?? 1), .45 * r * (st.cote ?? 1));
+          R('armL', -.7 + r * .2, 0, -.5 - r * .6); R('armR', -.7 + r * .2, 0, .5 + r * .6); R('foreL', -.9 + r * .5); R('foreR', -.9 + r * .5); R('handL', .4); R('handR', .4);
+          R('thighL', -.55 + r * .4); R('thighR', -.55 + r * .1); R('shinL', .9 - r * .3); R('shinR', .9); R('footL', -.35); R('footR', -.35); P.hips.position.y = 1.25 + r * .08; body.position.z = -.45 * r; }
+        else { body.rotation.x = -Math.PI / 2 * .96; body.position.set(0, .2, -1.55); R('neck', .3); R('head', .2, .9, 0); R('armL', -.3, 0, -1.2); R('armR', .4, 0, 1.4); R('foreL', -.8); R('foreR', -.2);
+          R('thighL', .2, 0, -.3); R('thighR', -.4, 0, .2); R('shinL', .9); R('shinR', .3); }
+      }
       if (st.tete) { P.head.rotation.x += st.tete[0] || 0; P.head.rotation.y += st.tete[1] || 0; P.head.rotation.z += st.tete[2] || 0; }
       // tête qui bugge (à-coups)
       if (st.saccade) { const s = Math.floor(t * 7); P.head.rotation.z += (noise2(s, 3) - .5) * st.saccade; P.head.rotation.y += (noise2(s, 9) - .5) * st.saccade; }
