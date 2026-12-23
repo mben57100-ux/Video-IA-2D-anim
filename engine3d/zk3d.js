@@ -784,11 +784,12 @@ export async function zeyroGLB(world, url, o = {}) {
         const br = Math.sin(t * 1.6);
         rot('chest', br * .012 + .05); rot('spine', .04, 0, -.03); rot('armL', .03, 0, -.03 - br * .01); rot('armR', .03, 0, .03 + br * .01); rot('foreL', -.12); rot('foreR', -.12);
         if (st.poches) { rot('armL', .25, 0, -.2); rot('armR', .25, 0, .2); rot('foreL', -1.1, .4); rot('foreR', -1.1, -.4); }
+        if (st.apose) { rot('armL', 0, 0, -.5); rot('armR', 0, 0, .5); rot('foreL', -.05); rot('foreR', -.05); }
         if (st.peur) { rot('armL', -.6, 0, -.5); rot('armR', -.6, 0, .5); rot('foreL', -1.8); rot('foreR', -1.8); }
       }
-      rot('head', (st.tilt ?? .0) + (mode === 'course' ? -.12 : 0) + Math.sin(t * .7) * .015, (st.turn || 0) + Math.sin(t * .45) * .03, st.roll ?? .09);
+      rot('head', (st.tilt ?? .0) + (mode === 'course' ? -.12 : 0) + (st.fixe ? 0 : Math.sin(t * .7) * .015), (st.turn || 0) + (st.fixe ? 0 : Math.sin(t * .45) * .03), st.roll ?? .09);
       if (st.parle) B.head.rotation.x += Math.sin(t * 17) * .02 * st.parle;
-      if (face) face.draw({ expr: st.expr || 'blase', parle: st.parle ? clamp(st.parle * (.5 + .5 * Math.abs(Math.sin(t * 15)))) : 0, look: st.look || [.2, .3], blink: (t % 4.6) < .16, sueur: false }, t);
+      if (face) face.draw({ expr: st.expr || 'blase', parle: st.parle ? clamp(st.parle * (.5 + .5 * Math.abs(Math.sin(t * 15)))) : 0, curedent: st.curedent, look: st.look || [.2, .3], blink: (t % 4.6) < .16, sueur: false }, t);
     },
   };
 }
