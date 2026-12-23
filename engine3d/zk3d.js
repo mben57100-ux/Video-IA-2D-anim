@@ -67,16 +67,16 @@ export function makeWorld(o = {}) {
 }
 // éclairage « studio » des personnages : lumière clé douce + contre-jour coloré, attachés à la caméra
 export function persoLights(world, o = {}) {
-  const key = new THREE.SpotLight(o.key || '#ffe2d0', o.keyI ?? 9, 12, .55, .9, 1.5); const keyT = new THREE.Object3D();
-  const rim = new THREE.SpotLight(o.rim || '#ff4aa8', o.rimI ?? 6, 14, .6, .8, 1.5); const rimT = new THREE.Object3D();
-  const rim2 = new THREE.SpotLight(o.rim2 || '#3ad8ff', o.rim2I ?? 4.5, 14, .6, .8, 1.5);
-  const fill = new THREE.PointLight(o.fill || '#ffd9c4', o.fillI ?? 1.6, 4, 2);
+  const key = new THREE.SpotLight(o.key || '#ffe2d0', o.keyI ?? 11, 12, .55, .9, 1.5); const keyT = new THREE.Object3D();
+  const rim = new THREE.SpotLight(o.rim || '#ff4aa8', o.rimI ?? 3.2, 14, .6, .8, 1.5); const rimT = new THREE.Object3D();
+  const rim2 = new THREE.SpotLight(o.rim2 || '#3ad8ff', o.rim2I ?? 2.4, 14, .6, .8, 1.5);
+  const fill = new THREE.PointLight(o.fill || '#ffd9c4', o.fillI ?? 2.2, 4, 2);
   key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -.0004; key.shadow.normalBias = .01; key.shadow.camera.near = .3; key.shadow.camera.far = 8;
   world.scene.add(key, keyT, rim, rimT, rim2, fill); key.target = keyT; rim.target = rimT; rim2.target = rimT;
   return { key, rim, rim2, fill, aim(target, camPos) {
     const tv = new THREE.Vector3(...target), cv = new THREE.Vector3(...camPos), d = cv.clone().sub(tv); d.y = 0; d.normalize();
     const side = new THREE.Vector3(d.z, 0, -d.x);
-    key.position.copy(tv).addScaledVector(d, 2.2).addScaledVector(side, -1.2).add(new THREE.Vector3(0, 1.2, 0)); keyT.position.copy(tv);
+    key.position.copy(tv).addScaledVector(d, 2.4).addScaledVector(side, -1.2).add(new THREE.Vector3(0, .7, 0)); keyT.position.copy(tv);
     rim.position.copy(tv).addScaledVector(d, -2).addScaledVector(side, 1.6).add(new THREE.Vector3(0, 1, 0));
     rim2.position.copy(tv).addScaledVector(d, -2).addScaledVector(side, -1.6).add(new THREE.Vector3(0, .8, 0)); rimT.position.copy(tv);
     fill.position.copy(tv).addScaledVector(d, 1.3).addScaledVector(side, .5).add(new THREE.Vector3(0, -.1, 0));
@@ -582,7 +582,7 @@ export function chibiFace(o = {}) {
 // Tête chibi façon séries 3D TikTok : grosse tête ronde, casque de cheveux en mèches, petit nez 3D,
 // yeux peints (gros trait de paupière noir), cure-dent, boucle d'oreille. Unités : celles du modèle (rayon r).
 export function chibiHead(o = {}) {
-  const r = o.r || .15, G = new THREE.Group(), skin = o.peau || '#f1c6a2', hairC = o.cheveux || '#17120f';
+  const r = o.r || .15, G = new THREE.Group(), skin = o.peau || '#f1c6a2', hairC = o.cheveux || '#221a17';
   const CW = 2048, CH = 1024, c = document.createElement('canvas'); c.width = CW; c.height = CH; const g = c.getContext('2d');
   const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8;
   const cy = r * .78;                                    // centre de la tête au-dessus du cou
@@ -603,12 +603,12 @@ export function chibiHead(o = {}) {
   const pick = new THREE.Mesh(new THREE.CylinderGeometry(r * .011, r * .006, r * .5, 8), new THREE.MeshStandardMaterial({ color: '#e6c27a', roughness: .5 }));
   pick.geometry.translate(0, r * .25, 0); const pickG = new THREE.Group(); pickG.position.copy(P(.22, -.5, r * .97)); pick.rotation.set(1.0, 0, -1.9); pickG.add(pick); G.add(pickG);
   // ---------- cheveux : calotte + mèches ----------
-  const hm = new THREE.MeshPhysicalMaterial({ color: hairC, roughness: .38, clearcoat: .45, clearcoatRoughness: .3, sheen: .5, sheenColor: new THREE.Color('#5a4a60'), sheenRoughness: .4 });
+  const hm = new THREE.MeshPhysicalMaterial({ color: hairC, roughness: .48, clearcoat: .25, clearcoatRoughness: .45, sheen: .35, sheenColor: new THREE.Color('#6a5a66'), sheenRoughness: .5 });
   const cap = new THREE.Mesh(new THREE.SphereGeometry(r * 1.045, 64, 32, 0, Math.PI * 2, 0, Math.PI * .6), hm);
   cap.scale.set(1.04, .98, 1.0); cap.rotation.x = -.7; cap.position.set(0, cy + r * .03, -r * .03); cap.castShadow = true; G.add(cap);
   // mèche = goutte allongée (arrondie à la racine, pointue au bout), orientée le long du crâne
   const lockGeo = (() => { const gg = new THREE.SphereGeometry(1, 18, 14), pp = gg.attributes.position;
-    for (let k = 0; k < pp.count; k++) { const y = pp.getY(k); if (y < 0) { const f = Math.pow(1 + y, .8); pp.setX(k, pp.getX(k) * f); pp.setZ(k, pp.getZ(k) * (.35 + .65 * f)); } }
+    for (let k = 0; k < pp.count; k++) { const y = pp.getY(k); if (y < 0) { const f = Math.pow(1 + y, .55); pp.setX(k, pp.getX(k) * f); pp.setZ(k, pp.getZ(k) * (.35 + .65 * f)); } }
     gg.translate(0, -.55, 0); gg.computeVertexNormals(); return gg; })();
   const nrm = (lon, lat) => new THREE.Vector3(Math.sin(lon) * Math.cos(lat) / 1.04, Math.sin(lat) / .97, Math.cos(lon) * Math.cos(lat) / .98).normalize();
   const lock = (lon, lat, len, wid, sweep = 0, up = false, out = 1.0, th = .5) => {
@@ -619,14 +619,15 @@ export function chibiHead(o = {}) {
     const M = new THREE.Matrix4().makeBasis(x, yv, zz); M.multiply(new THREE.Matrix4().makeRotationX(up ? -.35 : .22)).multiply(new THREE.Matrix4().makeScale(wid, len, wid * th));
     M.setPosition(p0); m.matrix.copy(M); m.castShadow = true; G.add(m); return m;
   };
-  // frange : grosses mèches plates qui tombent sur le front en balayant vers la droite de l'écran
-  for (let k = 0; k < 7; k++) { const lon = -.95 + k * .32; lock(lon, .82 - Math.abs(lon) * .1, r * (.7 - Math.abs(lon) * .12), r * .3, -.34 - lon * .1, false, 1.0, .36); }
-  for (let k = 0; k < 6; k++) { const lon = -.85 + k * .34; lock(lon + .15, .98, r * .62, r * .32, -.28, false, 1.01, .36); }
-  // côtés : derrière les oreilles (elles restent visibles)
-  for (const sd of [-1, 1]) { lock(sd * 1.15, .5, r * .5, r * .26, sd * .05, false, 1.0, .4); lock(sd * 2.0, .5, r * .55, r * .3, sd * -.15, false, 1.0, .4); lock(sd * 2.4, .45, r * .7, r * .32, 0, false, 1.0, .4); }
-  for (let k = 0; k < 7; k++) lock(Math.PI + (k - 3) * .36, .62, r * .78, r * .34, (k - 3) * .04, false, 1.0, .4);
-  // crête : 3 mèches dressées et balayées vers l'arrière
-  [[-.25, 1.18, .55, -.25], [.08, 1.25, .62, .05], [.4, 1.15, .5, .3]].forEach(([lon, lat, l, sw]) => lock(lon, lat, r * l, r * .3, sw, true, .97, .5));
+  // frange : 5 grosses mèches arrondies qui balaient vers la droite de l'écran (style chibi des références)
+  [[-.85, .76, .5, .4, -.2], [-.45, .84, .56, .42, -.3], [-.02, .86, .58, .44, -.38], [.42, .82, .52, .42, -.42], [.85, .7, .46, .38, -.35]]
+    .forEach(([lon, lat, l, w, sw]) => lock(lon, lat, r * l, r * w, sw, false, 1.0, .34));
+  [[-.6, 1.02, .62, .48, -.2], [0, 1.08, .66, .5, -.3], [.6, 1.0, .6, .46, -.35]].forEach(([lon, lat, l, w, sw]) => lock(lon, lat, r * l, r * w, sw, false, 1.01, .34));
+  // côtés derrière les oreilles + nuque
+  for (const sd of [-1, 1]) { lock(sd * 1.15, .5, r * .5, r * .32, sd * .05, false, 1.0, .38); lock(sd * 2.05, .5, r * .6, r * .4, sd * -.12, false, 1.0, .38); }
+  for (let k = 0; k < 5; k++) lock(Math.PI + (k - 2) * .5, .6, r * .8, r * .45, (k - 2) * .05, false, 1.0, .38);
+  // crête : 2 mèches dressées vers l'arrière
+  [[-.15, 1.2, .5, -.2], [.25, 1.22, .55, .2]].forEach(([lon, lat, l, sw]) => lock(lon, lat, r * l, r * .36, sw, true, .97, .5));
   const top = cy + r * 1.3;
   // ---------- visage peint sur la sphère (équirectangulaire, face = u .25) ----------
   const X = lon => (.25 + lon / (Math.PI * 2)) * CW, Y = lat => (.5 - lat / Math.PI) * CH, PX = CW / (Math.PI * 2);
@@ -634,9 +635,10 @@ export function chibiHead(o = {}) {
   function draw(st = {}) {
     const key = JSON.stringify(st); if (key === last) return; last = key;
     const E = Object.assign({ lid: .5, brow: 0, browIn: 0, mouth: 'flat', pupil: 1, eyeOpen: 1 }, ({
-      blase: { lid: .5, browIn: -.02 }, narquois: { lid: .45, brow: .01, browIn: -.04, mouth: 'coin' }, neutre: { lid: .2 },
-      inquiet: { lid: .08, brow: .05, browIn: .1, mouth: 'down' }, terrifie: { lid: 0, brow: .09, browIn: .14, mouth: 'cri', pupil: .55 },
-      determine: { lid: .32, brow: -.03, browIn: -.12 }, soulage: { lid: .7, mouth: 'smile' }, colere: { lid: .25, brow: -.04, browIn: -.18, mouth: 'down' } })[st.expr || 'blase'] || {});
+      // Zeyro est NONCHALANT À MORT : même ses émotions fortes restent molles
+      blase: { lid: .64, lidD: .06, brow: -.02, browIn: -.02, browUp: .015 }, narquois: { lid: .6, lidD: -.08, brow: -.02, browUp: .05, mouth: 'coin' }, neutre: { lid: .5, brow: -.02 },
+      ennuye: { lid: .74, lidD: .04, brow: -.035, mouth: 'down' }, inquiet: { lid: .42, lidD: .05, brow: .01, browIn: .03, mouth: 'flat' }, terrifie: { lid: .3, lidD: .04, brow: .025, browIn: .04, mouth: 'oh', pupil: .8 },
+      determine: { lid: .55, brow: -.04, browIn: -.07 }, soulage: { lid: .8, mouth: 'smile' }, colere: { lid: .55, brow: -.05, browIn: -.1, mouth: 'down' } })[st.expr || 'blase'] || {});
     g.fillStyle = skin; g.fillRect(0, 0, CW, CH);
     { const gs = g.createLinearGradient(0, Y(.5), 0, Y(.12)); gs.addColorStop(0, 'rgba(120,60,50,.35)'); gs.addColorStop(1, 'rgba(120,60,50,0)'); g.fillStyle = gs; g.fillRect(0, Y(.6), CW, Y(.12) - Y(.6));
       const gc = g.createLinearGradient(0, Y(-.55), 0, Y(-.95)); gc.addColorStop(0, 'rgba(150,70,60,0)'); gc.addColorStop(1, 'rgba(150,70,60,.35)'); g.fillStyle = gc; g.fillRect(0, Y(-.55), CW, Y(-1.2) - Y(-.55)); }
@@ -645,6 +647,7 @@ export function chibiHead(o = {}) {
     const lid = clamp(E.lid + (st.blink ? 1 : 0)), [lx, ly] = st.look || [0, 0];
     g.lineCap = 'round'; g.lineJoin = 'round';
     for (const sd of [-1, 1]) {
+      const lid = clamp(E.lid + (sd > 0 ? (E.lidD || 0) : 0) + (st.blink ? 1 : 0));
       const ex = X(sd * .32), ey = Y(-.1), ew = PX * .15, eh = PX * .13;
       // forme de l'œil (ovale un peu aplati)
       g.save(); g.beginPath(); g.ellipse(ex, ey, ew, eh, 0, 0, Math.PI * 2); g.clip();
@@ -657,7 +660,7 @@ export function chibiHead(o = {}) {
       g.fillStyle = '#fff'; g.beginPath(); g.arc(ix + ir * .38, iy - ir * .38, ir * .22, 0, Math.PI * 2); g.fill();
       g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.arc(ix - ir * .35, iy + ir * .4, ir * .1, 0, Math.PI * 2); g.fill();
       // ombre de la paupière sur le blanc de l'œil
-      { const ly0 = ey - eh + eh * 2 * clamp(E.lid + (st.blink ? 1 : 0)); const gsh = g.createLinearGradient(0, ly0, 0, ly0 + eh * .5); gsh.addColorStop(0, 'rgba(60,30,25,.45)'); gsh.addColorStop(1, 'rgba(60,30,25,0)'); g.fillStyle = gsh; g.fillRect(ex - ew, ly0, ew * 2, eh * .5); }
+      { const ly0 = ey - eh + eh * 2 * lid; const gsh = g.createLinearGradient(0, ly0, 0, ly0 + eh * .5); gsh.addColorStop(0, 'rgba(60,30,25,.45)'); gsh.addColorStop(1, 'rgba(60,30,25,0)'); g.fillStyle = gsh; g.fillRect(ex - ew, ly0, ew * 2, eh * .5); }
       // paupière
       const ly2 = ey - eh + eh * 2 * lid; g.fillStyle = skin; g.fillRect(ex - ew - 4, ey - eh - 4, ew * 2 + 8, ly2 - (ey - eh) + 4);
       g.restore();
@@ -670,14 +673,15 @@ export function chibiHead(o = {}) {
       // trait du bas (fin)
       g.strokeStyle = 'rgba(60,30,22,.55)'; g.lineWidth = PX * .014; g.beginPath(); g.ellipse(ex, ey, ew * .82, eh * .98, 0, Math.PI * .2, Math.PI * .8); g.stroke();
       // sourcil
-      const by = Y(.13 + E.brow), inn = PX * E.browIn;
+      const by = Y(.13 + E.brow + (sd > 0 ? (E.browUp || 0) : 0)), inn = PX * E.browIn;
       g.strokeStyle = '#120c0a'; g.lineWidth = PX * .05; g.beginPath();
-      g.moveTo(ex - sd * ew * .95, by + inn); g.quadraticCurveTo(ex, by - PX * .03 + inn * .3, ex + sd * ew * 1.05, by + PX * .015 - inn * .2); g.stroke();
+      g.moveTo(ex - sd * ew * .95, by + inn); g.quadraticCurveTo(ex, by - PX * .012 + inn * .3, ex + sd * ew * 1.05, by + PX * .02 - inn * .2); g.stroke();
     }
     // bouche
     const mx = X(.03), my = Y(-.42), op = clamp(st.parle || 0);
     g.strokeStyle = '#4a1f16'; g.lineWidth = PX * .022;
-    if (op > .12 || E.mouth === 'cri') {
+    if (E.mouth === 'oh' && op < .12) { g.fillStyle = '#3c100c'; g.beginPath(); g.ellipse(mx, my, PX * .03, PX * .035, 0, 0, Math.PI * 2); g.fill(); }
+    else if (op > .12 || E.mouth === 'cri') {
       const oh = E.mouth === 'cri' ? PX * .11 : PX * (.03 + op * .05), ow = E.mouth === 'cri' ? PX * .085 : PX * .065;
       g.fillStyle = '#3c100c'; g.beginPath(); g.ellipse(mx, my + oh * .3, ow, oh, 0, 0, Math.PI * 2); g.fill();
       g.fillStyle = '#d0706a'; g.beginPath(); g.ellipse(mx, my + oh * .85, ow * .65, oh * .32, 0, 0, Math.PI * 2); g.fill();
@@ -692,7 +696,7 @@ export function chibiHead(o = {}) {
     if (st.sueur) { g.fillStyle = 'rgba(190,225,255,.95)'; g.beginPath(); g.ellipse(X(.62), Y(.2), PX * .03, PX * .055, 0, 0, Math.PI * 2); g.fill(); }
     tx.needsUpdate = true;
   }
-  return { group: G, draw(st, t = 0) { draw(st); pickG.rotation.z = Math.sin(t * 2.1) * .12 + (st.parle ? Math.sin(t * 13) * .1 * st.parle : 0); pickG.visible = st.expr !== 'terrifie' && st.expr !== 'cri'; }, top, tex: tx };
+  return { group: G, draw(st, t = 0) { draw(st); pickG.rotation.z = Math.sin(t * 2.1) * .12 + (st.parle ? Math.sin(t * 13) * .1 * st.parle : 0); pickG.visible = st.curedent !== false; }, top, tex: tx };
 }
 export async function zeyroGLB(world, url, o = {}) {
   const g = await loadGLB(url); let src = null; g.scene.traverse(m => { if (m.isMesh && !src) src = m; });
@@ -764,7 +768,7 @@ export async function zeyroGLB(world, url, o = {}) {
     place(x, z, ry = 0) { root.position.set(x, 0, z); root.rotation.y = ry; },
     update(t, st = {}) {
       for (const k of order) B[k].quaternion.copy(rest[k]);
-      B.head.scale.setScalar(headS); if (B.oldHead) B.oldHead.scale.setScalar(o.tete3d === false ? 1 : .001); if (o.tete3d !== false) B.spine.scale.set(1.1, .82, 1.1); B.thighL.scale.set(1, legS, 1); B.thighR.scale.set(1, legS, 1);
+      B.head.scale.setScalar(headS); if (B.oldHead) B.oldHead.scale.setScalar(o.tete3d === false ? 1 : .001); if (o.tete3d !== false) { B.spine.scale.set(1.1, .82, 1.1); for (const k of ['L', 'R']) { B['arm' + k].scale.set(1.18, 1, 1.18); B['hand' + k].scale.setScalar(1.35); B['shin' + k].scale.set(1.1, 1, 1.1); } } B.thighL.scale.set(1.2, legS, 1.2); B.thighR.scale.set(1.2, legS, 1.2);
       B.hips.position.y = R.hips;
       const mode = st.pose || 'idle';
       if (mode === 'course' || mode === 'marche') {
@@ -774,13 +778,13 @@ export async function zeyroGLB(world, url, o = {}) {
         rot('spine', run ? .18 : .03, Math.sin(ph) * .07); rot('head', run ? -.12 : 0);
       } else {
         const br = Math.sin(t * 1.6);
-        rot('chest', br * .012); rot('armL', .03, 0, -.03 - br * .01); rot('armR', .03, 0, .03 + br * .01); rot('foreL', -.12); rot('foreR', -.12);
+        rot('chest', br * .012 + .05); rot('spine', .04, 0, -.03); rot('armL', .03, 0, -.03 - br * .01); rot('armR', .03, 0, .03 + br * .01); rot('foreL', -.12); rot('foreR', -.12);
         if (st.poches) { rot('armL', .25, 0, -.2); rot('armR', .25, 0, .2); rot('foreL', -1.1, .4); rot('foreR', -1.1, -.4); }
         if (st.peur) { rot('armL', -.6, 0, -.5); rot('armR', -.6, 0, .5); rot('foreL', -1.8); rot('foreR', -1.8); }
       }
-      rot('head', (st.tilt || 0) + (mode === 'course' ? -.12 : 0), st.turn || 0, st.roll || 0);
+      rot('head', (st.tilt ?? .0) + (mode === 'course' ? -.12 : 0) + Math.sin(t * .7) * .015, (st.turn || 0) + Math.sin(t * .45) * .03, st.roll ?? .09);
       if (st.parle) B.head.rotation.x += Math.sin(t * 17) * .02 * st.parle;
-      if (face) face.draw({ expr: st.expr || 'blase', parle: st.parle ? clamp(st.parle * (.5 + .5 * Math.abs(Math.sin(t * 15)))) : 0, look: st.look, blink: (t % 3.9) < .12, sueur: st.expr === 'terrifie' }, t);
+      if (face) face.draw({ expr: st.expr || 'blase', parle: st.parle ? clamp(st.parle * (.5 + .5 * Math.abs(Math.sin(t * 15)))) : 0, look: st.look || [.35, .12], blink: (t % 4.6) < .16, sueur: false }, t);
     },
   };
 }
