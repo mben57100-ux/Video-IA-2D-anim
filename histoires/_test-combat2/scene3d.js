@@ -1,6 +1,7 @@
 import * as Z from '/engine3d/zk3d.js';
 import * as A from '/engine3d/anim.js';
 import * as F2 from '/engine3d/zk3d_foret.js';
+import * as PR from '/engine3d/zk3d_props.js';
 import { ZEYRO3 } from '/histoires/_meshy-zey3/scene3d.js';
 import { WENDIGO_CARTOON } from '/histoires/_meshy-wendigo/cartoon.js';
 const THREE = Z.THREE, cl = x => Math.max(0, Math.min(1, x)), ease = x => x * x * (3 - 2 * x);
@@ -9,7 +10,7 @@ const IMP = [6.55, 8.0];
 function tempsAnim(t) { let a = t; for (const i of IMP) { const d = t - i; if (d > 0) a -= Math.min(d, .5) * .7; } return a; }
 export async function build({ canvas }) {
   const W = Z.makeWorld({ canvas });
-  const F = F2.foret2(W, {});
+  const F = F2.foret2(W, {}); await PR.habiller(W, F);
   const P = Z.persoLights(W, { keyI: 3.5, fillI: .9, rimI: 2.2, rim2I: 1.4 });
   const zey = await Z.zeyroGLB(W, '/modeles/zeyro_v3b.glb', ZEYRO3);
   const wen = await Z.zeyroGLB(W, '/modeles/wendigo_cartoon.glb', Object.assign({}, WENDIGO_CARTOON, { hauteur: 2.5 }));
@@ -58,16 +59,16 @@ export async function build({ canvas }) {
     const net = (cp, tg, ap = .006) => W.focus(Math.hypot(cp[0] - tg[0], cp[1] - tg[1], cp[2] - tg[2]), ap);
     const plan = (cp, tg, fov, o, lum) => { C(cp, tg, fov, t, lum || tg, o); net(cp, tg, o && o.ap); };
     const pov = (o) => { const e = A_(zh, 0, .05, -.45); C(e, L_(wh), 50, t, L_(wh), o); W.focus(0); };
-    if (t < 1.6) plan([1.4, 1.2, zz + 3.6], [0, .95, zz - .4], 34, { ap: .003 });                                       // de dos : il arrive
+    if (t < 1.6) plan([zh.x + 1.4, 3.6, zh.z + 2.2], [zh.x - .2, .3, zh.z - 1.2], 44, { ap: .002 });                              // plongée du dessus : il marche dans la neige
     else if (t < 3.3) plan(face(1.9, .55, .1), A_(zh, 0, -.12, 0), 28, { ap: .007 });                                         // gros plan visage qui marche
     else if (t < 4.4) pov({ shake: .002 });                                                                            // vue subjective : le Wendigo sort des arbres
     else if (t < 5.3) plan(face(1.7, -.5), A_(zh, 0, -.15, 0), 28, { ap: .007 });                                          // gros plan : bras croisés, blasé
-    else if (t < 5.9) plan(A_(zh, .45, -.1, .5), L_(wh), 42, { ap: .006 }, L_(wh));                                     // par-dessus l'épaule : le crâne
+    else if (t < 6.2) plan([zh.x + .35, .35, zh.z + 1.1], [wh.x, wh.y - .2, wh.z], 46, { ap: .004, roll: -6 }, L_(wh));         // contre-plongée derrière Zeyro : le Wendigo le domine
     else if (t < 7.2) plan([3.2, 1.15, -.6], [0, 1.2, -.7], 44, { shake, ap: .004 }, [0, 1.1, -.3]);                   // profil : esquive + coup au ventre
     else if (t < 8.0) pov({ shake });                                                                                  // vue subjective : crochet sauté
     else if (t < 10.0) plan([2.6, .55, .9], [-.1, 1.5, -1.3], 52, { shake, ap: .003 }, [0, 1.2, -.4]);                 // contre-plongée : il tombe
     else if (t < 11.4) plan(face(1.8, .6), A_(zh, 0, -.12, 0), 28, { ap: .007 });                                            // gros plan final : nonchalant
-    else plan([1.6, 1.5, 2.4], [-.2, .6, -1.8], 40, { ap: .003 }, [0, 1, -.4]);                                        // large : le Wendigo au tapis
+    else plan([1.8, 4.2, 1.6], [-.2, .2, -2.2], 44, { ap: .002 }, [0, 1, -.8]);                                          // plongée du dessus : le Wendigo au tapis
     W.render(t, { flash });
   }
   return { duration: 12.5, render, hud() { return ''; } };

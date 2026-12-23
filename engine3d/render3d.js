@@ -29,7 +29,7 @@ server.listen(0, '127.0.0.1', async () => {
       const page = await openPage(browser, port);
       for (let f = a; f < b; f++) {
         await page.evaluate(t => window.renderAt(t), f / FPS);
-        const buf = await page.screenshot({ type: 'jpeg', quality: 92 });
+        const buf = await page.screenshot({ type: 'jpeg', quality: 92, timeout: 240000 });
         if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r));
         if (k === 0 && f % 60 === 0) console.log(`frame ${f}/${b} ${((Date.now() - t0) / 1000).toFixed(0)}s`);
       }

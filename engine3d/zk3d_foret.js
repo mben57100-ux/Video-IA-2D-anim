@@ -111,12 +111,13 @@ export function foret2(world, o = {}) {
   // gros sapins en avant-plan pour la profondeur
   places[0].push([-4.2, 7.5, 1.6, 1], [5.4, 5.2, 1.8, 2], [-7.5, 1.5, 2.1, .3], [7.8, -4, 2.2, 1.2], [-8.5, -8, 2.3, 3]);
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), ps = new THREE.Vector3(), eu = new THREE.Euler();
-  V.forEach((g, v) => { const L = places[v], im = new THREE.InstancedMesh(g, Tm, L.length);
+  const sapins = [];
+  V.forEach((g, v) => { const L = places[v], im = new THREE.InstancedMesh(g, Tm, L.length); sapins.push(im);
     L.forEach(([x, z, s, r], i) => { q.setFromEuler(eu.set(0, r, 0)); sc.set(s, s * (.9 + n2(i, v) * .3), s); ps.set(x, solY(x, z) - .12, z); m4.compose(ps, q, sc); im.setMatrixAt(i, m4); });
     im.castShadow = im.receiveShadow = true; S.add(im); });
   // rochers + buissons enneigés
   const Rg = [0, 1, 2].map(rocherGeo), Bg = [0, 1].map(buissonGeo);
-  const deco = (geo, x, z, s, ry = rnd() * 6) => { const m = new THREE.Mesh(geo, Tm); m.position.set(x, solY(x, z) - .05, z); m.scale.setScalar(s); m.rotation.y = ry; m.castShadow = m.receiveShadow = true; S.add(m); return m; };
+  const rochers = [], buissons = [], deco = (geo, x, z, s, ry = rnd() * 6) => { const m = new THREE.Mesh(geo, Tm); if (Rg.includes(geo)) rochers.push([m, x, z, s, ry]); else buissons.push([m, x, z, s, ry]); m.position.set(x, solY(x, z) - .05, z); m.scale.setScalar(s); m.rotation.y = ry; m.castShadow = m.receiveShadow = true; S.add(m); return m; };
   [[-5.2, -2.5, .7], [4.6, -3.8, .9], [-3.2, 3.6, .45], [6, 1.5, .5], [2.8, -7.5, 1.1], [-6, -6.8, .8], [-2.2, -8.8, .5]].forEach(([x, z, s], i) => deco(Rg[i % 3], x, z, s));
   for (let i = 0; i < 26; i++) { const a = rnd() * 6.28, d = 6.5 + rnd() * 4, x = Math.cos(a) * d / .85, z = Math.sin(a) * d - 1; if (Math.abs(x - Math.sin(z * .12) * 1.5) < 2.2 && z > -2) continue; deco(Bg[i % 2], x, z, .7 + rnd() * .7); }
 
@@ -175,8 +176,8 @@ export function foret2(world, o = {}) {
   world.onUpdate(t => {
     // feu
     const fl = .75 + .25 * (Math.sin(t * 13) * .5 + Math.sin(t * 23.7 + 1) * .3 + Math.sin(t * 7.1) * .2);
-    feuL.intensity = 16 * fl; glow.material.opacity = .14 + .06 * fl;
-    flames.forEach((s, i) => { const k = (t * 1.6 + s.userData.p) % 1; s.position.set(s.userData.x + Math.sin(t * 6 + i) * .04, .15 + k * .55, Math.cos(t * 5 + i) * .03); const sz = (1 - k) * .55 + .15; s.scale.set(sz * .6, sz, 1); s.material.opacity = Math.sin(k * Math.PI) * .9; });
+    feuL.intensity = (feuL.userData.base || 16) * fl; glow.material.opacity = .14 + .06 * fl;
+    flames.forEach((s, i) => { const k = (t * 1.6 + s.userData.p) % 1; s.position.set(s.userData.x + Math.sin(t * 6 + i) * .04, .15 + k * .55, Math.cos(t * 5 + i) * .03); const sz = (1 - k) * .32 + .08; s.scale.set(sz * .6, sz, 1); s.material.opacity = Math.sin(k * Math.PI) * .7; });
     for (let i = 0; i < embN; i++) { const k = (t * .45 + n2(i, 7)) % 1; embP[i * 3] = (n2(i, 1) - .5) * .4 + Math.sin(t * 2 + i) * .15 * k; embP[i * 3 + 1] = .2 + k * 2.6; embP[i * 3 + 2] = (n2(i, 2) - .5) * .4 + Math.cos(t * 1.7 + i) * .15 * k; } embG.attributes.position.needsUpdate = true;
     smoke.forEach((s, i) => { const k = (t * .12 + s.userData.p) % 1; s.position.set(chimTop.x + k * 1.6 + Math.sin(t + i) * .2, chimTop.y + k * 4, chimTop.z - k * .6); s.scale.setScalar(.4 + k * 2.2); s.material.opacity = .22 * Math.sin(k * Math.PI); });
     for (const sn of snows) { for (let i = 0; i < sn.N; i++) { const b = sn.base[i], y = ((b[1] - t * b[3]) % sn.box[1] + sn.box[1]) % sn.box[1];
@@ -188,7 +189,7 @@ export function foret2(world, o = {}) {
       h.pts.material.opacity = 1 - k / .6; h.ring.position.copy(im.pos); h.ring.quaternion.copy(world.camera.quaternion); h.ring.scale.setScalar(1 + k * 14); h.ring.material.opacity = .55 * (1 - k / .18); });
   });
   return {
-    solY, lune: moon, feu: feuL, feuPos: feu.position, cabane: cab,
+    solY, lune: moon, feu: feuL, feuPos: feu.position, feuG: feu, cabane: cab, sapins, places, rochers, buissons,
     follow(x, z) { centre.set(x, solY(x, z), z); moon.target.position.set(x, 0, z); moon.position.set(x - 9, 16, z - 12); },
     impact(pos, t0) { impacts.push({ pos: pos.clone(), t0 }); },
   };
