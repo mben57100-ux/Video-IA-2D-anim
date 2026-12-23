@@ -1,4 +1,6 @@
-[whispering, slow] Au Canada... [pause] si tu entends la voix de ta mère dans la forêt... [pause] ne réponds pas.
+[whispering, slow, ominous] Depuis deux cents ans... [pause] cette chose dévore tous ceux qui répondent à la voix de leur mère dans la forêt.
+[pause]
+[slow, ironic, deadpan] Cette nuit... [pause] elle a imité la mauvaise mère.
 [long pause]
 [ironic, calm] Zeyro s'est perdu en pleine forêt canadienne. [pause] Il a suivi le GPS.
 [long pause]

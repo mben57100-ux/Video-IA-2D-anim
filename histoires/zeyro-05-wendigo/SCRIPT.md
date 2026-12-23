@@ -7,7 +7,7 @@ Ouverture : écran noir, forêt enneigée, une fausse voix de mère trop douce :
 | # | Plan (cadrage LARGE, corps entier visible) | Voix |
 |---|------|------|
 | M1 | Noir → forêt de sapins sous la neige, silhouette immobile entre les arbres | MAMAN (fausse) : « Zeyro… mon chéri… » |
-| N1 | Travelling lent entre les arbres | N : « Au Canada… ne réponds pas. » |
+| N1 | HOOK : gros plan crâne de cerf dans le noir → coupe sur Zeyro blasé qui mâche | N : « Depuis deux cents ans, cette chose dévore tous ceux qui répondent à la voix de leur mère dans la forêt. Cette nuit… elle a imité la mauvaise mère. » |
 | TITRE | VS ZEYRO vs LE WENDIGO, score 2–2 | — |
 | N2 | Plan large : Zeyro marche tranquille dans la neige (vraie anim de marche) | N : « …il a suivi le GPS. » |
 | Z1 | Plan moyen, il regarde son téléphone | Z : « Il est où, le tout droit ? » |
