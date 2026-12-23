@@ -704,7 +704,9 @@ export function chibiHead(o = {}) {
 }
 export async function zeyroGLB(world, url, o = {}) {
   const g = await loadGLB(url); let src = null; g.scene.traverse(m => { if (m.isMesh && !src) src = m; });
-  const geo = src.geometry.clone(), pos = geo.attributes.position, n = pos.count, R = Object.assign({}, ZR, o.reperes || {});
+  const geo = src.geometry.clone();
+  if (o.normaliser) { geo.computeBoundingBox(); const bb = geo.boundingBox, h = bb.max.y - bb.min.y; geo.translate(-(bb.min.x + bb.max.x) / 2, -(bb.min.y + bb.max.y) / 2, -(bb.min.z + bb.max.z) / 2); geo.scale(1 / h, 1 / h, 1 / h); }
+  const pos = geo.attributes.position, n = pos.count, R = Object.assign({ sacZ: -.11 }, ZR, o.reperes || {});
   // os
   const B = {}, mk = (name, parent, x, y, z = 0) => { const b = new THREE.Bone(); b.name = name; B[name] = b; b.userData.abs = [x, y, z]; if (parent) { const p = B[parent].userData.abs; b.position.set(x - p[0], y - p[1], z - p[2]); B[parent].add(b); } else b.position.set(x, y, z); return b; };
   mk('hips', null, 0, R.hips); mk('spine', 'hips', 0, R.spine); mk('chest', 'spine', 0, R.chest); mk('head', 'chest', 0, R.neck); mk('oldHead', 'head', 0, R.neck);
@@ -721,7 +723,7 @@ export async function zeyroGLB(world, url, o = {}) {
     const hd = sstep(R.neck - .015, R.neck + .015, y);                                   // tête
     // bras : |x| au-delà du flanc, entre poignet-bas et épaule ; pas le sac à dos (z très négatif)
     let arm = 0;
-    if (y < R.shoulderY + .05 && y > R.hips - .02 && z > -.11) arm = sstep(R.armX - .006, R.armX + .008, ax) * (1 - sstep(R.shoulderY - .03, R.shoulderY + .04, y) * sstep(R.armX + .02, R.armX + .04, ax) * 0) ;
+    if (y < R.shoulderY + .05 && y > R.hips - .02 && z > R.sacZ) arm = sstep(R.armX - .006, R.armX + .008, ax) * (1 - sstep(R.shoulderY - .03, R.shoulderY + .04, y) * sstep(R.armX + .02, R.armX + .04, ax) * 0) ;
     if (y > R.shoulderY - .02) arm *= sstep(R.armX + .01, R.armX + .045, ax);         // épaule : seulement le bout
     const leg = y < R.hips ? sstep(R.hips, R.crotch - .02, y) : 0;
     const legPart = Math.max(0, 1 - hd - arm);
@@ -751,7 +753,7 @@ export async function zeyroGLB(world, url, o = {}) {
     geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   }
   geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4)); geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4));
-  const mat = src.material.clone(); mat.vertexColors = o.cheveux !== false; mat.metalness = 0; mat.metalnessMap = null; mat.roughness = .75; mat.side = THREE.FrontSide;
+  const mat = src.material.clone(); mat.vertexColors = o.cheveux !== false; if (o.teinte) mat.color.set(o.teinte); mat.metalness = 0; mat.metalnessMap = null; mat.roughness = .75; mat.side = THREE.FrontSide;
   const mesh = new THREE.SkinnedMesh(geo, mat); mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false;
   const sk = new THREE.Skeleton(order.map(k => B[k])); mesh.add(B.hips); mesh.bind(sk);
   let face = null, head3d = null;
@@ -772,7 +774,7 @@ export async function zeyroGLB(world, url, o = {}) {
     place(x, z, ry = 0) { root.position.set(x, 0, z); root.rotation.y = ry; },
     update(t, st = {}) {
       for (const k of order) B[k].quaternion.copy(rest[k]);
-      B.head.scale.setScalar(headS); if (B.oldHead) B.oldHead.scale.setScalar(o.tete3d === false ? 1 : .001); if (o.tete3d !== false) { B.spine.scale.set(1.1, .82, 1.1); for (const k of ['L', 'R']) { B['arm' + k].scale.set(1.18, 1, 1.18); B['hand' + k].scale.setScalar(1.35); B['shin' + k].scale.set(1.1, 1, 1.1); } } B.thighL.scale.set(1.2, legS, 1.2); B.thighR.scale.set(1.2, legS, 1.2);
+      B.head.scale.setScalar(headS); if (B.oldHead) B.oldHead.scale.setScalar(o.tete3d === false ? 1 : .001); if (o.tete3d !== false) { B.spine.scale.set(1.1, .82, 1.1); for (const k of ['L', 'R']) { B['arm' + k].scale.set(1.18, 1, 1.18); B['hand' + k].scale.setScalar(1.35); B['shin' + k].scale.set(1.1, 1, 1.1); } } { const tw = o.tete3d === false ? 1 : 1.2; B.thighL.scale.set(tw, legS, tw); B.thighR.scale.set(tw, legS, tw); }
       B.hips.position.y = R.hips;
       const mode = st.pose || 'idle';
       if (mode === 'course' || mode === 'marche') {
