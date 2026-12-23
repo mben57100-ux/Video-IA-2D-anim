@@ -70,13 +70,16 @@ export function persoLights(world, o = {}) {
   const key = new THREE.SpotLight(o.key || '#ffe2d0', o.keyI ?? 9, 12, .55, .9, 1.5); const keyT = new THREE.Object3D();
   const rim = new THREE.SpotLight(o.rim || '#ff4aa8', o.rimI ?? 6, 14, .6, .8, 1.5); const rimT = new THREE.Object3D();
   const rim2 = new THREE.SpotLight(o.rim2 || '#3ad8ff', o.rim2I ?? 4.5, 14, .6, .8, 1.5);
-  world.scene.add(key, keyT, rim, rimT, rim2); key.target = keyT; rim.target = rimT; rim2.target = rimT;
-  return { key, rim, rim2, aim(target, camPos) {
+  const fill = new THREE.PointLight(o.fill || '#ffd9c4', o.fillI ?? 1.6, 4, 2);
+  key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -.0004; key.shadow.normalBias = .01; key.shadow.camera.near = .3; key.shadow.camera.far = 8;
+  world.scene.add(key, keyT, rim, rimT, rim2, fill); key.target = keyT; rim.target = rimT; rim2.target = rimT;
+  return { key, rim, rim2, fill, aim(target, camPos) {
     const tv = new THREE.Vector3(...target), cv = new THREE.Vector3(...camPos), d = cv.clone().sub(tv); d.y = 0; d.normalize();
     const side = new THREE.Vector3(d.z, 0, -d.x);
     key.position.copy(tv).addScaledVector(d, 2.2).addScaledVector(side, -1.2).add(new THREE.Vector3(0, 1.2, 0)); keyT.position.copy(tv);
     rim.position.copy(tv).addScaledVector(d, -2).addScaledVector(side, 1.6).add(new THREE.Vector3(0, 1, 0));
     rim2.position.copy(tv).addScaledVector(d, -2).addScaledVector(side, -1.6).add(new THREE.Vector3(0, .8, 0)); rimT.position.copy(tv);
+    fill.position.copy(tv).addScaledVector(d, 1.3).addScaledVector(side, .5).add(new THREE.Vector3(0, -.1, 0));
   } };
 }
 // caméra : position, cible, focale (fov vertical), tremblement, roulis
@@ -583,22 +586,24 @@ export function chibiHead(o = {}) {
   const CW = 2048, CH = 1024, c = document.createElement('canvas'); c.width = CW; c.height = CH; const g = c.getContext('2d');
   const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8;
   const cy = r * .78;                                    // centre de la tête au-dessus du cou
-  const headM = new THREE.MeshStandardMaterial({ map: tx, roughness: .62 });
+  const headM = new THREE.MeshPhysicalMaterial({ map: tx, roughness: .5, sheen: .6, sheenColor: new THREE.Color('#ff9a8a'), sheenRoughness: .6, clearcoat: .08 });
   const hg = new THREE.SphereGeometry(r, 96, 64); hg.scale(1.04, .97, .98);
-  const head = new THREE.Mesh(hg, headM); head.position.y = cy; head.castShadow = true; G.add(head);
+  const head = new THREE.Mesh(hg, headM); head.position.y = cy; head.castShadow = head.receiveShadow = true; G.add(head);
+  const skinM = new THREE.MeshPhysicalMaterial({ color: skin, roughness: .5, sheen: .6, sheenColor: new THREE.Color('#ff9a8a') });
   // joues / mâchoire légèrement plus larges en bas
   const P = (lon, lat, rr = r) => new THREE.Vector3(Math.sin(lon) * Math.cos(lat) * rr * 1.04, cy + Math.sin(lat) * rr * .97, Math.cos(lon) * Math.cos(lat) * rr * .98);
-  const nose = new THREE.Mesh(new THREE.SphereGeometry(r * .055, 24, 16), new THREE.MeshStandardMaterial({ color: skin, roughness: .6 }));
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(r * .055, 24, 16), skinM);
   nose.scale.set(1.1, .8, .9); nose.position.copy(P(0, -.22, r * .99)); G.add(nose);
-  const ear = new THREE.SphereGeometry(r * .2, 24, 16);
-  for (const sd of [-1, 1]) { const e = new THREE.Mesh(ear, new THREE.MeshStandardMaterial({ color: skin, roughness: .65 })); e.scale.set(.45, 1, .8); e.position.copy(P(sd * 1.53, -.1, r * .98)); G.add(e); }
+  const ear = new THREE.SphereGeometry(r * .22, 24, 16), earIn = new THREE.SphereGeometry(r * .13, 16, 12), earInM = new THREE.MeshStandardMaterial({ color: '#d99a84', roughness: .7 });
+  for (const sd of [-1, 1]) { const e = new THREE.Mesh(ear, skinM); e.scale.set(.42, 1, .78); e.position.copy(P(sd * 1.5, -.08, r * .99)); e.rotation.y = sd * .35; e.castShadow = true; G.add(e);
+    const ei = new THREE.Mesh(earIn, earInM); ei.scale.set(.3, .95, .7); ei.position.set(sd * .35 * r * .22, 0, r * .05); e.add(ei); }
   const ring = new THREE.Mesh(new THREE.TorusGeometry(r * .085, r * .022, 10, 28), new THREE.MeshStandardMaterial({ color: '#f2c230', metalness: 1, roughness: .2, emissive: '#3a2a00' }));
-  ring.position.copy(P(1.5, -.38, r * 1.06)); ring.rotation.y = Math.PI / 2; G.add(ring);
+  ring.position.copy(P(1.52, -.36, r * 1.08)); ring.rotation.y = Math.PI / 2; G.add(ring);
   // cure-dent
   const pick = new THREE.Mesh(new THREE.CylinderGeometry(r * .011, r * .006, r * .5, 8), new THREE.MeshStandardMaterial({ color: '#e6c27a', roughness: .5 }));
   pick.geometry.translate(0, r * .25, 0); const pickG = new THREE.Group(); pickG.position.copy(P(.22, -.5, r * .97)); pick.rotation.set(1.0, 0, -1.9); pickG.add(pick); G.add(pickG);
   // ---------- cheveux : calotte + mèches ----------
-  const hm = new THREE.MeshStandardMaterial({ color: hairC, roughness: .42, metalness: .05 });
+  const hm = new THREE.MeshPhysicalMaterial({ color: hairC, roughness: .38, clearcoat: .45, clearcoatRoughness: .3, sheen: .5, sheenColor: new THREE.Color('#5a4a60'), sheenRoughness: .4 });
   const cap = new THREE.Mesh(new THREE.SphereGeometry(r * 1.045, 64, 32, 0, Math.PI * 2, 0, Math.PI * .6), hm);
   cap.scale.set(1.04, .98, 1.0); cap.rotation.x = -.7; cap.position.set(0, cy + r * .03, -r * .03); cap.castShadow = true; G.add(cap);
   // mèche = goutte allongée (arrondie à la racine, pointue au bout), orientée le long du crâne
@@ -614,14 +619,14 @@ export function chibiHead(o = {}) {
     const M = new THREE.Matrix4().makeBasis(x, yv, zz); M.multiply(new THREE.Matrix4().makeRotationX(up ? -.35 : .22)).multiply(new THREE.Matrix4().makeScale(wid, len, wid * th));
     M.setPosition(p0); m.matrix.copy(M); m.castShadow = true; G.add(m); return m;
   };
-  // frange : mèches qui tombent sur le front en balayant vers la droite de l'écran
-  for (let k = 0; k < 7; k++) { const lon = -1.0 + k * .33; lock(lon, .8 - Math.abs(lon) * .12, r * (.66 - Math.abs(lon) * .1), r * .27, -.3 - lon * .12, false, 1.0, .45); }
-  for (let k = 0; k < 5; k++) { const lon = -.8 + k * .4; lock(lon, 1.0, r * .6, r * .3, -.22, false, 1.0, .45); }
-  // côtés (couvrent le haut des oreilles) et nuque
-  for (const sd of [-1, 1]) for (let k = 0; k < 3; k++) lock(sd * (1.2 + k * .3), .55 - k * .05, r * .62, r * .28, sd * .1, false, 1.0, .45);
-  for (let k = 0; k < 7; k++) lock(Math.PI + (k - 3) * .38, .6, r * .75, r * .32, 0, false, 1.0, .45);
-  // dessus : mèches dressées vers l'arrière (la crête de Zeyro)
-  for (let k = 0; k < 3; k++) { const lon = (k - 1) * .45; lock(lon, 1.2, r * .5, r * .3, lon * .4, true, .97, .55); }
+  // frange : grosses mèches plates qui tombent sur le front en balayant vers la droite de l'écran
+  for (let k = 0; k < 7; k++) { const lon = -.95 + k * .32; lock(lon, .82 - Math.abs(lon) * .1, r * (.7 - Math.abs(lon) * .12), r * .3, -.34 - lon * .1, false, 1.0, .36); }
+  for (let k = 0; k < 6; k++) { const lon = -.85 + k * .34; lock(lon + .15, .98, r * .62, r * .32, -.28, false, 1.01, .36); }
+  // côtés : derrière les oreilles (elles restent visibles)
+  for (const sd of [-1, 1]) { lock(sd * 1.15, .5, r * .5, r * .26, sd * .05, false, 1.0, .4); lock(sd * 2.0, .5, r * .55, r * .3, sd * -.15, false, 1.0, .4); lock(sd * 2.4, .45, r * .7, r * .32, 0, false, 1.0, .4); }
+  for (let k = 0; k < 7; k++) lock(Math.PI + (k - 3) * .36, .62, r * .78, r * .34, (k - 3) * .04, false, 1.0, .4);
+  // crête : 3 mèches dressées et balayées vers l'arrière
+  [[-.25, 1.18, .55, -.25], [.08, 1.25, .62, .05], [.4, 1.15, .5, .3]].forEach(([lon, lat, l, sw]) => lock(lon, lat, r * l, r * .3, sw, true, .97, .5));
   const top = cy + r * 1.3;
   // ---------- visage peint sur la sphère (équirectangulaire, face = u .25) ----------
   const X = lon => (.25 + lon / (Math.PI * 2)) * CW, Y = lat => (.5 - lat / Math.PI) * CH, PX = CW / (Math.PI * 2);
@@ -633,6 +638,8 @@ export function chibiHead(o = {}) {
       inquiet: { lid: .08, brow: .05, browIn: .1, mouth: 'down' }, terrifie: { lid: 0, brow: .09, browIn: .14, mouth: 'cri', pupil: .55 },
       determine: { lid: .32, brow: -.03, browIn: -.12 }, soulage: { lid: .7, mouth: 'smile' }, colere: { lid: .25, brow: -.04, browIn: -.18, mouth: 'down' } })[st.expr || 'blase'] || {});
     g.fillStyle = skin; g.fillRect(0, 0, CW, CH);
+    { const gs = g.createLinearGradient(0, Y(.5), 0, Y(.12)); gs.addColorStop(0, 'rgba(120,60,50,.35)'); gs.addColorStop(1, 'rgba(120,60,50,0)'); g.fillStyle = gs; g.fillRect(0, Y(.6), CW, Y(.12) - Y(.6));
+      const gc = g.createLinearGradient(0, Y(-.55), 0, Y(-.95)); gc.addColorStop(0, 'rgba(150,70,60,0)'); gc.addColorStop(1, 'rgba(150,70,60,.35)'); g.fillStyle = gc; g.fillRect(0, Y(-.55), CW, Y(-1.2) - Y(-.55)); }
     // blush
     for (const sd of [-1, 1]) { const gr = g.createRadialGradient(X(sd * .5), Y(-.33), 0, X(sd * .5), Y(-.33), PX * .22); gr.addColorStop(0, 'rgba(240,120,110,.38)'); gr.addColorStop(1, 'rgba(240,120,110,0)'); g.fillStyle = gr; g.fillRect(0, 0, CW, CH); }
     const lid = clamp(E.lid + (st.blink ? 1 : 0)), [lx, ly] = st.look || [0, 0];
@@ -646,15 +653,19 @@ export function chibiHead(o = {}) {
       const gi = g.createRadialGradient(ix, iy + ir * .3, ir * .1, ix, iy, ir); gi.addColorStop(0, '#6b4430'); gi.addColorStop(.55, '#2c1a12'); gi.addColorStop(1, '#0c0706');
       g.fillStyle = gi; g.beginPath(); g.arc(ix, iy, ir, 0, Math.PI * 2); g.fill();
       g.fillStyle = '#060404'; g.beginPath(); g.arc(ix, iy, ir * .45 * E.pupil, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = 'rgba(160,110,70,.5)'; g.lineWidth = ir * .1; g.beginPath(); g.arc(ix, iy, ir * .72, Math.PI * .15, Math.PI * .85); g.stroke();
       g.fillStyle = '#fff'; g.beginPath(); g.arc(ix + ir * .38, iy - ir * .38, ir * .22, 0, Math.PI * 2); g.fill();
+      g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.arc(ix - ir * .35, iy + ir * .4, ir * .1, 0, Math.PI * 2); g.fill();
+      // ombre de la paupière sur le blanc de l'œil
+      { const ly0 = ey - eh + eh * 2 * clamp(E.lid + (st.blink ? 1 : 0)); const gsh = g.createLinearGradient(0, ly0, 0, ly0 + eh * .5); gsh.addColorStop(0, 'rgba(60,30,25,.45)'); gsh.addColorStop(1, 'rgba(60,30,25,0)'); g.fillStyle = gsh; g.fillRect(ex - ew, ly0, ew * 2, eh * .5); }
       // paupière
       const ly2 = ey - eh + eh * 2 * lid; g.fillStyle = skin; g.fillRect(ex - ew - 4, ey - eh - 4, ew * 2 + 8, ly2 - (ey - eh) + 4);
       g.restore();
       // gros trait de paupière (déborde vers l'extérieur)
       const ly3 = ey - eh + eh * 2 * lid;
       g.strokeStyle = '#0d0908'; g.lineWidth = PX * .045; g.beginPath();
-      if (lid > .1) { g.moveTo(ex - sd * ew * 1.0, ly3 + eh * .08); g.quadraticCurveTo(ex, ly3 - eh * .12, ex + sd * ew * 1.18, ly3 - eh * .15); }
-      else { g.moveTo(ex - sd * ew * 1.0, ey - eh * .15); g.quadraticCurveTo(ex - sd * ew * .1, ey - eh * 1.12, ex + sd * ew * 1.18, ey - eh * .45); }
+      if (lid > .1) { g.moveTo(ex - sd * ew * 1.0, ly3 + eh * .08); g.quadraticCurveTo(ex, ly3 - eh * .12, ex + sd * ew * 1.18, ly3 - eh * .15); g.moveTo(ex + sd * ew * 1.05, ly3 - eh * .12); g.lineTo(ex + sd * ew * 1.32, ly3 - eh * .38); }
+      else { g.moveTo(ex - sd * ew * 1.0, ey - eh * .15); g.quadraticCurveTo(ex - sd * ew * .1, ey - eh * 1.12, ex + sd * ew * 1.18, ey - eh * .45); g.moveTo(ex + sd * ew * 1.1, ey - eh * .5); g.lineTo(ex + sd * ew * 1.38, ey - eh * .8); }
       g.stroke();
       // trait du bas (fin)
       g.strokeStyle = 'rgba(60,30,22,.55)'; g.lineWidth = PX * .014; g.beginPath(); g.ellipse(ex, ey, ew * .82, eh * .98, 0, Math.PI * .2, Math.PI * .8); g.stroke();
