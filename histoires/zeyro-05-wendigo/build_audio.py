@@ -1,0 +1,76 @@
+"""Ép.5 — assemble les répliques ElevenLabs (audio_ia/*.mp3) dans l'ordre du montage : léger atempo, silences resserrés,
+timing exact de chaque mot (faster-whisper aligné sur le texte du script) -> build/voice.wav + build/timeline.json + build/env.json"""
+import json, re, subprocess, os, difflib, unicodedata, wave
+import numpy as np
+from faster_whisper import WhisperModel
+HERE = os.path.dirname(os.path.abspath(__file__)); B = os.path.join(HERE, 'build'); os.makedirs(B, exist_ok=True)
+SR = 44100; HOP = .01
+FICH = {'N': 'NARRATEUR', 'Z': 'ZEYRO', 'W': 'WENDIGO', 'M': 'MAMAN'}
+TEMPO = {'N': 1.18, 'Z': 1.14, 'W': 1.02, 'M': 1.06}
+MAXP = {'N': .22, 'Z': .3, 'W': .35, 'M': .45}
+# ordre du montage ; FIGHT = combat sans voix (N9 « Trois coups » posé dessus) ; M1b = rappel de la fausse voix
+ORDRE = 'M1 N1 N2 TITRE N3 Z1 N4 N5 N6 N7 M1b Z2 W1 Z3 Z4 N8 W2 Z5 N9 FIGHT W3 Z6 N10 M2 Z7 N11 M3 Z8 W4 N12 N13'.split()
+ALIAS = {'M1b': 'M1'}
+GAP = {'M1': .3, 'N1': .5, 'N2': .2, 'TITRE': .05, 'N3': .15, 'M1b': .5, 'Z2': .25, 'W1': .15, 'Z3': .35, 'N8': .25, 'W2': .2, 'Z5': .2,
+       'N9': .25, 'FIGHT': .0, 'W3': .3, 'N10': .4, 'M2': .4, 'Z7': .4, 'N11': .5, 'M3': .3, 'W4': .3, 'N12': .5, 'N13': .2}
+LONG = {'TITRE': 1.7, 'FIGHT': 5.2}
+def load(p, tempo):
+    af = f'atempo={tempo}' if tempo != 1 else 'anull'
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-af', af, '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout
+    return np.frombuffer(raw, np.float32).copy()
+def serre(x, maxp, thr=-44):
+    n = int(SR * HOP); m = len(x) // n
+    e = 20 * np.log10(np.sqrt((x[:m * n].reshape(m, n) ** 2).mean(1) + 1e-12)); v = e > thr
+    idx = np.where(v)[0]
+    if not len(idx): return x
+    a, b = max(0, idx[0] - 4), min(m, idx[-1] + 8)
+    out, i, sil = [], a, 0
+    while i < b:
+        if v[i]: out.append(x[i * n:(i + 1) * n]); sil = 0
+        else:
+            sil += HOP
+            if sil <= maxp: out.append(x[i * n:(i + 1) * n])
+        i += 1
+    return np.concatenate(out)
+def norm(w):
+    w = re.sub(r'[^a-z0-9]', '', unicodedata.normalize('NFD', w.lower()).encode('ascii', 'ignore').decode())
+    return {'zero': 'zeyro', '0': 'zeyro', '3': 'trois', '2': 'deux', '200': 'deux', '1': 'un'}.get(w, w)
+def textes(nom):
+    L = [l.strip() for l in open(os.path.join(HERE, 'voix', nom + '.txt')).read().split('\n') if l.strip() and l.strip() != '[long pause]']
+    return [re.sub(r'\s+', ' ', re.sub(r'\[[^\]]*\]', '', l)).strip() for l in L]
+model = WhisperModel('small', device='cpu', compute_type='int8')
+clips, words, voice, t = {}, [], [], 0.0
+for c in ORDRE:
+    g = GAP.get(c, .22); voice.append(np.zeros(int(g * SR), np.float32)); t += g
+    if c in LONG:
+        clips[c] = [round(t, 3), round(t + LONG[c], 3)]; voice.append(np.zeros(int(LONG[c] * SR), np.float32)); t += LONG[c]; continue
+    r = ALIAS.get(c, c); code, k = r[0], int(r[1:])
+    x = serre(load(os.path.join(HERE, 'audio_ia', f'{FICH[code]}_{k:02d}.mp3'), TEMPO[code]), MAXP[code])
+    if c == 'M1b': x = x * .8
+    texte = textes(FICH[code])[k - 1]; mots = texte.split()
+    x16 = np.interp(np.arange(0, len(x), SR / 16000), np.arange(len(x)), x).astype(np.float32)
+    segs, _ = model.transcribe(x16, language='fr', word_timestamps=True, initial_prompt=texte, condition_on_previous_text=False)
+    rec = [(norm(w.word), w.start, w.end) for s in segs for w in s.words if norm(w.word)]
+    A = [norm(w) for w in mots]; t0 = [None] * len(mots); t1 = [None] * len(mots)
+    for bl in difflib.SequenceMatcher(None, A, [q[0] for q in rec], autojunk=False).get_matching_blocks():
+        for j in range(bl.size): t0[bl.a + j], t1[bl.a + j] = rec[bl.b + j][1], rec[bl.b + j][2]
+    D = len(x) / SR; ok = [i for i, v in enumerate(t0) if v is not None]
+    for i in range(len(mots)):
+        if t0[i] is not None: continue
+        pi = max([j for j in ok if j < i], default=None); ni = min([j for j in ok if j > i], default=None)
+        ta = t1[pi] if pi is not None else 0; tb = t0[ni] if ni is not None else D; ia = pi if pi is not None else -1; ib = ni if ni is not None else len(mots)
+        t0[i] = ta + (tb - ta) * (i - ia - 1) / (ib - ia - 1); t1[i] = ta + (tb - ta) * (i - ia) / (ib - ia - 1)
+    clips[c] = [round(t, 3), round(t + D, 3)]
+    for i, w in enumerate(mots):
+        if not norm(w): continue
+        words.append(dict(w=w, t0=round(t + t0[i], 3), t1=round(t + max(t1[i], t0[i] + .05), 3), clip=c))
+    voice.append(x); t += D
+    print(c, clips[c], f'{len(ok)}/{len(mots)}', texte[:60])
+voice.append(np.zeros(int(1.0 * SR), np.float32)); t += 1.0
+v = np.concatenate(voice); v = v / (np.abs(v).max() + 1e-9) * .89
+with wave.open(os.path.join(B, 'voice.wav'), 'wb') as f:
+    f.setnchannels(1); f.setsampwidth(2); f.setframerate(SR); f.writeframes((v * 32767).astype(np.int16).tobytes())
+json.dump({'duration': round(t, 3), 'clips': clips, 'words': words}, open(os.path.join(B, 'timeline.json'), 'w'), ensure_ascii=False, indent=1)
+hop = SR // 30; r = np.array([np.sqrt(np.mean(v[i * hop:(i + 1) * hop] ** 2)) for i in range(len(v) // hop)])
+r = np.clip(r / np.percentile(r[r > .01], 90), 0, 1); json.dump([round(float(q), 3) for q in r], open(os.path.join(B, 'env.json'), 'w'))
+print('durée totale', round(t, 2), 's')

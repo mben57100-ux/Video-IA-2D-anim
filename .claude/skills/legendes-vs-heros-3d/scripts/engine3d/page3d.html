@@ -1,0 +1,28 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:MS;font-weight:900;src:url(/engine/node_modules/@fontsource/montserrat/files/montserrat-latin-900-normal.woff2)}
+@font-face{font-family:MS;font-weight:800;src:url(/engine/node_modules/@fontsource/montserrat/files/montserrat-latin-800-normal.woff2)}
+@font-face{font-family:Montserrat;font-weight:900;src:url(/engine/node_modules/@fontsource/montserrat/files/montserrat-latin-900-normal.woff2)}
+@font-face{font-family:AN;src:url(/engine/node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2)}
+@font-face{font-family:SE;src:url(/engine/node_modules/@fontsource/special-elite/files/special-elite-latin-400-normal.woff2)}
+@font-face{font-family:RC;font-weight:800;src:url(/engine/node_modules/@fontsource/roboto-condensed/files/roboto-condensed-latin-800-normal.woff2)}
+html,body{margin:0;background:#000;overflow:hidden;width:1080px;height:1920px}
+canvas{position:absolute;left:0;top:0} #hud{position:absolute;left:0;top:0}
+</style>
+<script type="importmap">{"imports":{"three":"/engine/node_modules/three/build/three.module.js","three/addons/":"/engine/node_modules/three/examples/jsm/"}}</script>
+<script src="/engine/lib.js"></script><script src="/engine3d/hud.js"></script>
+</head><body><canvas id="c" width="1080" height="1920"></canvas>
+<svg id="hud" xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<div style="position:absolute;opacity:0"><span style="font-family:MS;font-weight:900">a</span><span style="font-family:MS;font-weight:800">a</span><span style="font-family:Montserrat;font-weight:900">a</span><span style="font-family:AN">a</span><span style="font-family:SE">a</span><span style="font-family:RC;font-weight:800">a</span></div>
+<script type="module">
+const story = new URLSearchParams(location.search).get('story');
+await document.fonts.ready; await document.fonts.load('900 40px Montserrat');
+const tl = await (await fetch('/' + story + '/build/timeline.json')).json().catch(() => null);
+if (tl) setTimeline(tl);
+const mod = await import('/' + story + '/scene3d.js');
+const S = await mod.build({ canvas: document.getElementById('c'), timeline: tl });
+const hudDefs = `<defs>${BASE_DEFS}</defs>`;
+window.DURATION = S.duration;
+window.renderAt = (t) => { S.render(t); document.getElementById('hud').innerHTML = hudDefs + (S.hud ? S.hud(t) : ''); return true; };
+window.ready = true;
+</script></body></html>

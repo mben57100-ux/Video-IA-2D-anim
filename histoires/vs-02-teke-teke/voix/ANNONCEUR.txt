@@ -1,0 +1,13 @@
+[announcer, epic, loud] Round one... FIGHT !
+
+[long pause]
+
+[announcer, epic] Round two... FIGHT !
+
+[long pause]
+
+[announcer, epic, loud] K.O. !
+
+[long pause]
+
+[announcer, epic] Yanis wins. Perfect !

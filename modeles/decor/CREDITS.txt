@@ -1,0 +1,8 @@
+Modèles du décor (Objaverse / Sketchfab), licence CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
+
+sapin_trio.glb : https://sketchfab.com/3d-models/f47b67799db24877bf005091ade07e79 — licence CC BY
+epicea.glb : « Spruce Tree - Low Poly » par Alan Zimmerman (https://sketchfab.com/nenjo) — https://sketchfab.com/3d-models/b68f79aee62f4e849be265c903f724f5 — licence by
+rocher_neige.glb : « [Free Asset] Snowy Rock 01 » par scrampunk (https://sketchfab.com/scrampunk) — https://sketchfab.com/3d-models/d97d4f6d5b6d45a2aa77000eb1234118 — licence by
+feu_camp.glb : « Campfire » par Mandrake (https://sketchfab.com/mandrake_3d) — https://sketchfab.com/3d-models/1f6834effb514d4c8a0fd34accb88251 — licence by
+souche_neige.glb : https://sketchfab.com/3d-models/0563fd3f162a437b8a5bf72986ca35cd — licence CC BY
+buches.glb : « Firewood LOW POLY » par Igor (https://sketchfab.com/IgorSnitzer) — https://sketchfab.com/3d-models/4929d9f83c4c465792dcdc07fa342e57 — licence by

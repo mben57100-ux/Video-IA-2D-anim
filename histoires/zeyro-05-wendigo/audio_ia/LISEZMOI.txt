@@ -1,0 +1,6 @@
+Voix générées avec ElevenLabs (modèle eleven_v4), une réplique par fichier.
+NARRATEUR : Nicolas Petit - Deep Narrator
+ZEYRO     : Maxime - Young and Casual (bibliothèque ElevenLabs)
+WENDIGO   : Malyx - Echoey, Menacing and Deep Demon (bibliothèque ElevenLabs)
+MAMAN     : Claire - Warm, Pretty and Charming (bibliothèque ElevenLabs)
+MAMAN_01 et MAMAN_02 = le Wendigo qui imite la mère : à déformer au mix.

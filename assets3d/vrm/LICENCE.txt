@@ -1,0 +1,1 @@
+sample.vrm : modèle d’exemple pixiv Inc. (VRM1_Constraint_Twist_Sample), licence VRM 1.0 (https://vrm.dev/licenses/1.0/) — usage commercial et modification autorisés.
