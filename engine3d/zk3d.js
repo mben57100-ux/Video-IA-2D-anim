@@ -576,12 +576,119 @@ export function chibiFace(o = {}) {
   }
   return { tex: tx, draw };
 }
+// Tête chibi façon séries 3D TikTok : grosse tête ronde, casque de cheveux en mèches, petit nez 3D,
+// yeux peints (gros trait de paupière noir), cure-dent, boucle d'oreille. Unités : celles du modèle (rayon r).
+export function chibiHead(o = {}) {
+  const r = o.r || .15, G = new THREE.Group(), skin = o.peau || '#f1c6a2', hairC = o.cheveux || '#17120f';
+  const CW = 2048, CH = 1024, c = document.createElement('canvas'); c.width = CW; c.height = CH; const g = c.getContext('2d');
+  const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8;
+  const cy = r * .78;                                    // centre de la tête au-dessus du cou
+  const headM = new THREE.MeshStandardMaterial({ map: tx, roughness: .62 });
+  const hg = new THREE.SphereGeometry(r, 96, 64); hg.scale(1.04, .97, .98);
+  const head = new THREE.Mesh(hg, headM); head.position.y = cy; head.castShadow = true; G.add(head);
+  // joues / mâchoire légèrement plus larges en bas
+  const P = (lon, lat, rr = r) => new THREE.Vector3(Math.sin(lon) * Math.cos(lat) * rr * 1.04, cy + Math.sin(lat) * rr * .97, Math.cos(lon) * Math.cos(lat) * rr * .98);
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(r * .055, 24, 16), new THREE.MeshStandardMaterial({ color: skin, roughness: .6 }));
+  nose.scale.set(1.1, .8, .9); nose.position.copy(P(0, -.22, r * .99)); G.add(nose);
+  const ear = new THREE.SphereGeometry(r * .2, 24, 16);
+  for (const sd of [-1, 1]) { const e = new THREE.Mesh(ear, new THREE.MeshStandardMaterial({ color: skin, roughness: .65 })); e.scale.set(.45, 1, .8); e.position.copy(P(sd * 1.53, -.1, r * .98)); G.add(e); }
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(r * .085, r * .022, 10, 28), new THREE.MeshStandardMaterial({ color: '#f2c230', metalness: 1, roughness: .2, emissive: '#3a2a00' }));
+  ring.position.copy(P(1.5, -.38, r * 1.06)); ring.rotation.y = Math.PI / 2; G.add(ring);
+  // cure-dent
+  const pick = new THREE.Mesh(new THREE.CylinderGeometry(r * .011, r * .006, r * .5, 8), new THREE.MeshStandardMaterial({ color: '#e6c27a', roughness: .5 }));
+  pick.geometry.translate(0, r * .25, 0); const pickG = new THREE.Group(); pickG.position.copy(P(.22, -.5, r * .97)); pick.rotation.set(1.0, 0, -1.9); pickG.add(pick); G.add(pickG);
+  // ---------- cheveux : calotte + mèches ----------
+  const hm = new THREE.MeshStandardMaterial({ color: hairC, roughness: .42, metalness: .05 });
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(r * 1.045, 64, 32, 0, Math.PI * 2, 0, Math.PI * .6), hm);
+  cap.scale.set(1.04, .98, 1.0); cap.rotation.x = -.7; cap.position.set(0, cy + r * .03, -r * .03); cap.castShadow = true; G.add(cap);
+  // mèche = goutte allongée (arrondie à la racine, pointue au bout), orientée le long du crâne
+  const lockGeo = (() => { const gg = new THREE.SphereGeometry(1, 18, 14), pp = gg.attributes.position;
+    for (let k = 0; k < pp.count; k++) { const y = pp.getY(k); if (y < 0) { const f = Math.pow(1 + y, .8); pp.setX(k, pp.getX(k) * f); pp.setZ(k, pp.getZ(k) * (.35 + .65 * f)); } }
+    gg.translate(0, -.55, 0); gg.computeVertexNormals(); return gg; })();
+  const nrm = (lon, lat) => new THREE.Vector3(Math.sin(lon) * Math.cos(lat) / 1.04, Math.sin(lat) / .97, Math.cos(lon) * Math.cos(lat) / .98).normalize();
+  const lock = (lon, lat, len, wid, sweep = 0, up = false, out = 1.0, th = .5) => {
+    const p0 = P(lon, lat, r * out), z = nrm(lon, lat), south = P(lon, lat - .01, r).sub(P(lon, lat, r)).normalize();
+    let yv = up ? south.clone() : south.clone().negate();          // +y vers la racine, la pointe va vers -y
+    yv.applyAxisAngle(z, sweep); const x = new THREE.Vector3().crossVectors(yv, z).normalize(); const zz = new THREE.Vector3().crossVectors(x, yv);
+    const m = new THREE.Mesh(lockGeo, hm); m.matrixAutoUpdate = false;
+    const M = new THREE.Matrix4().makeBasis(x, yv, zz); M.multiply(new THREE.Matrix4().makeRotationX(up ? -.35 : .22)).multiply(new THREE.Matrix4().makeScale(wid, len, wid * th));
+    M.setPosition(p0); m.matrix.copy(M); m.castShadow = true; G.add(m); return m;
+  };
+  // frange : mèches qui tombent sur le front en balayant vers la droite de l'écran
+  for (let k = 0; k < 7; k++) { const lon = -1.0 + k * .33; lock(lon, .8 - Math.abs(lon) * .12, r * (.66 - Math.abs(lon) * .1), r * .27, -.3 - lon * .12, false, 1.0, .45); }
+  for (let k = 0; k < 5; k++) { const lon = -.8 + k * .4; lock(lon, 1.0, r * .6, r * .3, -.22, false, 1.0, .45); }
+  // côtés (couvrent le haut des oreilles) et nuque
+  for (const sd of [-1, 1]) for (let k = 0; k < 3; k++) lock(sd * (1.2 + k * .3), .55 - k * .05, r * .62, r * .28, sd * .1, false, 1.0, .45);
+  for (let k = 0; k < 7; k++) lock(Math.PI + (k - 3) * .38, .6, r * .75, r * .32, 0, false, 1.0, .45);
+  // dessus : mèches dressées vers l'arrière (la crête de Zeyro)
+  for (let k = 0; k < 3; k++) { const lon = (k - 1) * .45; lock(lon, 1.2, r * .5, r * .3, lon * .4, true, .97, .55); }
+  const top = cy + r * 1.3;
+  // ---------- visage peint sur la sphère (équirectangulaire, face = u .25) ----------
+  const X = lon => (.25 + lon / (Math.PI * 2)) * CW, Y = lat => (.5 - lat / Math.PI) * CH, PX = CW / (Math.PI * 2);
+  let last = '';
+  function draw(st = {}) {
+    const key = JSON.stringify(st); if (key === last) return; last = key;
+    const E = Object.assign({ lid: .5, brow: 0, browIn: 0, mouth: 'flat', pupil: 1, eyeOpen: 1 }, ({
+      blase: { lid: .5, browIn: -.02 }, narquois: { lid: .45, brow: .01, browIn: -.04, mouth: 'coin' }, neutre: { lid: .2 },
+      inquiet: { lid: .08, brow: .05, browIn: .1, mouth: 'down' }, terrifie: { lid: 0, brow: .09, browIn: .14, mouth: 'cri', pupil: .55 },
+      determine: { lid: .32, brow: -.03, browIn: -.12 }, soulage: { lid: .7, mouth: 'smile' }, colere: { lid: .25, brow: -.04, browIn: -.18, mouth: 'down' } })[st.expr || 'blase'] || {});
+    g.fillStyle = skin; g.fillRect(0, 0, CW, CH);
+    // blush
+    for (const sd of [-1, 1]) { const gr = g.createRadialGradient(X(sd * .5), Y(-.33), 0, X(sd * .5), Y(-.33), PX * .22); gr.addColorStop(0, 'rgba(240,120,110,.38)'); gr.addColorStop(1, 'rgba(240,120,110,0)'); g.fillStyle = gr; g.fillRect(0, 0, CW, CH); }
+    const lid = clamp(E.lid + (st.blink ? 1 : 0)), [lx, ly] = st.look || [0, 0];
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    for (const sd of [-1, 1]) {
+      const ex = X(sd * .32), ey = Y(-.1), ew = PX * .15, eh = PX * .13;
+      // forme de l'œil (ovale un peu aplati)
+      g.save(); g.beginPath(); g.ellipse(ex, ey, ew, eh, 0, 0, Math.PI * 2); g.clip();
+      g.fillStyle = '#fbf7f2'; g.fillRect(ex - ew, ey - eh, ew * 2, eh * 2);
+      const ir = eh * .82 * (E.pupil < 1 ? .72 : 1), ix = ex + lx * ew * .4 + sd * ew * .04, iy = ey + ly * eh * .3 + eh * .1;
+      const gi = g.createRadialGradient(ix, iy + ir * .3, ir * .1, ix, iy, ir); gi.addColorStop(0, '#6b4430'); gi.addColorStop(.55, '#2c1a12'); gi.addColorStop(1, '#0c0706');
+      g.fillStyle = gi; g.beginPath(); g.arc(ix, iy, ir, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#060404'; g.beginPath(); g.arc(ix, iy, ir * .45 * E.pupil, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#fff'; g.beginPath(); g.arc(ix + ir * .38, iy - ir * .38, ir * .22, 0, Math.PI * 2); g.fill();
+      // paupière
+      const ly2 = ey - eh + eh * 2 * lid; g.fillStyle = skin; g.fillRect(ex - ew - 4, ey - eh - 4, ew * 2 + 8, ly2 - (ey - eh) + 4);
+      g.restore();
+      // gros trait de paupière (déborde vers l'extérieur)
+      const ly3 = ey - eh + eh * 2 * lid;
+      g.strokeStyle = '#0d0908'; g.lineWidth = PX * .045; g.beginPath();
+      if (lid > .1) { g.moveTo(ex - sd * ew * 1.0, ly3 + eh * .08); g.quadraticCurveTo(ex, ly3 - eh * .12, ex + sd * ew * 1.18, ly3 - eh * .15); }
+      else { g.moveTo(ex - sd * ew * 1.0, ey - eh * .15); g.quadraticCurveTo(ex - sd * ew * .1, ey - eh * 1.12, ex + sd * ew * 1.18, ey - eh * .45); }
+      g.stroke();
+      // trait du bas (fin)
+      g.strokeStyle = 'rgba(60,30,22,.55)'; g.lineWidth = PX * .014; g.beginPath(); g.ellipse(ex, ey, ew * .82, eh * .98, 0, Math.PI * .2, Math.PI * .8); g.stroke();
+      // sourcil
+      const by = Y(.13 + E.brow), inn = PX * E.browIn;
+      g.strokeStyle = '#120c0a'; g.lineWidth = PX * .05; g.beginPath();
+      g.moveTo(ex - sd * ew * .95, by + inn); g.quadraticCurveTo(ex, by - PX * .03 + inn * .3, ex + sd * ew * 1.05, by + PX * .015 - inn * .2); g.stroke();
+    }
+    // bouche
+    const mx = X(.03), my = Y(-.42), op = clamp(st.parle || 0);
+    g.strokeStyle = '#4a1f16'; g.lineWidth = PX * .022;
+    if (op > .12 || E.mouth === 'cri') {
+      const oh = E.mouth === 'cri' ? PX * .11 : PX * (.03 + op * .05), ow = E.mouth === 'cri' ? PX * .085 : PX * .065;
+      g.fillStyle = '#3c100c'; g.beginPath(); g.ellipse(mx, my + oh * .3, ow, oh, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#d0706a'; g.beginPath(); g.ellipse(mx, my + oh * .85, ow * .65, oh * .32, 0, 0, Math.PI * 2); g.fill();
+    } else {
+      g.beginPath(); const w = PX * .07;
+      if (E.mouth === 'coin') { g.moveTo(mx - w, my + PX * .01); g.quadraticCurveTo(mx + w * .2, my + PX * .02, mx + w * 1.1, my - PX * .03); }
+      else if (E.mouth === 'down') { g.moveTo(mx - w, my + PX * .02); g.quadraticCurveTo(mx, my - PX * .02, mx + w, my + PX * .02); }
+      else if (E.mouth === 'smile') { g.moveTo(mx - w, my - PX * .01); g.quadraticCurveTo(mx, my + PX * .05, mx + w, my - PX * .01); }
+      else { g.moveTo(mx - w * .8, my); g.quadraticCurveTo(mx, my + PX * .008, mx + w * .8, my - PX * .004); }
+      g.stroke();
+    }
+    if (st.sueur) { g.fillStyle = 'rgba(190,225,255,.95)'; g.beginPath(); g.ellipse(X(.62), Y(.2), PX * .03, PX * .055, 0, 0, Math.PI * 2); g.fill(); }
+    tx.needsUpdate = true;
+  }
+  return { group: G, draw(st, t = 0) { draw(st); pickG.rotation.z = Math.sin(t * 2.1) * .12 + (st.parle ? Math.sin(t * 13) * .1 * st.parle : 0); pickG.visible = st.expr !== 'terrifie' && st.expr !== 'cri'; }, top, tex: tx };
+}
 export async function zeyroGLB(world, url, o = {}) {
   const g = await loadGLB(url); let src = null; g.scene.traverse(m => { if (m.isMesh && !src) src = m; });
   const geo = src.geometry.clone(), pos = geo.attributes.position, n = pos.count, R = Object.assign({}, ZR, o.reperes || {});
   // os
   const B = {}, mk = (name, parent, x, y, z = 0) => { const b = new THREE.Bone(); b.name = name; B[name] = b; b.userData.abs = [x, y, z]; if (parent) { const p = B[parent].userData.abs; b.position.set(x - p[0], y - p[1], z - p[2]); B[parent].add(b); } else b.position.set(x, y, z); return b; };
-  mk('hips', null, 0, R.hips); mk('spine', 'hips', 0, R.spine); mk('chest', 'spine', 0, R.chest); mk('head', 'chest', 0, R.neck);
+  mk('hips', null, 0, R.hips); mk('spine', 'hips', 0, R.spine); mk('chest', 'spine', 0, R.chest); mk('head', 'chest', 0, R.neck); mk('oldHead', 'head', 0, R.neck);
   for (const [s, k] of [[-1, 'L'], [1, 'R']]) {
     mk('thigh' + k, 'hips', s * R.legX, R.crotch); mk('shin' + k, 'thigh' + k, s * R.legX, R.knee); mk('foot' + k, 'shin' + k, s * R.legX, R.ankle);
     mk('arm' + k, 'chest', s * R.shoulderX, R.shoulderY); mk('fore' + k, 'arm' + k, s * (R.shoulderX + .006), R.elbowY); mk('hand' + k, 'fore' + k, s * (R.shoulderX + .008), R.wristY);
@@ -599,7 +706,7 @@ export async function zeyroGLB(world, url, o = {}) {
     if (y > R.shoulderY - .02) arm *= sstep(R.armX + .01, R.armX + .045, ax);         // épaule : seulement le bout
     const leg = y < R.hips ? sstep(R.hips, R.crotch - .02, y) : 0;
     const legPart = Math.max(0, 1 - hd - arm);
-    add('head', hd);
+    add(o.tete3d === false ? 'head' : 'oldHead', hd);
     if (arm > 0) { const fo = sstep(R.elbowY + .02, R.elbowY - .02, y), ha = sstep(R.wristY + .01, R.wristY - .015, y); add('arm' + k, arm * (1 - fo)); add('fore' + k, arm * fo * (1 - ha)); add('hand' + k, arm * fo * ha); }
     const body = Math.max(0, 1 - hd - arm);
     if (body > 0) {
@@ -628,24 +735,13 @@ export async function zeyroGLB(world, url, o = {}) {
   const mat = src.material.clone(); mat.vertexColors = o.cheveux !== false; mat.metalness = 0; mat.metalnessMap = null; mat.roughness = .75; mat.side = THREE.FrontSide;
   const mesh = new THREE.SkinnedMesh(geo, mat); mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false;
   const sk = new THREE.Skeleton(order.map(k => B[k])); mesh.add(B.hips); mesh.bind(sk);
-  // nouveau visage : décalque projeté sur la tête (au repos), attaché à l'os de la tête
-  let face = null;
-  if (o.visage !== false) {
-    const F = Object.assign({ x: 0, y: .38, z: .12, w: .15, h: .13, d: .12 }, o.visagePos || {});
-    face = chibiFace({ w: F.w, h: F.h, skin: o.peau || '#dab38c' });
-    const tmp = new THREE.Mesh(geo); tmp.updateMatrixWorld();
-    const dg = new DecalGeometry(tmp, new THREE.Vector3(F.x, F.y, F.z), new THREE.Euler(0, 0, 0), new THREE.Vector3(F.w, F.h, F.d));
-    const dm = new THREE.Mesh(dg, new THREE.MeshStandardMaterial({ map: face.tex, transparent: true, roughness: .75, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }));
-    dm.position.set(0, -R.neck, 0); B.head.add(dm); dm.receiveShadow = true;
-    // boucle d'oreille dorée (oreille gauche à l'écran = côté +x du perso)
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(.009, .0022, 8, 20), new THREE.MeshStandardMaterial({ color: '#e8b830', metalness: 1, roughness: .25 }));
-    ring.position.set(.074, .352 - R.neck, .048); ring.rotation.y = Math.PI / 2; B.head.add(ring);
-  }
+  let face = null, head3d = null;
+  if (o.tete3d !== false) { head3d = chibiHead(Object.assign({ r: .15 }, o.teteOpts || {})); head3d.group.position.set(0, 0, .035); head3d.group.scale.set(1 / 1.1, 1 / .82, 1 / 1.1); B.head.add(head3d.group); face = head3d; }
   // proportions chibi : grosse tête, jambes plus courtes
-  const headS = o.tete ?? 1.32, legS = o.jambes ?? .82;
+  const headS = o.tete3d === false ? (o.tete ?? 1.32) : 1, legS = o.jambes ?? .56;
   const H = o.hauteur ?? 1.6, root = new THREE.Group(), inner = new THREE.Group(); root.add(inner); inner.add(mesh);
   const legLen = (R.crotch - (-.5)), footLift = legLen * (1 - legS);
-  const totalH = 1 - footLift + (headS - 1) * (.5 - R.neck); const S = H / totalH;
+  const totalH = o.tete3d === false ? 1 - footLift + (headS - 1) * (.5 - R.neck) : (R.spine + .5 - footLift + (R.neck - R.spine) * .82 + (head3d ? head3d.top : 0)); const S = H / totalH;
   inner.scale.setScalar(S); inner.position.y = (.5 - footLift) * S - (.5 - R.crotch - legLen) * 0;   // pieds au sol
   inner.position.y = (-(-.5) - footLift) * S;
   world.scene.add(root);
@@ -657,7 +753,7 @@ export async function zeyroGLB(world, url, o = {}) {
     place(x, z, ry = 0) { root.position.set(x, 0, z); root.rotation.y = ry; },
     update(t, st = {}) {
       for (const k of order) B[k].quaternion.copy(rest[k]);
-      B.head.scale.setScalar(headS); B.thighL.scale.set(1, legS, 1); B.thighR.scale.set(1, legS, 1);
+      B.head.scale.setScalar(headS); if (B.oldHead) B.oldHead.scale.setScalar(o.tete3d === false ? 1 : .001); if (o.tete3d !== false) B.spine.scale.set(1.1, .82, 1.1); B.thighL.scale.set(1, legS, 1); B.thighR.scale.set(1, legS, 1);
       B.hips.position.y = R.hips;
       const mode = st.pose || 'idle';
       if (mode === 'course' || mode === 'marche') {
@@ -673,7 +769,7 @@ export async function zeyroGLB(world, url, o = {}) {
       }
       rot('head', (st.tilt || 0) + (mode === 'course' ? -.12 : 0), st.turn || 0, st.roll || 0);
       if (st.parle) B.head.rotation.x += Math.sin(t * 17) * .02 * st.parle;
-      if (face) face.draw({ expr: st.expr || 'blase', parle: st.parle ? clamp(st.parle) : 0, look: st.look, blink: (t % 3.9) < .11, sueur: st.expr === 'terrifie' });
+      if (face) face.draw({ expr: st.expr || 'blase', parle: st.parle ? clamp(st.parle * (.5 + .5 * Math.abs(Math.sin(t * 15)))) : 0, look: st.look, blink: (t % 3.9) < .12, sueur: st.expr === 'terrifie' }, t);
     },
   };
 }
