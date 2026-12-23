@@ -47,15 +47,28 @@ export async function build({ canvas }) {
   function render(t) {
     const a = tempsAnim(t); poser(a);
     F.follow(0, 0);
-    // ---- caméra
+    // ---- caméra : alterne plans normaux, gros plans visage et vue subjective (yeux de Zeyro)
     let flash = 0, shake = .004;
     for (const i of IMP) { const d = t - i; if (d > 0 && d < .06) flash = .22; if (d > 0 && d < .35) shake = .035 * (1 - d / .35); }
-    if (t < 3.3) C([1.6, 1.25, zz + 4.8], [0, .95, zz - .6], 34, t, [0, 1, zz]);                                   // arrivée, plan large
-    else if (t < 5.3) C([2.4, 1.35, 2.6], [-.3, 1.4, -2.2], 40, t, [0, 1, ZZ]);                                   // le Wendigo approche, Zeyro bras croisés
-    else if (t < 7.2) C([3.6, 1.2, -.7], [0, 1.25, -.75], 44, t, [0, 1.1, -.3], { shake });                       // profil : esquive + coup au ventre
-    else if (t < 9.0) C([2.6, .55, .9], [-.1, 1.5, -1.3], 52, t, [0, 1.2, -.4], { shake });                       // contre-plongée : crochet sauté
-    else C([1.6, 1.5, 2.4], [-.2, .6, -1.8], 40, t, [0, 1, -.4]);                                                  // final : le Wendigo au sol
+    const zh = zey.root.position.clone().add(new THREE.Vector3(0, 1.3, 0));     // visage de Zeyro
+    const wh = wen.bones.head.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, .12, 0));    // crâne du Wendigo
+    const q = zey.bones.chest.getWorldQuaternion(new THREE.Quaternion()), fw = new THREE.Vector3(0, 0, 1).applyQuaternion(q); fw.y = 0; fw.normalize();
+    const face = (d, cote, h = .05) => [zh.x + fw.x * d + fw.z * cote, zh.y + h, zh.z + fw.z * d - fw.x * cote];   // caméra devant le visage, où qu'il regarde
+    const A_ = (v, x, y, z) => [v.x + x, v.y + y, v.z + z], L_ = v => [v.x, v.y, v.z];
+    const net = (cp, tg, ap = .006) => W.focus(Math.hypot(cp[0] - tg[0], cp[1] - tg[1], cp[2] - tg[2]), ap);
+    const plan = (cp, tg, fov, o, lum) => { C(cp, tg, fov, t, lum || tg, o); net(cp, tg, o && o.ap); };
+    const pov = (o) => { const e = A_(zh, 0, .05, -.45); C(e, L_(wh), 50, t, L_(wh), o); W.focus(0); };
+    if (t < 1.6) plan([1.4, 1.2, zz + 3.6], [0, .95, zz - .4], 34, { ap: .003 });                                       // de dos : il arrive
+    else if (t < 3.3) plan(face(1.9, .55, .1), A_(zh, 0, -.12, 0), 28, { ap: .007 });                                         // gros plan visage qui marche
+    else if (t < 4.4) pov({ shake: .002 });                                                                            // vue subjective : le Wendigo sort des arbres
+    else if (t < 5.3) plan(face(1.7, -.5), A_(zh, 0, -.15, 0), 28, { ap: .007 });                                          // gros plan : bras croisés, blasé
+    else if (t < 5.9) plan(A_(zh, .45, -.1, .5), L_(wh), 42, { ap: .006 }, L_(wh));                                     // par-dessus l'épaule : le crâne
+    else if (t < 7.2) plan([3.2, 1.15, -.6], [0, 1.2, -.7], 44, { shake, ap: .004 }, [0, 1.1, -.3]);                   // profil : esquive + coup au ventre
+    else if (t < 8.0) pov({ shake });                                                                                  // vue subjective : crochet sauté
+    else if (t < 10.0) plan([2.6, .55, .9], [-.1, 1.5, -1.3], 52, { shake, ap: .003 }, [0, 1.2, -.4]);                 // contre-plongée : il tombe
+    else if (t < 11.4) plan(face(1.8, .6), A_(zh, 0, -.12, 0), 28, { ap: .007 });                                            // gros plan final : nonchalant
+    else plan([1.6, 1.5, 2.4], [-.2, .6, -1.8], 40, { ap: .003 }, [0, 1, -.4]);                                        // large : le Wendigo au tapis
     W.render(t, { flash });
   }
-  return { duration: 11, render, hud() { return ''; } };
+  return { duration: 12.5, render, hud() { return ''; } };
 }

@@ -11,6 +11,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 export { THREE };
@@ -50,12 +51,15 @@ export function makeWorld(o = {}) {
   const camera = new THREE.PerspectiveCamera(o.fov || 35, W / H, .03, 400);
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
+  const dof = new BokehPass(scene, camera, { focus: 3, aperture: .004, maxblur: .012 }); dof.enabled = false; composer.addPass(dof);
   const bloom = new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), o.bloom ?? .9, .55, .72); composer.addPass(bloom);
   composer.addPass(new OutputPass());
   const fin = new ShaderPass(FinalShader); composer.addPass(fin);
   const updaters = [];
   return {
-    renderer, scene, camera, bloom, fin, updaters,
+    renderer, scene, camera, bloom, fin, updaters, dof,
+    // flou d'arrière-plan : distance de mise au point (m), ouverture
+    focus(d, ap = .006, mx = .014) { dof.enabled = d > 0; dof.uniforms.focus.value = d; dof.uniforms.aperture.value = ap; dof.uniforms.maxblur.value = mx; },
     onUpdate(f) { updaters.push(f); },
     render(t, fx = {}) {
       for (const f of updaters) f(t);
