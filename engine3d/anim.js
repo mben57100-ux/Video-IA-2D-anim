@@ -80,3 +80,25 @@ export function appliquer(zey, lib, P, opts = {}) {
   const d = P.pelvis.p.clone().sub(R.pelvis.p).applyQuaternion(F);
   B.hips.position.set(d.x * k * .5, y0 + d.y * k, opts.avance ? d.z * k : 0);
 }
+
+// pose les pieds sur le sol (corrige l'effet « flotte ») : le pied le plus bas touche solY
+export function ancrer(perso, solY, o = {}) {
+  const B = perso.bones, root = perso.root, v = new THREE.Vector3(); root.updateMatrixWorld(true);
+  const S = root.children[0].scale.x, ankleH = (B.footL.userData.abs[1] + .5) * S * (o.cheville ?? 1);
+  let min = 1e9; for (const f of ['footL', 'footR']) { B[f].getWorldPosition(v); min = Math.min(min, v.y); }
+  const g = solY(root.position.x, root.position.z);
+  root.position.y += (g + ankleH) - min + (o.leve || 0);
+}
+// enchaîne des clips avec fondu : seq = [[début, clip, décalage, {boucle}] ...], fondu en s
+export function jouerSeq(perso, lib, seq, t, fondu = .18) {
+  let i = 0; for (let k = 0; k < seq.length; k++) if (t >= seq[k][0]) i = k;
+  const [t0, nom, off = 0, op = {}] = seq[i], lt = t - t0 + off, boucle = op.boucle ?? /Loop/.test(nom);
+  const tt = boucle ? lt : Math.min(lt, lib.duree(nom) - .01);
+  const w = i > 0 ? Math.min(1, (t - t0) / fondu) : 1;
+  const mel = [];
+  if (w < 1) { const [p0, n0, o0 = 0, op0 = {}] = seq[i - 1], b0 = op0.boucle ?? /Loop/.test(n0); let pt = t - p0 + o0; if (!b0) pt = Math.min(pt, lib.duree(n0) - .01); mel.push([n0, 1 - w, pt, b0]); }
+  let P = lib.pose(nom, tt, boucle);
+  for (const [n2, ww, t2, b2] of mel) { const Q = lib.pose(n2, t2, b2); const o = {}; for (const k in P) o[k] = { p: P[k].p.clone().lerp(Q[k].p, ww), q: P[k].q.clone().slerp(Q[k].q, ww) }; P = o; }
+  appliquer(perso, lib, P);
+  return { clip: nom, lt };
+}

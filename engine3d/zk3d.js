@@ -712,7 +712,8 @@ export async function zeyroGLB(world, url, o = {}) {
   mk('hips', null, 0, R.hips); mk('spine', 'hips', 0, R.spine); mk('chest', 'spine', 0, R.chest); mk('head', 'chest', 0, R.neck); mk('oldHead', 'head', 0, R.neck);
   for (const [s, k] of [[-1, 'L'], [1, 'R']]) {
     mk('thigh' + k, 'hips', s * R.legX, R.crotch); mk('shin' + k, 'thigh' + k, s * R.legX, R.knee); mk('foot' + k, 'shin' + k, s * R.legX, R.ankle);
-    mk('arm' + k, 'chest', s * R.shoulderX, R.shoulderY); mk('fore' + k, 'arm' + k, s * (R.shoulderX + .006), R.elbowY); mk('hand' + k, 'fore' + k, s * (R.shoulderX + .008), R.wristY);
+    if (R.tpose) { mk('arm' + k, 'chest', s * R.shoulderX, R.armY); mk('fore' + k, 'arm' + k, s * R.elbowX, R.armY); mk('hand' + k, 'fore' + k, s * R.wristX, R.armY); }
+    else { mk('arm' + k, 'chest', s * R.shoulderX, R.shoulderY); mk('fore' + k, 'arm' + k, s * (R.shoulderX + .006), R.elbowY); mk('hand' + k, 'fore' + k, s * (R.shoulderX + .008), R.wristY); }
   }
   const order = Object.keys(B), idx = Object.fromEntries(order.map((k, i) => [k, i]));
   const si = new Uint16Array(n * 4), sw = new Float32Array(n * 4);
@@ -723,12 +724,15 @@ export async function zeyroGLB(world, url, o = {}) {
     const hd = sstep(R.neck - .015, R.neck + .015, y);                                   // tête
     // bras : |x| au-delà du flanc, entre poignet-bas et épaule ; pas le sac à dos (z très négatif)
     let arm = 0;
+    if (R.tpose) { arm = Math.abs(y - R.armY) < R.armBand ? sstep(R.shoulderX - .025, R.shoulderX + .01, ax) : 0; }
+    else {
     if (y < R.shoulderY + .05 && y > (R.armMinY ?? R.hips - .02) && z > R.sacZ) arm = sstep(R.armX - .006, R.armX + .008, ax) * (1 - sstep(R.shoulderY - .03, R.shoulderY + .04, y) * sstep(R.armX + .02, R.armX + .04, ax) * 0) ;
     if (y > R.shoulderY - .02) arm *= sstep(R.armX + .01, R.armX + .045, ax);         // épaule : seulement le bout
+    }
     const leg = y < R.hips ? sstep(R.hips, R.crotch - .02, y) : 0;
     const legPart = Math.max(0, 1 - hd - arm);
     add(o.tete3d === false ? 'head' : 'oldHead', hd);
-    if (arm > 0) { const fo = sstep(R.elbowY + .02, R.elbowY - .02, y), ha = sstep(R.wristY + .01, R.wristY - .015, y); add('arm' + k, arm * (1 - fo)); add('fore' + k, arm * fo * (1 - ha)); add('hand' + k, arm * fo * ha); }
+    if (arm > 0) { const fo = R.tpose ? sstep(R.elbowX - .02, R.elbowX + .02, ax) : sstep(R.elbowY + .02, R.elbowY - .02, y), ha = R.tpose ? sstep(R.wristX - .01, R.wristX + .015, ax) : sstep(R.wristY + .01, R.wristY - .015, y); add('arm' + k, arm * (1 - fo)); add('fore' + k, arm * fo * (1 - ha)); add('hand' + k, arm * fo * ha); }
     const body = Math.max(0, 1 - hd - arm);
     if (body > 0) {
       if (leg > 0) { const sh = sstep(R.knee + .03, R.knee - .03, y), ft = sstep(R.ankle + .01, R.ankle - .01, y); add('thigh' + k, body * leg * (1 - sh)); add('shin' + k, body * leg * sh * (1 - ft)); add('foot' + k, body * leg * sh * ft); }

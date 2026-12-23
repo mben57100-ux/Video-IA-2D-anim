@@ -47,7 +47,7 @@ function sapinGeo(v = 0) {
       if (bottom) p.setY(j, yy - .16 * Math.pow(Math.abs(Math.sin(a * 7 + i)), 3) - .05);     // pointes qui tombent
       if (yy > h / 2 - .01) p.setY(j, yy - .06);
     }
-    g.translate(0, y + h / 2, 0); parts.push(peindre(g, ['#123236', '#3f8f74'], { yMin: y - .2, yMax: y + h, neigeHaut: .58 }));
+    g.translate(0, y + h / 2, 0); parts.push(peindre(g, ['#123236', '#3f8f74'], { yMin: y - .2, yMax: y + h, neigeHaut: .42 }));
     // dessous des branches (sombre) : cône inversé aplati
     const u = new THREE.ConeGeometry(r * .92, h * .35, seg, 1, true); u.rotateX(Math.PI); u.translate(0, y + h * .06, 0); parts.push(peindre(u, ['#0c2426', '#173a3a'], { neigeSeuil: false }));
   }
@@ -64,7 +64,7 @@ function buissonGeo(v) { seed(800 + v); const parts = []; for (let i = 0; i < 5;
 export function foret2(world, o = {}) {
   seed(o.seed || 4242);
   const S = world.scene, R = world.renderer;
-  R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = o.exposition ?? .9;
+  R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = o.exposition ?? .82;
   R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
   world.fin.uniforms.grain.value = .012; world.fin.uniforms.vign.value = .42; world.bloom.strength = .45; world.bloom.threshold = .92; world.bloom.radius = .6;
   S.background = new THREE.Color('#162a4f'); S.fog = new THREE.FogExp2('#24406b', .028);
@@ -147,8 +147,8 @@ export function foret2(world, o = {}) {
   const flames = []; for (let i = 0; i < 7; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: flTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, color: new THREE.Color(1.6, 1.3, 1.1) })); s.userData.p = rnd() * 6; s.userData.x = (rnd() - .5) * .3; feu.add(s); flames.push(s); }
   const embT = dot(16, .2), embN = 60, embP = new Float32Array(embN * 3), embG = new THREE.BufferGeometry(); embG.setAttribute('position', new THREE.BufferAttribute(embP, 3));
   const embers = new THREE.Points(embG, new THREE.PointsMaterial({ map: embT, size: .05, color: '#ffb050', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); embers.frustumCulled = false; feu.add(embers);
-  const feuL = new THREE.PointLight('#ff9a3c', 26, 13, 1.6); feuL.position.set(0, .7, 0); feuL.castShadow = true; feuL.shadow.mapSize.set(1024, 1024); feuL.shadow.bias = -.002; feuL.shadow.radius = 4; feu.add(feuL);
-  const glow = new THREE.Mesh(new THREE.CircleGeometry(2.4, 32), new THREE.MeshBasicMaterial({ map: dot(128, .1), color: '#ff8a30', transparent: true, opacity: .32, depthWrite: false, blending: THREE.AdditiveBlending })); glow.rotation.x = -Math.PI / 2; glow.position.y = .04; feu.add(glow);
+  const feuL = new THREE.PointLight('#ff9a3c', 9, 11, 1.7); feuL.position.set(0, .7, 0); feuL.castShadow = true; feuL.shadow.mapSize.set(1024, 1024); feuL.shadow.bias = -.002; feuL.shadow.radius = 4; feu.add(feuL);
+  const glow = new THREE.Mesh(new THREE.CircleGeometry(2.4, 32), new THREE.MeshBasicMaterial({ map: dot(128, .1), color: '#ff8a30', transparent: true, opacity: .2, depthWrite: false, blending: THREE.AdditiveBlending })); glow.rotation.x = -Math.PI / 2; glow.position.y = .04; feu.add(glow);
 
   // ---- lumières principales
   const hemi = new THREE.HemisphereLight('#8fb0ee', '#26385a', .55); S.add(hemi);
@@ -175,7 +175,7 @@ export function foret2(world, o = {}) {
   world.onUpdate(t => {
     // feu
     const fl = .75 + .25 * (Math.sin(t * 13) * .5 + Math.sin(t * 23.7 + 1) * .3 + Math.sin(t * 7.1) * .2);
-    feuL.intensity = 26 * fl; glow.material.opacity = .26 + .1 * fl;
+    feuL.intensity = 9 * fl; glow.material.opacity = .14 + .06 * fl;
     flames.forEach((s, i) => { const k = (t * 1.6 + s.userData.p) % 1; s.position.set(s.userData.x + Math.sin(t * 6 + i) * .04, .15 + k * .55, Math.cos(t * 5 + i) * .03); const sz = (1 - k) * .55 + .15; s.scale.set(sz * .6, sz, 1); s.material.opacity = Math.sin(k * Math.PI) * .9; });
     for (let i = 0; i < embN; i++) { const k = (t * .45 + n2(i, 7)) % 1; embP[i * 3] = (n2(i, 1) - .5) * .4 + Math.sin(t * 2 + i) * .15 * k; embP[i * 3 + 1] = .2 + k * 2.6; embP[i * 3 + 2] = (n2(i, 2) - .5) * .4 + Math.cos(t * 1.7 + i) * .15 * k; } embG.attributes.position.needsUpdate = true;
     smoke.forEach((s, i) => { const k = (t * .12 + s.userData.p) % 1; s.position.set(chimTop.x + k * 1.6 + Math.sin(t + i) * .2, chimTop.y + k * 4, chimTop.z - k * .6); s.scale.setScalar(.4 + k * 2.2); s.material.opacity = .22 * Math.sin(k * Math.PI); });
@@ -185,7 +185,7 @@ export function foret2(world, o = {}) {
     hits.forEach(h => { h.pts.visible = false; h.ring.visible = false; });
     impacts.forEach((im, j) => { const h = hits[j % hits.length], k = t - im.t0; if (k < 0 || k > .6) return; h.pts.visible = true; h.ring.visible = k < .18;
       for (let i = 0; i < burstN; i++) { const v = h.v[i]; h.p[i * 3] = im.pos.x + v[0] * k * 1.6; h.p[i * 3 + 1] = im.pos.y + v[1] * k * 1.4 - 4.9 * k * k; h.p[i * 3 + 2] = im.pos.z + v[2] * k * 1.6; } h.g.attributes.position.needsUpdate = true;
-      h.pts.material.opacity = 1 - k / .6; h.ring.position.copy(im.pos); h.ring.quaternion.copy(world.camera.quaternion); h.ring.scale.setScalar(1 + k * 30); h.ring.material.opacity = 1 - k / .18; });
+      h.pts.material.opacity = 1 - k / .6; h.ring.position.copy(im.pos); h.ring.quaternion.copy(world.camera.quaternion); h.ring.scale.setScalar(1 + k * 14); h.ring.material.opacity = .55 * (1 - k / .18); });
   });
   return {
     solY, lune: moon, feu: feuL, feuPos: feu.position, cabane: cab,
