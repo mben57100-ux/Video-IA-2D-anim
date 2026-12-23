@@ -2,6 +2,7 @@
 
 Score avant : 2–2. Résultat : ZEYRO GAGNE → Zeyro 3, Légendes 2.
 Règle de la série à partir de maintenant : Zeyro n'a JAMAIS peur. Il remet chaque légende à sa place, il se bat, il gagne (ou humilie).
+Dialogues : langage TikTok cash (putain, bâtard, daronne, « j'vais te graille comme un tasty crousty »). Les textes exacts sont dans voix/*.txt.
 Ouverture : écran noir, forêt enneigée, une fausse voix de mère trop douce : « Zeyro… mon chéri… ».
 
 | # | Plan (cadrage LARGE, corps entier visible) | Voix |

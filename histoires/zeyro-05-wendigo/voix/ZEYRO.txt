@@ -1,13 +1,15 @@
-[bored, annoyed] Le GPS m'a dit « tout droit ». [pause] Il est où, le tout droit, là ?
+[bored, annoyed] Le GPS m'a dit « tout droit ». [pause] Putain... il est où, le tout droit, là ?
 [long pause]
-[deadpan, not turning around] Ma mère, elle m'appelle jamais « mon chéri ». [pause] Elle m'appelle « l'autre, là ».
+[deadpan, bored] Ma daronne... elle m'appelle jamais « mon chéri », frère. [pause] Elle m'appelle « l'autre, là ».
 [long pause]
-[slow, unimpressed, looking him up and down] T'as faim ? [pause] Moi aussi. [pause] Et alors ?
+[slow, unimpressed, looking him up and down] Oh le gros bâtard... [pause] Il fait trois mètres et il pue la mort.
 [long pause]
-[calm, cracking his neck] Vas-y. [pause] Viens.
+[unimpressed, flat] T'as faim ? [pause] Moi aussi. [pause] Et alors ?
 [long pause]
-[bored, hands in pockets] Ça, c'était le dîner.
+[calm, cracking his neck, smug] Toi, me dévorer ? [pause] Viens. [pause] J'vais te graille comme un tasty crousty.
 [long pause]
-[deadpan, not turning around] Bien essayé. [pause] Ma mère, elle dit « rentre, ou je donne ta chambre ».
+[bored, hands in pockets] Ça, c'était le dîner. [pause] Sans sauce.
 [long pause]
-[mouth full, bored] C'est pas mon copain. [pause] C'est mon stagiaire.
+[deadpan, not turning around] Bien essayé, sale bâtard. [pause] Ma daronne, elle dit « rentre, ou je donne ta chambre au chat ».
+[long pause]
+[mouth full, bored] C'est pas mon pote. [pause] C'est mon stagiaire.
