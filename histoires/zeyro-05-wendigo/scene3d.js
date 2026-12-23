@@ -1,7 +1,7 @@
-// ZEYRO vs LES LÉGENDES — Ép. 5 : LE WENDIGO (≈ 99 s, 1080×1920, 30 i/s)
-// Forêt canadienne au coucher du soleil (ciel orange → nuit étoilée), Zeyro au visage animé (soupirs, agacement, colère),
-// combat en 3 coups avec ralentis + vue subjective du poing, fin dans la maison (« mon stagiaire »).
-// Le montage suit build/timeline.json (voix ElevenLabs) : chaque plan démarre sur une réplique.
+// ZEYRO vs LES LÉGENDES — Ép. 5 : LE WENDIGO (v2, ≈ 86 s, 1080×1920, 30 i/s)
+// Forêt canadienne au coucher du soleil, Zeyro au visage animé. v2 : marche calée sur la foulée réelle (pieds qui ne glissent plus),
+// démarche du Wendigo saccadée « stop-motion » (avance par à-coups, tête qui tique), combat chorégraphié (esquive, crochet au corps,
+// esquive en arrière, direct, uppercut sauté au ralenti, vol plané), ~50 plans courts qui bougent, ombres de contact.
 import * as Z from '/engine3d/zk3d.js';
 import * as A from '/engine3d/anim.js';
 import * as F2 from '/engine3d/zk3d_foret.js';
@@ -13,6 +13,8 @@ import { WENDIGO_CARTOON } from '/histoires/_meshy-wendigo/cartoon.js';
 const THREE = Z.THREE, cl = x => Math.max(0, Math.min(1, x)), ease = x => x * x * (3 - 2 * x), lerp = (a, b, k) => a + (b - a) * k;
 const k01 = (t, a, b) => cl((t - a) / (b - a)), bump = (t, a, b) => Math.sin(k01(t, a, b) * Math.PI);
 const ST = '/histoires/zeyro-05-wendigo';
+// démarche « à-coups » : le temps de marche avance vite puis marque une pause à chaque pas (pieds toujours calés : position et anim suivent le même temps)
+const acoups = (u, h, part = .62) => { const n = Math.floor(u / h), f = u / h - n; return (n + (f < part ? .5 - .5 * Math.cos(Math.PI * f / part) : 1)) * h; };
 
 export async function build({ canvas, timeline: TL }) {
   const CL = TL.clips, A_ = c => CL[c][0], B_ = c => CL[c][1], DUR = TL.duration;
@@ -22,187 +24,268 @@ export async function build({ canvas, timeline: TL }) {
   const W = Z.makeWorld({ canvas, bloom: .22 }); W.bloom.threshold = .95;
   // ---------------- décors : forêt (coucher de soleil) + maison (loin, dans un groupe)
   const avant = new Set(W.scene.children);
-  const F = F2.foret2(W, { crepuscule: true }); await PR.habiller(W, F, { extra: [
-    [-1.4, 5.0, .42], [1.5, 5.8, .5], [-1.5, 7.2, .38], [1.4, 8.0, .46], [-3.4, 3.6, .55], [3.6, 4.2, .4], [-3.2, -4.3, .5], [-2.8, 8.6, .55] ] });
+  const F = F2.foret2(W, { crepuscule: true }); await PR.habiller(W, F, { vide: [[0, 2, 3.4], [-3.5, -5.8, 1.6], [.5, 6.5, 1.4]], extra: [
+    [-3.9, 5.2, .5], [4.1, 6.0, .45], [-4.4, 1.0, .5], [4.6, .4, .45], [-4.8, -3.2, .5], [5.0, -2.6, .45], [-2.4, -7.6, .5], [2.8, -6.6, .45], [-6.2, -5.0, .55], [1.0, -9.5, .5] ] });
   const foret = W.scene.children.filter(c => !avant.has(c)), fondForet = W.scene.background, brumeForet = W.scene.fog;
   const MX = 500, gM = new THREE.Group(); gM.position.set(MX, 0, 0); W.scene.add(gM);
   const M = N.maison(W, { groupe: gM }); const fondMaison = W.scene.background, brumeMaison = W.scene.fog;
   const lieu = l => { const f = l === 'foret'; foret.forEach(c => c.visible = f); gM.visible = !f; W.scene.background = f ? fondForet : fondMaison; W.scene.fog = f ? brumeForet : brumeMaison; };
   lieu('foret');
 
-  const P = Z.persoLights(W, { keyI: .55, fillI: .6, rimI: 2.6, rim2I: 1.4 });
+  const P = Z.persoLights(W, { key: '#ffc49a', keyI: .45, fill: '#ffb08a', fillI: .5, rimI: 2.6, rim2I: 1.4 });
   const zey = await Z.zeyroGLB(W, '/modeles/zeyro_v3b.glb', ZEYRO3);
   const vis = V.visage(zey, undefined, { sansBoucle: [.108, .142, .158, .2] });
   const wen = await Z.zeyroGLB(W, '/modeles/wendigo_cartoon.glb', Object.assign({}, WENDIGO_CARTOON, { hauteur: 2.5 }));
   const lib = await A.chargerAnims(['/modeles/anim/UAL1_Standard.glb', '/modeles/anim/UAL2_Standard.glb']);
-  // yeux rouges du Wendigo (petites lueurs dans les orbites)
+  // matières mates façon dessin animé (moins « plastique »)
+  for (const p of [zey, wen]) p.root.traverse(o => { if (o.isMesh && o.material && 'roughness' in o.material) { o.material.metalness = 0; o.material.roughness = Math.max(o.material.roughness, .78); o.castShadow = true; } });
+  // ombres de contact (taches douces sous les pieds)
+  const tache = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(20,8,30,.75)'); r.addColorStop(.55, 'rgba(20,8,30,.35)'); r.addColorStop(1, 'rgba(20,8,30,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
+  const blob = s => { const m = new THREE.Mesh(new THREE.PlaneGeometry(s, s), new THREE.MeshBasicMaterial({ map: tache, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 })); m.rotation.x = -Math.PI / 2; m.renderOrder = 2; W.scene.add(m); return m; };
+  const blobZ = blob(.75), blobW = blob(1.35), vB = new THREE.Vector3();
+  const poseBlob = (b, perso, s0, solY) => { perso.bones.hips.getWorldPosition(vB); const g = solY(vB.x, vB.z), h = Math.max(0, vB.y - g); b.position.set(vB.x, g + .012, vB.z); b.scale.setScalar(1 + h * .25); b.material.opacity = cl(1.25 - h * .5); };
+  // yeux rouges du Wendigo
   const oeilT = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,240,200,1)'); r.addColorStop(.25, 'rgba(255,60,30,.9)'); r.addColorStop(1, 'rgba(255,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
   const yeuxW = [-1, 1].map(s => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: oeilT, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); sp.position.set(s * .028, WENDIGO_CARTOON.reperes.neck + .088, .07); sp.scale.setScalar(.05); wen.bones.head.add(sp); return sp; });
-  // souffle froid (buée) quand Zeyro soupire
-  const bueeT = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,.8)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); return t; })();
+  // buée (soupirs de Zeyro, souffle du Wendigo)
+  const bueeT = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,.8)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
   const buees = Array.from({ length: 10 }, () => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: bueeT, transparent: true, depthWrite: false, opacity: 0, color: '#fff4ee' })); W.scene.add(s); return s; });
-  const SOUPIRS = [W_('Z1', 'putain') + .05, A_('W1') + .15, A_('M2') + .1, A_('Z7') - .1, W_('Z5', 'viens') - .2];
+  const SOUPIRS = [W_('Z1', 'putain') + .05, A_('W1') + .2, A_('M2') + .25, W_('Z5', 'viens') - .25];
 
-  // ---------------- temps d'animation : ralenti autour des 3 coups
-  const I = [A_('FIGHT') + .55, A_('FIGHT') + 1.6, A_('FIGHT') + 2.8], SL = .45, SK = .7;
-  const ralenti = t => { if (t > B_('FIGHT')) return 0; let s = 0; for (const i of I) s += Math.min(Math.max(t - i, 0), SL) * SK; return s; };
-  const aT = t => t - ralenti(t), aI = I.map(i => i - ralenti(i));          // impacts en temps d'animation
+  // ---------------- combat : temps et ralentis
+  const FT = A_('FIGHT'), FE = B_('FIGHT');
+  const I = [FT + .85, FT + 2.25, FT + 3.4];                                   // impacts (temps réel, avant ralenti)
+  const RAL = [[I[0], .18, .55], [I[1], .2, .6], [I[2], .7, .78]];               // [instant, durée ralentie, intensité]
+  const ralenti = t => { if (t > FE) return RAL.reduce((s, [i, d, k]) => s + d * k, 0) * 0; let s = 0; for (const [i, d, k] of RAL) s += Math.min(Math.max(t - i, 0), d) * k; return s; };
+  const aT = t => t - ralenti(t), aI = I.map(i => i - ralenti(i)), FTa = FT;
+  const tI = I.map((i, j) => i + RAL[j][1] * RAL[j][2] * 0);                    // l'impact a lieu à l'entrée du ralenti
 
-  // ---------------- chorégraphie : positions + clips (temps d'animation)
-  const ZP = .6, WP = 1.95, tWalk = A_('N3'), tStop = A_('Z1') - .1, tTurn = A_('Z3') - .25;
-  const seqZ = [[0, 'Idle_Loop'], [tWalk, 'Walk_Loop'], [tStop, 'Idle_Loop'], [A_('M1b'), 'Idle_FoldArms_Loop'], [tTurn, 'Idle_Loop'],
-    [A_('Z4'), 'Idle_Talking_Loop'], [B_('Z4'), 'Idle_Loop'], [W_('Z5', 'j'), 'Crouch_Idle_Loop'],
-    [aI[0] - .3, 'Punch_Jab', 0], [aI[1] - .42, 'Punch_Cross', .05], [aI[2] - .75, 'Melee_Hook', 0], [aI[2] + 1.0, 'Idle_No_Loop'], [A_('W3') + .2, 'Idle_Loop'],
-    [A_('N10') + .5, 'Walk_Loop'], [A_('M2') + .1, 'Idle_Loop'], [W_('Z7', 'ma') , 'Walk_Loop'], [B_('Z7') + .2, 'Idle_Loop'],
+  // ---------------- marche (vitesses mesurées sur les clips : Walk 0,438 m/s, Crouch_Fwd 0,313 m/s, Walk(Wendigo) 0,703 m/s)
+  const RZ = 1.12, VZ = .438 * RZ;                                               // Zeyro : marche nonchalante
+  const tW0 = A_('N3'), tW1 = B_('Z1') + .1, ZP = .6, Z0 = ZP + VZ * (tW1 - tW0);
+  const tR0 = A_('N10') + .7, tR1 = A_('M2') + .1, tR2 = W_('Z7', 'ma'), tR3 = A_('N11');   // il repart (2 tronçons)
+  const tTurn = A_('Z3') - .15;
+  // Wendigo : rôde accroupi (N4), approche dans le dos (N7)
+  const RWc = .8, VWc = .703 * RWc, hWc = .667 / RWc;                          // rôde : Walk lent, à-coups
+  const RWw = 1.25, VWw = .703 * RWw, hWw = .667 / RWw;
+  const tA0 = A_('N7') - .1, WP = 1.75, WA0 = WP + VWw * acoups(A_('M1b') - .25 - tA0, hWw) * 1.0;
+  const wIntro = t => acoups(Math.max(0, t), hWc);
+
+  // séquences de clips (temps d'animation a = aT(t))
+  const seqZ = [[0, 'Idle_Loop'], [tW0, 'Walk_Loop'], [tW1, 'Idle_Loop'], [A_('N6'), 'Idle_Loop'], [A_('M1b') - .3, 'Idle_FoldArms_Loop'], [tTurn, 'Idle_Loop'],
+    [A_('Z3') + .9, 'Idle_Talking_Loop'], [B_('Z4'), 'Idle_Loop'], [W_('Z5', 'viens') + .2, 'Idle_Shield_Loop'],
+    [FTa + .2, 'Crouch_Idle_Loop'], [FTa + .6, 'Punch_Jab', .05], [FTa + 1.25, 'Idle_Shield_Loop'], [FTa + 1.95, 'Punch_Cross', .08],
+    [FTa + 2.6, 'Jump_Start', 0], [aI[2] - .42, 'Melee_Hook', .05], [aI[2] + .6, 'Jump_Land', .1], [aI[2] + 1.2, 'Idle_Loop'], [A_('W3') + .4, 'Idle_No_Loop'], [A_('Z6'), 'Idle_Talking_Loop'], [B_('Z6'), 'Idle_Loop'],
+    [tR0, 'Walk_Loop'], [tR1, 'Idle_Loop'], [tR2, 'Walk_Loop'], [tR3 - .01, 'Idle_Loop'],
     [A_('N11'), 'Sitting_Idle_Loop'], [A_('M3') + .2, 'Consume', 0], [A_('M3') + 2.2, 'Sitting_Talking_Loop'], [A_('W4'), 'Sitting_Idle_Loop']];
-  const seqW = [[0, 'Zombie_Idle_Loop'], [A_('N4'), 'Zombie_Walk_Fwd_Loop'], [A_('N5'), 'Zombie_Idle_Loop'], [A_('N7'), 'Zombie_Walk_Fwd_Loop'], [A_('M1b'), 'Zombie_Idle_Loop'],
-    [A_('W1') - .1, 'Zombie_Scratch', .1], [A_('W1') + 1.6, 'Zombie_Idle_Loop'], [A_('W2') - .1, 'Zombie_Scratch', 0], [B_('W2'), 'Zombie_Idle_Loop'],
-    [A_('N9'), 'Zombie_Walk_Fwd_Loop'], [aI[0] - .45, 'Zombie_Scratch', .35], [aI[0] - .05, 'Hit_Chest', 0], [aI[1] - .05, 'Hit_Chest', 0], [aI[2] - .1, 'Hit_Knockback', 0], [aI[2] + .9, 'Death01', 1.2],
-    [A_('N10') - .2, 'LayToIdle', 0], [A_('N10') + 1.6, 'Crouch_Idle_Loop'],
-    [A_('N11'), 'Push_Loop'], [A_('W4') - .15, 'Yes', 0], [A_('W4') + 1.4, 'Push_Loop']];
-  let zPos = [0, 0, 0], wPos = [0, 0, 0];
+  const seqW = [[0, 'Walk_Loop'], [A_('N2'), 'Zombie_Idle_Loop'], [A_('N4'), 'Walk_Loop'], [A_('N5'), 'Zombie_Idle_Loop'], [tA0, 'Walk_Loop'], [A_('M1b') - .25, 'Zombie_Idle_Loop'],
+    [A_('W1') - .1, 'Zombie_Scratch', .1], [A_('W1') + 1.7, 'Zombie_Idle_Loop'], [A_('W2') - .1, 'Zombie_Scratch', 0], [B_('W2'), 'Zombie_Idle_Loop'],
+    [FTa - .05, 'Sword_Dash', .1], [aI[0] - .06, 'Hit_Chest', 0], [FTa + 1.25, 'Sword_Regular_A', .1], [aI[1] - .05, 'Hit_Head', 0], [aI[1] + .55, 'Idle_Shield_Break', .2],
+    [aI[2] - .03, 'Hit_Knockback', 0],
+    [A_('N10') - .3, 'LayToIdle', 0], [A_('N10') + 1.5, 'Crouch_Idle_Loop'],
+    [A_('N11'), 'Interact', 0, { boucle: true }], [A_('W4') - .15, 'Yes', 0], [A_('W4') + 1.3, 'Interact', 0, { boucle: true }]];
+
+  let zPos = [0, 0, 0], wPos = [0, 0, 0], walkZ = 0;
   const q = new THREE.Quaternion(), eu = new THREE.Euler();
   const tourne = (b, x, y = 0, z = 0) => { b.quaternion.multiply(q.setFromEuler(eu.set(x, y, z))); };
+  const solM = () => 0;
+  // tête qui « tique » : petits coups secs à intervalles irréguliers
+  const tic = t => { const n = Math.floor(t / .9), f = t / .9 - n, r = Math.sin(n * 12.9898) * 43758.5453 % 1, prev = Math.sin((n - 1) * 12.9898) * 43758.5453 % 1, k = cl(f / .07); return lerp(prev, r, k); };
+
   function poser(t) {
-    const a = aT(t), maison = t >= A_('N11');
-    // ---------- Zeyro
-    let zx = 0, zz = ZP, zr = Math.PI;
-    if (t < tWalk) { zx = .1; zz = 6.2; }
-    else if (t < tStop) { const k = k01(t, tWalk, tStop); zz = lerp(6.2, ZP, k); zx = Math.sin(zz * .12) * .6; }
-    if (t >= tTurn) zr = lerp(Math.PI, 0, ease(k01(t, tTurn, tTurn + .75)));
-    if (t >= A_('N9')) {                                       // combat : il avance sur ses coups
-      zz = ZP + ease(k01(a, aI[1] - .4, aI[1] - .05)) * .45 + ease(k01(a, aI[2] - .6, aI[2] - .1)) * .3;
+    const a = aT(t), maison = t >= A_('N11'), sol = maison ? solM : F.solY;
+    // ================= ZEYRO
+    let zx = 0, zz = ZP, zr = Math.PI, leve = 0, aZ = a;
+    if (t < tW0) zz = Z0;
+    else if (t < tW1) { zz = Z0 - VZ * (t - tW0); aZ = (t - tW0) * RZ + tW0; }
+    if (t >= tTurn) zr = lerp(Math.PI, 0, ease(k01(t, tTurn, tTurn + .5)));
+    if (t >= FT - .5 && t < A_('N10')) {                       // combat (temps d'animation)
+      zx = -bump(a, FTa + .2, FTa + .75) * .14;                                  // esquive sous la griffe (rotation latérale)
+      zz = ZP + ease(k01(a, FTa + .6, FTa + .85)) * .18 - bump(a, FTa + 1.3, FTa + 1.9) * .16 + ease(k01(a, FTa + 1.95, aI[1])) * .32
+        + ease(k01(a, FTa + 2.6, aI[2] - .1)) * .42;
+      leve = a > aI[2] - .45 && a < aI[2] + .55 ? Math.sin(k01(a, aI[2] - .45, aI[2] + .55) * Math.PI) * .42 : 0;
     }
-    const zFin = ZP + .75;
-    if (t >= A_('N10') + .5) { zr = Math.PI; zz = zFin - Math.max(0, Math.min(t, A_('M2') + .1) - (A_('N10') + .5)) * .85 - Math.max(0, Math.min(t, B_('Z7') + .2) - W_('Z7', 'ma')) * .85; }
-    if (t >= A_('N10') && t < A_('N10') + .5) zr = lerp(0, Math.PI, ease(k01(t, A_('N10'), A_('N10') + .5)));
-    if (maison) { zx = MX - .55; zz = .62; zr = Math.PI; }
-    zPos = [zx, zz, zr]; zey.place(zx, zz, zr); zey.update(1, {}); A.jouerSeq(zey, lib, seqZ, a);
-    const saut = a > aI[2] - .5 && a < aI[2] + .45 ? Math.sin(k01(a, aI[2] - .5, aI[2] + .45) * Math.PI) * .55 : 0;
-    A.ancrer(zey, maison ? (() => 0) : F.solY, { leve: saut });
-    if (maison) zey.root.position.y = 0.0;
-    // ---------- émotions du corps (par-dessus les clips)
+    const zK = ZP + .92;                                                          // position après le combat
+    if (t >= A_('N10')) { zz = zK; zr = 0; }
+    if (t >= tR0 - .45) zr = lerp(0, Math.PI, ease(k01(t, tR0 - .45, tR0)));
+    if (t >= tR0) { const d = VZ * (Math.min(t, tR1) - tR0) + VZ * Math.max(0, Math.min(t, tR3) - tR2); zz = zK - d; aZ = t * RZ; }
+    if (maison) { zx = MX - .55; zz = .62; zr = Math.PI; aZ = a; }
+    zPos = [zx, zz, zr]; zey.place(zx, zz, zr); zey.update(1, {}); A.jouerSeq(zey, lib, seqZ.map(e => e), (t >= tW0 && t < tW1) || (t >= tR0 && t < tR3) ? t : a);
+    if (t >= tW0 && t < tW1) A.jouer(zey, lib, 'Walk_Loop', (t - tW0) * RZ);
+    if ((t >= tR0 && t < tR1) || (t >= tR2 && t < tR3)) A.jouer(zey, lib, 'Walk_Loop', (t - (t < tR1 ? tR0 : tR2)) * RZ);
+    A.ancrer(zey, sol, { leve });
+    if (maison) zey.root.position.y = 0;
+    // ---------- émotions du corps
     const B = zey.bones;
-    for (const s of SOUPIRS) { const k = bump(t, s - .1, s + 1.3); if (k > 0) { tourne(B.head, .32 * k, 0, 0); tourne(B.chest, .1 * k, 0, 0); tourne(B.armL, 0, 0, .12 * k); tourne(B.armR, 0, 0, -.12 * k); } }
-    if (t > A_('Z1') && t < B_('Z1')) tourne(B.head, -.05, Math.sin((t - A_('Z1')) * 2.2) * .45, 0);           // il cherche « le tout droit »
-    if (t > A_('M1b') && t < B_('Z2')) tourne(B.head, 0, .25, .1);                                               // il ne se retourne pas
-    if (t > tTurn + .7 && t < A_('Z4')) tourne(B.head, -.35, 0, 0);                                               // il lève les yeux vers le monstre
-    for (const c of [W_('Z5', 'toi') + .1, W_('Z5', 'toi') + .75]) { const k = bump(t, c, c + .45); if (k > 0) tourne(B.head, 0, 0, (c > W_('Z5', 'toi') + .5 ? -1 : 1) * .45 * k); }   // craque la nuque
-    if (t > W_('Z8', 'c', 1) && t < B_('Z8')) tourne(B.head, -.05, -.25, 0);
-    // ---------- Wendigo
-    let wx = -.9, wz = -6.0, wr = 0;
-    if (t >= A_('N4') && t < A_('N5')) { const k = k01(t, A_('N4'), A_('N5')); wx = lerp(-4.6, -2.2, k); wz = lerp(-6.8, -5.6, k); wr = Math.atan2(2.4, 1.2); }
-    else if (t >= A_('N5') && t < A_('N7')) { wx = -2.2; wz = -5.6; wr = .6; }
-    if (t >= A_('N7')) { const k = k01(t, A_('N7'), A_('M1b') - .2); wx = lerp(1.4, 0, k); wz = lerp(6.8, WP, k); wr = Math.PI + Math.atan2(1.4, 4.85) * (1 - k); }
-    if (t >= A_('W2') && t < A_('N9')) wz = WP - bump(t, A_('W2'), A_('W2') + 1.2) * .3 + ease(k01(t, B_('W2') + .3, A_('N9'))) * .65;
-    if (t >= A_('N9')) {
-      wz = WP + .65 - ease(k01(a, A_('N9'), aI[0] - .5)) * .8;
-      wz += ease(k01(a, aI[0], aI[0] + .4)) * .15 + ease(k01(a, aI[1], aI[1] + .5)) * .25 + ease(k01(a, aI[2] - .05, aI[2] + 1.0)) * 1.7;
+    for (const s of SOUPIRS) { const k = bump(t, s - .1, s + 1.2); if (k > 0) { tourne(B.head, .3 * k, 0, 0); tourne(B.chest, .1 * k, 0, 0); tourne(B.armL, 0, 0, .12 * k); tourne(B.armR, 0, 0, -.12 * k); } }
+    if (t > A_('Z1') && t < B_('Z1')) tourne(B.head, -.05, Math.sin((t - A_('Z1')) * 2.6) * .45, 0);           // il cherche « le tout droit »
+    if (t > A_('M1b') && t < B_('Z2')) tourne(B.head, 0, .28, .08);                                              // il ne se retourne pas
+    if (t > tTurn + .5 && t < A_('Z3') + 1.6) tourne(B.head, -.38, 0, 0);                                         // il lève les yeux vers le monstre
+    if (t > A_('W2') && t < B_('W2')) tourne(B.head, -.2, 0, 0);
+    for (const c of [W_('Z5', 'toi') + .05, W_('Z5', 'toi') + .6]) { const k = bump(t, c, c + .4); if (k > 0) tourne(B.head, 0, 0, (c > W_('Z5', 'toi') + .3 ? -1 : 1) * .45 * k); }   // craque la nuque
+    if (t > FT - .5 && t < FE) {                                                  // combat : esquives du buste
+      const k1 = bump(a, FTa + .2, FTa + .75); tourne(B.chest, .35 * k1, 0, .3 * k1); tourne(B.head, .1 * k1, 0, .2 * k1);
+      const k2 = bump(a, FTa + 1.3, FTa + 1.9); tourne(B.chest, -.42 * k2, 0, 0); tourne(B.head, -.25 * k2, 0, 0);
     }
-    if (maison) { wx = MX + 2.0; wz = .9; wr = Math.PI / 2; }
+    if (t > W_('Z8', 'c', 1) && t < B_('Z8')) tourne(B.head, -.05, -.25, 0);
+
+    // ================= WENDIGO
+    let wx = -2.2, wz = -6.0, wr = Math.PI / 2, aW = a, wl = 0;
+    if (t < A_('N2')) { const u = wIntro(t); wx = -3.2 + VWc * u; aW = u * RWc; }
+    else if (t < A_('N4')) { wx = -3.2 + VWc * wIntro(A_('N2')); }
+    else if (t < A_('N5')) { const u = acoups(t - A_('N4'), hWc); wx = -4.8 + VWc * u; wz = -5.6; aW = u * RWc; }
+    else if (t < tA0) { wx = -4.8 + VWc * acoups(A_('N5') - A_('N4'), hWc); wz = -5.6; wr = Math.PI / 2 - (t > A_('N5') ? .9 * ease(k01(t, A_('N5'), A_('N5') + .6)) : 0); }
+    if (t >= tA0) { const u = acoups(Math.max(0, Math.min(t, A_('M1b') - .25) - tA0), hWw); wx = lerp(.9, .12, cl(u / (A_('M1b') - .25 - tA0))); wz = WA0 - VWw * u; wr = Math.PI; aW = u * RWw;
+      if (t < A_('M1b') - .25) { /* marche */ } else aW = a; }
+    if (t >= A_('M1b') - .25) { wx = .12; wz = WP; }
+    if (t >= A_('W2') && t < FT - .5) wz = WP - bump(t, A_('W2'), B_('W2') + .2) * .25;
+    if (t >= FT - .5 && t < A_('N10') + 2) {
+      wx = .12 - bump(a, FTa + 1.25, FTa + 1.8) * .1 + ease(k01(a, aI[1], aI[1] + .6)) * .18;
+      wz = WP - ease(k01(a, FTa - .05, FTa + .5)) * .35 + ease(k01(a, aI[0], aI[0] + .35)) * .22 - bump(a, FTa + 1.25, FTa + 1.8) * .08 + ease(k01(a, aI[1], aI[1] + .45)) * .3;
+      const kb = k01(a, aI[2] - .03, aI[2] + .95); wz += (1 - Math.pow(1 - kb, 2)) * 2.3; wl = Math.sin(kb * Math.PI) * .55;   // vol plané
+    }
+    if (maison) { wx = MX + 2.0; wz = .5; wr = 0; aW = a; }
     wPos = [wx, wz, wr]; wen.place(wx, wz, wr); wen.update(1, {});
-    let aw = a; if (t > A_('N8') && t < B_('N8')) aw = A_('N8') + (t - A_('N8')) * .05;                    // il bugue
-    A.jouerSeq(wen, lib, seqW, aw); A.ancrer(wen, maison ? (() => 0) : F.solY);
+    let aw2 = aW; if (t > A_('N8') && t < B_('N8')) aw2 = A_('N8');                // il se fige (incrédule)
+    if (t < A_('N2') || (t >= A_('N4') && t < A_('N5')) || (t >= tA0 && t < A_('M1b') - .25)) {
+      A.jouer(wen, lib, 'Walk_Loop', aW);
+    } else A.jouerSeq(wen, lib, seqW, aw2);
+    A.ancrer(wen, sol, { leve: wl });
     if (maison) wen.root.position.y = 0;
     const WB = wen.bones;
-    if (t > A_('M1b') && t < A_('W1') - .1) tourne(WB.chest, .38, 0, 0), tourne(WB.head, .25, -.15, .15);    // il se penche sur l'épaule de Zeyro
-    if (t > A_('N8') && t < B_('N8')) tourne(WB.head, 0, 0, .28 + Math.sin(t * 40) * .03 * (Math.floor(t * 6) % 2));
+    // démarche creepy : buste voûté, tête penchée qui tique
+    const marche = t < A_('N2') || (t >= A_('N4') && t < A_('N5')) || (t >= tA0 && t < A_('M1b') - .25);
+    if (marche) { tourne(WB.spine, .18, 0, 0); tourne(WB.chest, .32, 0, 0); tourne(WB.head, .15 + tic(t * 1.3) * .2, (tic(t + 3) - .5) * .5, .35 + (tic(t * 1.7 + 7) - .5) * .5); }
+    if (t > A_('N5') && t < tA0) tourne(WB.head, .05, -.4 * ease(k01(t, A_('N5'), A_('N5') + .5)), .45);          // il tourne la tête vers nous
+    if (t > A_('M1b') - .25 && t < A_('W1') - .1) { const k = ease(k01(t, A_('M1b') - .25, A_('M1b') + .5)); tourne(WB.chest, .5 * k, 0, 0); tourne(WB.head, .35 * k, -.2 * k, .25 * k); }   // penché sur l'épaule de Zeyro
+    if (t > A_('N8') && t < B_('N8')) tourne(WB.head, 0, 0, .55 * ease(k01(t, A_('N8'), A_('N8') + 1.4)));      // tête penchée, incrédule (comme un chien)
+    if (t > A_('W2') && t < B_('W2')) { const k = bump(t, A_('W2') - .1, B_('W2') + .2); tourne(WB.chest, .55 * k, 0, 0); tourne(WB.head, .3 * k, 0, 0); }   // il plonge le crâne vers lui
     if (t > A_('W3') - .3 && t < A_('N10')) tourne(WB.head, 0, Math.sin(t * 3.1) * .3, Math.sin(t * 2.3) * .2);   // sonné
-    if (t > A_('M2') && t < B_('M2')) tourne(WB.head, -.2, 0, .1);
+    if (t > A_('M2') && t < B_('M2')) tourne(WB.head, -.2, 0, .3);
     if (maison && t > A_('W4') - .2 && t < A_('W4') + 1.5) tourne(WB.head, .15, -.5, 0);
     const lueur = t < A_('W3') || maison ? 1 : .35; yeuxW.forEach(s => { s.material.opacity = lueur * (t > A_('W1') && t < B_('W1') ? 1.6 : 1); s.scale.setScalar(t > A_('W1') && t < B_('W1') ? .08 : .05); });
+    poseBlob(blobZ, zey, .75, sol); poseBlob(blobW, wen, 1.35, sol);
   }
-  // impacts (éclats au poing le plus proche du torse du Wendigo)
+  // impacts : éclats au poing le plus proche du Wendigo + chute dans la neige
   const v = new THREE.Vector3(), w = new THREE.Vector3(), POINGS = [];
-  I.forEach((ti, j) => { poser(ti); wen.bones.chest.getWorldPosition(w); let best = null; for (const h of ['handL', 'handR']) { zey.bones[h].getWorldPosition(v); if (!best || v.distanceTo(w) < best.distanceTo(w)) best = v.clone(); } F.impact(best, ti); POINGS.push(best); });
+  I.forEach((ti, j) => { poser(ti); let best = null, bd = 9;
+    for (const h of ['handL', 'handR']) { zey.bones[h].getWorldPosition(v); for (const b of ['chest', 'head', 'spine']) { wen.bones[b].getWorldPosition(w); const d = v.distanceTo(w); if (d < bd) { bd = d; best = v.clone(); } } }
+    console.log('DBG impact', j, 'distance poing-cible', bd.toFixed(2)); F.impact(best, ti); POINGS.push(best); });
+  { const tc = I[2] + 1.0; poser(tc); wen.bones.hips.getWorldPosition(w); w.y = F.solY(w.x, w.z) + .1; F.impact(w.clone(), tc); }
 
   // ---------------- expressions du visage de Zeyro (temps réels)
-  const EX = [[0, 'blase'], [A_('N2'), 'blase'], [W_('N2', 'mauvaise'), 'narquois'], [B_('N2'), 'blase'], [A_('N3'), 'blase'], [W_('N3', 'pourquoi'), 'agace'], [A_('Z1'), 'agace'],
-    [W_('Z1', 'putain') - .05, 'soupir'], [W_('Z1', 'il') + .1, 'agace'], [B_('Z1'), 'blase'], [A_('N6'), 'blase'], [A_('M1b'), 'blase'], [A_('Z2'), 'blase'], [W_('Z2', 'frere') - .1, 'agace'],
-    [W_('Z2', "l'autre") - .1, 'narquois'], [A_('W1'), 'soupir'], [A_('W1') + 1.2, 'agace'], [A_('Z3'), 'agace'], [W_('Z3', 'gros'), 'degout'], [W_('Z3', 'il') - .05, 'agace'], [W_('Z3', 'pue'), 'degout'],
+  const EX = [[0, 'blase'], [W_('N2', 'mauvaise'), 'narquois'], [B_('N2'), 'blase'], [W_('N3', 'pourquoi'), 'agace'], [A_('Z1'), 'agace'],
+    [W_('Z1', 'putain') - .05, 'soupir'], [W_('Z1', 'il') + .1, 'agace'], [B_('Z1'), 'blase'], [A_('M1b'), 'blase'], [W_('Z2', 'frere') - .1, 'agace'],
+    [W_('Z2', "l'autre") - .1, 'narquois'], [A_('W1'), 'soupir'], [A_('W1') + 1.1, 'agace'], [A_('Z3'), 'agace'], [W_('Z3', 'gros'), 'degout'], [W_('Z3', 'il') - .05, 'agace'], [W_('Z3', 'pue'), 'degout'],
     [A_('Z4'), 'blase'], [W_('Z4', 'moi'), 'narquois'], [W_('Z4', 'et'), 'blase'], [A_('W2'), 'agace'], [A_('Z5'), 'enerve'], [W_('Z5', 'viens') + .3, 'agace'], [W_('Z5', 'tasty') - .2, 'narquois'], [B_('Z5'), 'enerve'],
-    [I[0] - .35, 'cri'], [I[0] + .4, 'enerve'], [I[1] - .4, 'cri'], [I[1] + .4, 'enerve'], [I[2] - .7, 'cri'], [I[2] + .8, 'enerve'], [I[2] + 1.6, 'blase'],
+    [FT + .1, 'agace'], [I[0] - .3, 'cri'], [I[0] + .35, 'enerve'], [I[1] - .35, 'cri'], [I[1] + .35, 'enerve'], [I[2] - .8, 'cri'], [I[2] + 1.4, 'enerve'], [I[2] + 2.2, 'blase'],
     [A_('Z6'), 'blase'], [W_('Z6', 'sans') - .1, 'narquois'], [B_('Z6'), 'blase'], [A_('M2'), 'soupir'], [A_('M2') + 1.2, 'blase'], [A_('Z7'), 'agace'], [W_('Z7', 'ma'), 'blase'], [W_('Z7', 'chambre'), 'narquois'],
     [A_('N11'), 'mache'], [A_('Z8'), 'mache'], [W_('Z8', 'stagiaire') - .1, 'narquois'], [A_('W4'), 'content'], [A_('N12'), 'narquois']];
   const ZCLIPS = Object.keys(CL).filter(c => c[0] === 'Z');
-  const parleZ = t => ZCLIPS.some(c => t >= A_(c) - .03 && t <= B_(c) + .05) ? cl(ENV(t) * 1.3) : 0;
-  const regard = t => (t > A_('M1b') && t < B_('Z2')) ? [-.75, 0] : (t > tTurn + .7 && t < A_('Z4')) ? [0, -.9] : (t > A_('Z7') && t < B_('Z7')) ? [.7, .1] : [0, 0];
+  const parleZ = t => ZCLIPS.some(c => t >= A_(c) - .03 && t <= B_(c) + .05) ? cl(ENV(t) * 1.4) : 0;
+  const regard = t => (t > A_('M1b') && t < B_('Z2')) ? [-.75, 0] : (t > tTurn + .5 && t < A_('Z3') + 1.6) ? [0, -.9] : (t > A_('W2') && t < B_('W2')) ? [0, -.5] : (t > A_('Z7') && t < W_('Z7', 'ma')) ? [.7, .1] : [0, 0];
 
-  const C = (p, l, f, t, tgt, o) => { Z.cam(W, p, l, f, t, o); P.aim(tgt || l, p); };
+  // ---------------- caméra
+  let tCut = 0, fovZ = 1;
+  const C = (p, l, f, t, tgt, o) => { Z.cam(W, p, l, f * fovZ, t, Object.assign({ handheld: .012 }, o)); P.aim(tgt || l, p); };
   const net = (cp, tg, ap = .006) => W.focus(Math.hypot(cp[0] - tg[0], cp[1] - tg[1], cp[2] - tg[2]), ap);
   const plan = (t, cp, tg, fov, o = {}, lum) => { C(cp, tg, fov, t, lum || tg, o); if (o.ap === 0) W.focus(0); else net(o.foc || cp, o.fp || tg, o.ap || .006); };
   const L3 = v => [v.x, v.y, v.z], add = (v, x, y, z) => [v.x + x, v.y + y, v.z + z];
   const mix3 = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
+  const G = (x, z) => F.solY(x, z);
+  const pov = (hb, l, fov, t, o) => { zey.bones.head.scale.setScalar(.001); zey.root.updateMatrixWorld(true); C([hb.x, hb.y + .2, hb.z + .05], l, fov, t, l, o); W.focus(0); };
 
   function render(t) {
     zey.bones.head.scale.setScalar(1);
     poser(t);
-    const maison = t >= A_('N11'); lieu(maison ? 'maison' : 'foret');
+    const a = aT(t), maison = t >= A_('N11'); lieu(maison ? 'maison' : 'foret');
     vis.draw(t, { seq: EX, parle: parleZ(t), look: regard(t) });
     const zh = zey.bones.head.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, .17, 0));     // visage de Zeyro
+    const zc = zey.bones.chest.getWorldPosition(new THREE.Vector3());
     const wh = wen.bones.head.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, .15, 0));     // crâne du Wendigo
     const wc = wen.bones.chest.getWorldPosition(new THREE.Vector3());
-    const fz = new THREE.Vector3(0, 0, 1).applyQuaternion(zey.bones.chest.getWorldQuaternion(new THREE.Quaternion())); fz.y = 0; fz.normalize();
-    const fw = new THREE.Vector3(0, 0, 1).applyQuaternion(wen.bones.chest.getWorldQuaternion(new THREE.Quaternion())); fw.y = 0; fw.normalize();
-    const fr = new THREE.Vector3(Math.sin(zPos[2]), 0, Math.cos(zPos[2])); const face = (d, cote, h = .02) => [zh.x + fr.x * d + fr.z * cote, zh.y + h, zh.z + fr.z * d - fr.x * cote];
+    const wf = wen.bones.footL.getWorldPosition(new THREE.Vector3());
+    const fr = new THREE.Vector3(Math.sin(zPos[2]), 0, Math.cos(zPos[2]));
+    const face = (d, cote, h = .02) => [zh.x + fr.x * d + fr.z * cote, zh.y + h, zh.z + fr.z * d - fr.x * cote];
+    const fw = new THREE.Vector3(Math.sin(wPos[2]), 0, Math.cos(wPos[2]));
     const faceW = (d, cote, h = 0) => [wh.x + fw.x * d + fw.z * cote, wh.y + h, wh.z + fw.z * d - fw.x * cote];
     F.follow(maison ? 0 : zPos[0], maison ? 0 : zPos[1]);
     // buée
-    buees.forEach((s, i) => { s.material.opacity = 0; });
-    if (!maison) for (const s0 of SOUPIRS) { const k = (t - s0) / 1.4; if (k < 0 || k > 1) continue; buees.forEach((s, i) => { const kk = k - i * .035; if (kk < 0) return; const p = zh.clone().add(new THREE.Vector3(0, -.11, 0)).addScaledVector(fz, .14 + kk * .45); p.y -= kk * .05; p.x += Math.sin(i * 2.1) * kk * .08; s.position.copy(p); s.scale.setScalar(.05 + kk * .22); s.material.opacity = .45 * (1 - kk) * Math.min(1, kk * 8); }); }
-    // secousses / flash
-    let shake = .003;
-    for (const i of I) { const d = t - i; if (d > 0 && d < .4) shake = .04 * (1 - d / .4); }
-    if (t > A_('W1') && t < B_('W1')) shake = .02; if (t > A_('W2') && t < A_('W2') + 1) shake = .015;
+    buees.forEach(s => { s.material.opacity = 0; });
+    if (!maison) for (const s0 of SOUPIRS) { const k = (t - s0) / 1.4; if (k < 0 || k > 1) continue; buees.forEach((s, i) => { const kk = k - i * .035; if (kk < 0) return; const p = zh.clone().add(new THREE.Vector3(0, -.11, 0)).addScaledVector(fr, .14 + kk * .45); p.y -= kk * .05; p.x += Math.sin(i * 2.1) * kk * .08; s.position.copy(p); s.scale.setScalar(.05 + kk * .22); s.material.opacity = .45 * (1 - kk) * Math.min(1, kk * 8); }); }
+    // secousses
+    let shake = 0;
+    for (const i of I) { const d = t - i; if (d > 0 && d < .45) shake = Math.max(shake, .045 * (1 - d / .45)); }
+    { const d = t - (I[2] + 1.0); if (d > 0 && d < .5) shake = Math.max(shake, .05 * (1 - d / .5)); }
+    if (t > A_('W1') && t < B_('W1')) shake = .022; if (t > A_('W2') && t < B_('W2')) shake = .016;
     const hh = { shake };
-    // ======================= PLANS =======================
-    const s = (a, b) => t >= a && t < b;
-    if (t < A_('N1')) { const k = k01(t, 0, A_('N1')); plan(t, [lerp(.6, .3, k), 1.3, lerp(4.5, 3.4, k)], [-.8, 1.9, -6.0], 40, { ap: .002 }, [-.9, 1.5, -5.6]); }                                  // forêt, silhouette entre les sapins
-    else if (t < W_('N1', 'repondent')) { const k = k01(t, A_('N1'), W_('N1', 'repondent')); plan(t, faceW(lerp(2.0, 1.25, k), .35, -.05), add(wh, 0, -.05, 0), 30, { ap: .008 }, L3(wh)); }      // crâne dans l'ombre, lente approche
-    else if (t < A_('N2')) plan(t, [-.3, .25, -2.6], add(wh, 0, -.3, 0), 44, { ap: .002 }, L3(wh));                                                                                                // contre-plongée : silhouette sur le ciel orange
-    else if (t < A_('TITRE')) plan(t, face(1.75, .5), add(zh, 0, -.1, 0), 28, { ap: .008 });                                                                                                       // Zeyro blasé (« la mauvaise daronne »)
-    else if (t < A_('N3')) plan(t, [zh.x + 1.4, .35, zh.z - 2.2], [zh.x - .2, 1.2, zh.z + 1], 50, { ap: .002 }, L3(zh));                                                                          // TITRE : contre-plongée héroïque
-    else if (t < W_('N3', 'pourquoi')) plan(t, [zh.x + 1.6, 4.2, zh.z + 2.6], [zh.x - .2, .3, zh.z - 1.4], 44, { ap: .002 }, L3(zh));                                                             // plongée : il marche dans la neige
-    else if (t < A_('Z1')) plan(t, face(2.6, .3, -.25), add(zh, 0, -.45, 0), 34, { ap: .004 });                                                                                                   // de face : il marche, le GPS
-    else if (t < W_('Z1', 'putain')) plan(t, face(1.8, -.5), add(zh, 0, -.1, 0), 28, { ap: .008 });                                                                                              // gros plan : « tout droit »
-    else if (t < A_('N4')) plan(t, face(2.4, .7, -.35), add(zh, 0, -.25, 0), 32, { ap: .005 });                                                                                                   // soupir + buée
-    else if (t < W_('N4', 'trois')) { const k = k01(t, A_('N4'), W_('N4', 'trois')); plan(t, [lerp(1.5, .5, k), 1.6, -.5], [-3, 1.6, -6.2], 46, { ap: .002 }, L3(wh)); }                          // il rôde entre les arbres
-    else if (t < W_('N4', 'un')) plan(t, [-.4, .2, -2.9], add(wh, 0, -.2, 0), 58, { ap: .003 }, L3(wh));                                                               // « trois mètres » : contre-plongée
-    else if (t < A_('N5')) { const k = k01(t, W_('N4', 'un'), A_('N5')); plan(t, faceW(1.5, lerp(1.1, .5, k), 0), L3(wh), 30, { ap: .008 }, L3(wh)); }                                            // crâne de cerf : profil
-    else if (t < A_('N6')) { const k = k01(t, A_('N5'), A_('N6')); plan(t, faceW(lerp(1.7, 1.2, k), 0, -.05), L3(wh), 30, { ap: .009 }, L3(wh)); }                                                // « le Wendigo » : face
-    else if (t < A_('N7')) plan(t, [zh.x + .6, 1.4, zh.z + 2.6], [zh.x - .3, 1.0, zh.z - 3], 40, { ap: .003 }, L3(zh));                                                                           // règle 1 : Zeyro de dos, la forêt
-    else if (t < A_('M1b')) plan(t, [1.5, .5, -1.3], [.2, 1.4, 3.4], 46, { ap: .002 }, [0, 1.3, 2.5]);                                                                                             // règle 2 : la chose arrive dans son dos
-    else if (t < A_('Z2')) plan(t, face(1.5, .28, -.02), add(zh, -.05, -.04, 0), 30, { ap: .01, fp: L3(zh) }, L3(zh));                                                                           // gros plan : la tête du monstre derrière son épaule
-    else if (t < W_('Z2', 'elle', 1)) plan(t, face(1.65, -.35), add(zh, 0, -.02, 0), 30, { ap: .009, fp: L3(zh) });                                                                                // il parle sans se retourner
-    else if (t < A_('W1')) plan(t, [zh.x + 2.6, 1.3, zh.z + .7], [zh.x, 1.5, zh.z + .7], 42, { ap: .003 }, L3(zh));                                                                               // profil : les deux
-    else if (t < A_('Z3')) { const k = k01(t, A_('W1'), A_('Z3')); plan(t, faceW(lerp(1.8, 1.3, k), .2, -.35), add(wh, 0, -.15, 0), 40, Object.assign({ ap: .005 }, hh), L3(wh)); }              // SCREAMER
-    else if (t < W_('Z3', 'il')) plan(t, [zh.x + 1.6, .95, zh.z + .4], [zh.x, 1.25, zh.z + .3], 36, { ap: .004 }, L3(zh));                                                                        // il se retourne lentement
-    else if (t < W_('Z3', 'pue')) { const hb = zey.bones.head.getWorldPosition(new THREE.Vector3()); zey.bones.head.scale.setScalar(.001); zey.root.updateMatrixWorld(true);
-      C([hb.x, hb.y + .2, hb.z + .05], add(wh, 0, -.25, 0), 70, t, L3(wh), {}); W.focus(0); }                                                                                                    // vue subjective : il le regarde de bas en haut
-    else if (t < A_('Z4')) plan(t, face(1.2, -1.05, -.02), add(zh, 0, -.04, 0), 30, { ap: .009 });                                                                                                  // « il pue la mort »
-    else if (t < A_('N8')) plan(t, face(1.25, -1.0), add(zh, 0, -.06, 0), 30, { ap: .009 });                                                                                                       // « T'as faim ? Moi aussi. »
-    else if (t < A_('W2')) { const k = k01(t, A_('N8'), A_('W2')); plan(t, faceW(lerp(1.9, 1.4, k), -.3, -.1), add(wh, 0, -.05, 0), 30, { ap: .008 }, L3(wh)); }                                 // le Wendigo bugue
-    else if (t < A_('Z5')) plan(t, [zh.x + .85, .45, zh.z - 1.3], add(wh, 0, -.4, 0), 48, Object.assign({ ap: .004, roll: -6 }, hh), L3(wh));                                                     // contre-plongée derrière Zeyro : il se jette
-    else if (t < W_('Z5', 'j')) plan(t, face(1.25, 1.0), add(zh, 0, -.05, 0), 30, { ap: .01 });                                                                                                    // « Toi, me dévorer ? Viens. »
-    else if (t < A_('N9')) plan(t, [zh.x - 1.1, .45, zh.z + 1.6], [zh.x, 1.0, zh.z], 44, { ap: .004 }, L3(zh));                                                                                  // « tasty crousty » : contre-plongée en garde
-    else if (t < I[0] - .45) plan(t, [3.4, 1.2, 1.3], [0, 1.25, 1.4], 44, Object.assign({ ap: .003 }, hh), [0, 1.2, 1.2]);                                                                        // « trois coups » : profil, il charge
-    else if (t < I[1] - .45) plan(t, [-3.3, 1.1, 1.5], [0, 1.25, 1.3], 42, Object.assign({ ap: .004 }, hh), [0, 1.2, 1.0]);                                                                       // coup 1 : jab
-    else if (t < I[2] - .9) plan(t, [1.7, .7, zh.z + 2.4], add(zh, 0, -.25, 0), 42, Object.assign({ ap: .004 }, hh), L3(zh));                                                                    // coup 2 : direct, vu de derrière le monstre
-    else if (t < I[2] - .35) plan(t, face(1.2, 1.0), add(zh, 0, -.05, 0), 32, Object.assign({ ap: .01 }, hh));                                                                                    // il arme le crochet : visage
-    else if (t < I[2] + .45) { const hb = zey.bones.head.getWorldPosition(new THREE.Vector3()); zey.bones.head.scale.setScalar(.001); zey.root.updateMatrixWorld(true);
-      C([hb.x, hb.y + .2, hb.z + .05], [wc.x * .5 + wh.x * .5, (wc.y + wh.y) / 2 - .5, wc.z], 100, t, L3(wh), hh); W.focus(0); }                                                               // coup 3 : vue subjective, le poing
-    else if (t < A_('W3')) plan(t, [2.7, .5, 1.0], [0, 1.4, 3.0], 52, Object.assign({ ap: .003 }, hh), [0, 1.1, 2.5]);                                                                            // contre-plongée : il vole et tombe
-    else if (t < A_('Z6')) plan(t, [wc.x + .9, 2.9, wc.z + .4], [wc.x, .2, wc.z], 40, { ap: .004 }, L3(wc));                                                                                       // au tapis, sonné
-    else if (t < A_('N10')) plan(t, face(1.7, .45), add(zh, 0, -.07, 0), 28, { ap: .009 });                                                                                                       // « Ça, c'était le dîner »
-    else if (t < A_('M2')) { const k = k01(t, A_('N10'), A_('M2')); plan(t, [wc.x + 1.3, .45, wc.z + 1.9 + k * .3], [zh.x * .5, 1.1, zh.z - 1.5], 40, { ap: .002 }, L3(wc)); }                    // coucher de soleil : il repart, l'autre à genoux
-    else if (t < A_('Z7')) plan(t, faceW(1.3, .3, -.08), add(wh, 0, -.06, 0), 32, { ap: .008 }, L3(wh));                                                                                            // il imite la voix de la mère
-    else if (t < W_('Z7', 'ma')) plan(t, face(1.6, -.4), add(zh, 0, -.06, 0), 28, { ap: .01 });                                                                                                   // « Bien essayé, sale bâtard » (sans se retourner)
-    else if (t < A_('N11')) { const k = k01(t, W_('Z7', 'ma'), A_('N11')); plan(t, face(lerp(3.0, 2.4, k), .3, -.25), add(zh, 0, -.4, 0), 34, { ap: .004 }); }                                   // il repart, de face
-    else if (t < A_('Z8')) plan(t, [MX - 2.4, 1.6, 2.7], [MX + 1.0, 1.3, .4], 54, { ap: .002 }, [MX, 1.1, .6]);                                                                                  // MAISON : plan large
-    else if (t < A_('W4')) plan(t, face(1.45, -.3, -.03), add(zh, 0, -.06, 0), 30, { ap: .009 });                                                                                                 // « c'est mon stagiaire »
-    else if (t < A_('N12')) plan(t, [MX + .6, 1.6, 2.0], add(wh, 0, -.25, 0), 38, { ap: .004 }, L3(wh));                                                                                           // « …Oui chef. »
-    else { const k = k01(t, A_('N12'), DUR); plan(t, [MX - 2.4 - k * .3, 1.6, 2.7 + k * .2], [MX + 1.0, 1.3, .4], 54, { ap: .002 }, [MX, 1.1, .6]); }
-    W.camera.near = .3; W.camera.updateProjectionMatrix();
+    // ======================= PLANS (≈ 1,5 s chacun, toujours en mouvement) =======================
+    const SH = [
+      [0, k => plan(t, [wh.x + 2.0 - k * .7, 1.0, lerp(-2.4, -3.3, k)], add(wh, 0, -.45, 0), 38, { ap: .003 }, L3(wh))],                                        // on s'avance entre les sapins vers la silhouette
+      [A_('N1'), k => plan(t, faceW(lerp(2.2, 1.4, k), .5, -.05), add(wh, 0, -.06, 0), 30, { ap: .008 }, L3(wh))],                                           // crâne, yeux rouges
+      [W_('N1', 'tous'), k => plan(t, [wh.x + 2.0, .3, wh.z + 1.7], add(wh, 0, -.7, 0), 46, { ap: .003 }, L3(wh))],                       // ses pattes avancent par à-coups
+      [W_('N1', 'voix'), k => plan(t, [wh.x + 1.6 - k * .3, .3, wh.z + 2.2], add(wh, 0, -.4, 0), 46, { ap: .002 }, L3(wh))],                                   // contre-plongée sur le ciel orange
+      [A_('N2'), k => plan(t, face(lerp(2.0, 1.6, k), .45), add(zh, 0, -.08, 0), 28, { ap: .008 })],                                                         // Zeyro blasé
+      [W_('N2', 'mauvaise'), k => plan(t, face(lerp(1.35, 1.2, k), -.3), add(zh, 0, -.04, 0), 26, { ap: .01 })],                                             // « la mauvaise daronne » (zoom)
+      [A_('TITRE'), k => plan(t, [zh.x + 1.2, .3, zh.z - 2.0 + k * .3], [zh.x - .2, 1.2, zh.z + .6], 50, { ap: .002 }, L3(zh))],                             // TITRE
+      [A_('N3'), k => plan(t, [zPos[0] + 1.0, 3.4, zPos[1] + 2.6], [zPos[0], .4, zPos[1] - .8], 46, { ap: .002 }, L3(zh))],                                   // drone : il marche dans la neige
+      [A_('N3') + 1.7, k => plan(t, [zPos[0] + 2.2, .6, zPos[1] - .3], [zPos[0], .55, zPos[1] - .1], 40, { ap: .003 }, L3(zh))],                               // travelling latéral : la démarche
+      [W_('N3', 'pourquoi'), k => plan(t, [zPos[0] - .4, .55, zPos[1] - 2.3], [zPos[0], .75, zPos[1]], 34, { ap: .004 }, L3(zh))],                              // de face, il avance vers nous
+      [A_('Z1'), k => plan(t, face(1.5, -.4), add(zh, 0, -.07, 0), 28, { ap: .009 })],                                                                       // « tout droit »
+      [W_('Z1', 'putain'), k => plan(t, face(lerp(2.0, 1.7, k), .6, -.3), add(zh, 0, -.2, 0), 32, { ap: .006 })],                                            // soupir + buée
+      [A_('N4'), k => plan(t, [zh.x + .7, zh.y + .12, zh.z + 2.0 - k * .3], [wc.x, wc.y + .2, wc.z], 34, { ap: .004, fp: L3(wc) }, L3(wh))],                            // par-dessus son épaule : la chose rôde au loin
+      [W_('N4', 'trois'), k => plan(t, [wf.x + .9, G(wf.x, wf.z) + .15, wf.z + 1.6], add(wh, 0, -.2, 0), 60, { ap: .003 }, L3(wh))],                           // « trois mètres » : contre-plongée
+      [W_('N4', 'un'), k => plan(t, [wh.x + .6 - k * .3, wh.y - .1, wh.z + 1.6], L3(wh), 32, { ap: .008 }, L3(wh))],                                                     // crâne de profil
+      [A_('N5'), k => plan(t, faceW(lerp(1.8, 1.15, ease(k)), 0, -.05), L3(wh), 30, { ap: .009 }, L3(wh))],                                                   // « le Wendigo »
+      [A_('N6'), k => plan(t, [zPos[0] + 1.5, 4.2 - k * .4, zPos[1] + 3.2], [zPos[0] - .8, .5, zPos[1] - 2.2], 40, { ap: .002 }, L3(zh))],                    // règle 1 : plongée, Zeyro seul
+      [A_('N7'), k => plan(t, [wf.x - .7, G(wf.x, wf.z) + .14, wf.z - .9], [wf.x, .35, wf.z + .5], 52, { ap: .004 }, L3(wh))],                                // règle 2 : ses pattes dans la neige, derrière Zeyro
+      [A_('N7') + 1.55, k => plan(t, [1.0 - k * .2, .9, zh.z - 2.7], [.15, 1.45, (zPos[1] + wPos[1]) / 2], 40, { ap: .003, fp: L3(zh) }, L3(wh))],                      // profil : il se dresse dans son dos
+      [A_('M1b'), k => plan(t, face(lerp(2.1, 1.8, k), .55, .12), [(zh.x + wh.x) / 2, (zh.y + wh.y) / 2, (zh.z + wh.z) / 2], 32, { ap: .008, fp: L3(zh) }, L3(zh))],                             // le crâne à côté de son visage
+      [A_('Z2'), k => plan(t, face(1.35, -.4), add(zh, 0, -.03, 0), 30, { ap: .009, fp: L3(zh) })],                                                          // il parle sans se retourner
+      [W_('Z2', 'jamais'), k => plan(t, face(lerp(1.15, 1.05, k), .6, -.05), add(zh, 0, -.04, 0), 28, { ap: .01 })],
+      [W_('Z2', 'elle', 1), k => plan(t, [zh.x - 1.0, 1.15, zh.z - 2.3 + k * .2], [(zh.x + wh.x) / 2, 1.4, (zh.z + wh.z) / 2], 40, { ap: .004, fp: L3(zh) }, L3(zh))],                  // profil : les deux
+      [A_('W1'), k => plan(t, face(lerp(2.8, 2.3, k), .75, -.35), [wh.x, wh.y - .5, wh.z], 44, Object.assign({ ap: .004, fp: L3(wh) }, hh), L3(wh))],          // HURLEMENT derrière lui
+      [A_('Z3'), k => plan(t, [zh.x + 2.3, .9, zh.z + .4], [zc.x, zc.y + .2, zc.z + .3], 38, { ap: .004 }, L3(zh))],                                                // il se retourne
+      [A_('Z3') + .85, k => { const hb = zey.bones.head.getWorldPosition(new THREE.Vector3()); pov(hb, add(wh, 0, -.3 + k * .15, 0), 72, t, {}); }],           // vue subjective : de bas en haut
+      [W_('Z3', 'il'), k => plan(t, face(1.3, -1.0, -.02), add(zh, 0, -.04, 0), 30, { ap: .009 })],                                                           // « il pue la mort »
+      [A_('Z4'), k => plan(t, face(lerp(1.4, 1.15, k), 1.0), add(zh, 0, -.05, 0), 30, { ap: .009 })],                                                         // « T'as faim ? Moi aussi. »
+      [A_('N8'), k => plan(t, faceW(lerp(2.0, 1.5, k), -.6, -.1), add(wh, 0, -.05, 0), 30, { ap: .008 }, L3(wh))],                                            // incrédule
+      [A_('W2'), k => plan(t, [zh.x - .5, zh.y + .02, zh.z - 1.3], add(wh, 0, -.15, 0), 42, Object.assign({ ap: .004, roll: -5, fp: L3(wh) }, hh), L3(wh))], // il plonge sur lui
+      [A_('Z5'), k => plan(t, face(lerp(1.3, 1.15, k), .9), add(zh, 0, -.05, 0), 30, { ap: .01 })],                                                          // « Toi, me dévorer ? Viens. »
+      [W_('Z5', 'j'), k => plan(t, [zh.x - 1.1, .45, zh.z + 1.4], [zh.x, .95, zh.z], 44, { ap: .004 }, L3(zh))],                                              // en garde, contre-plongée
+      [A_('N9'), k => plan(t, [lerp(3.3, 2.8, k), 1.0, 1.2], [0, 1.1, 1.25], 42, { ap: .003 }, [0, 1.1, 1.2])],                                               // « trois coups » : profil large
+      // ---- COMBAT
+      [FT, k => plan(t, [zh.x - .75, .75, zh.z - 2.0], add(wh, 0, -.45, 0), 46, Object.assign({ ap: .003 }, hh), L3(wh))],                                    // la griffe fonce vers nous
+      [FT + .5, k => plan(t, [2.7, .75, (zPos[1] + wPos[1]) / 2], [.05, .85, (zPos[1] + wPos[1]) / 2], 40, Object.assign({ ap: .003 }, hh), [0, 1, 1.2])],     // esquive + crochet au corps
+      [I[0] + .3, k => plan(t, [wh.x + 1.5, wh.y - .4, wh.z + 1.3], [zh.x, zh.y - .25, zh.z], 38, Object.assign({ ap: .004, fp: L3(zh) }, hh), L3(zh))],         // derrière le monstre : esquive arrière
+      [FT + 1.9, k => plan(t, [-2.7, .9, (zPos[1] + wPos[1]) / 2 + .2], [.05, 1.0, (zPos[1] + wPos[1]) / 2], 38, Object.assign({ ap: .003 }, hh), [0, 1, 1.2])], // direct
+      [I[1] + .32, k => plan(t, face(.6, -1.15), add(zh, 0, -.05, 0), 32, Object.assign({ ap: .01 }, hh))],                                                    // visage : il arme
+      [FT + 3.0, k => plan(t, [lerp(2.3, 2.0, k), .3, (zPos[1] + wPos[1]) / 2], [0, 1.25, (zPos[1] + wPos[1]) / 2], 50, Object.assign({ ap: .002 }, hh), L3(wh))],                                // uppercut sauté au ralenti (contre-plongée)
+      [I[2] + .55, k => plan(t, [2.9, .9, lerp(1.6, 2.6, k)], [0, .8, lerp(1.9, 3.6, k)], 46, Object.assign({ ap: .002 }, hh), L3(wc))],                       // vol plané et chute
+      [FT + 4.9, k => plan(t, [zh.x + 1.7 - k * .4, .4, zh.z - 1.7], [(zh.x + wc.x) / 2, .55, (zh.z + wc.z) / 2 + .4], 46, { ap: .003, fp: L3(zh) }, L3(zh))],                                          // K.O.
+      [A_('W3'), k => plan(t, [wc.x + .8, 2.6 - k * .3, wc.z + .5], [wc.x, .2, wc.z], 40, { ap: .004 }, L3(wc))],                                              // au tapis, sonné
+      [A_('W3') + 1.1, k => plan(t, [wh.x - .9, .35, wh.z + .9], L3(wh), 36, { ap: .006 }, L3(wh))],
+      [A_('Z6'), k => plan(t, face(lerp(1.6, 1.35, k), .4), add(zh, 0, -.06, 0), 28, { ap: .009 })],                                                          // « Ça, c'était le dîner »
+      [A_('N10'), k => plan(t, [wc.x + 1.4, .5, wc.z + 1.8 + k * .3], [zPos[0] * .5, 1.0, zPos[1] - 1.0], 40, { ap: .002 }, L3(wc))],                           // il repart, l'autre à genoux
+      [A_('N10') + 2.1, k => plan(t, [zPos[0] + .7, .55, zPos[1] + 2.6], [zPos[0], .7, zPos[1] - 1.0], 40, { ap: .003 }, L3(zh))],                              // on le suit, de dos
+      [A_('M2'), k => plan(t, faceW(lerp(1.5, 1.2, k), .3, -.08), add(wh, 0, -.06, 0), 32, { ap: .008 }, L3(wh))],                                             // il imite la mère
+      [A_('Z7'), k => plan(t, face(1.5, -.4), add(zh, 0, -.06, 0), 28, { ap: .01 })],                                                                         // « Bien essayé » (sans se retourner)
+      [W_('Z7', 'ma'), k => plan(t, [zPos[0] - .3, .55, zPos[1] - 2.4], [zPos[0], .75, zPos[1]], 34, { ap: .004 }, L3(zh))],                                   // il repart, de face
+      // ---- MAISON
+      [A_('N11'), k => plan(t, [MX - 2.4, 1.6, 2.7], [MX + 1.0, 1.3, .4], 54, { ap: .002 }, [MX, 1.1, .6])],
+      [A_('M3') - .05, k => plan(t, [MX - 2.3 + k * .3, 1.5, 2.6], [MX + .9, 1.2, .4], 50, { ap: .002 }, [MX, 1.1, .6])],                                       // plan large : il mange, l'autre fait la vaisselle
+      [A_('Z8'), k => plan(t, face(lerp(1.7, 1.5, k), -.45, .2), add(zh, 0, -.08, 0), 30, { ap: .009 })],                                                     // « c'est mon stagiaire »
+      [A_('W4'), k => plan(t, faceW(1.2, -.5, -.1), add(wh, 0, -.1, 0), 34, { ap: .006 }, L3(wh))],                                                           // « …Oui chef. »
+      [A_('N12'), k => plan(t, [MX - 2.4 - k * .4, 1.6, 2.7 + k * .3], [MX + 1.0, 1.3, .4], 54, { ap: .002 }, [MX, 1.1, .6])],
+    ];
+    let i = 0; for (let j = 0; j < SH.length; j++) if (t >= SH[j][0]) i = j;
+    const t0 = SH[i][0], t1 = i + 1 < SH.length ? SH[i + 1][0] : DUR, k = cl((t - t0) / Math.max(.1, t1 - t0));
+    fovZ = 1 + .07 * Math.pow(1 - cl((t - t0) / .22), 3);                         // petit « zoom claqué » à chaque coupe
+    SH[i][1](k);
+    W.camera.near = .05; W.camera.updateProjectionMatrix();
+    // garde-fou : la caméra ne doit pas rentrer dans un perso (hors vues subjectives)
+    if (zey.bones.head.scale.x > .5) { const cp = W.camera.position; let dmin = 9; for (const p of [zey, wen]) for (const b of Object.values(p.bones)) { b.getWorldPosition(v); dmin = Math.min(dmin, v.distanceTo(cp)); } if (dmin < .22) console.log('DBG camera-dans-perso', t.toFixed(2), dmin.toFixed(2)); }
+    if (!maison && F.arbres) { const cp = W.camera.position; for (const [x, z, s] of F.arbres) if (Math.hypot(cp.x - x, cp.z - z) < .35 * s + .3) { console.log('DBG camera-dans-arbre', t.toFixed(2)); break; } }
     W.render(t);
   }
 
@@ -258,7 +341,7 @@ export async function build({ canvas, timeline: TL }) {
     if (t >= A_('N9') && t < A_('W3')) { const hpR = 1 - (t > I[0] ? .3 : 0) - (t > I[1] ? .3 : 0) - (t > I[2] ? .4 : 0);
       g += hudFight(t - A_('N9'), { left: 'Zeyro', right: 'Wendigo', hpL: 1, hpR: Math.max(0, hpR), timer: 3 });
       ['1', '2', '3'].forEach((n, j) => { if (t > I[j]) g += hudImpact(t - I[j], n, { y: 640, x: 300 + j * 240, size: 200, dur: j < 2 ? .9 : 1.1, rot: j % 2 ? 8 : -8 }); });
-      if (t > I[2] + .9) g += hudAnnounce(t - I[2] - .9, 'K.O.', { y: 900, size: 240, dur: 1.6 }); }
+      if (t > I[2] + 1.2) g += hudAnnounce(t - I[2] - 1.2, 'K.O.', { y: 900, size: 240, dur: 1.6 }); }
     if (t >= A_('N11') - .1 && t < A_('M3')) { const a = prog(t, A_('N11') - .1, A_('N11') + .15) * (1 - prog(t, A_('M3') - .2, A_('M3')));
       g += `<rect width="1080" height="1920" fill="#000" opacity="${a}"/><text x="540" y="980" text-anchor="middle" font-family="SE" font-size="96" fill="#fff" opacity="${a}">3 JOURS PLUS TARD</text>`; }
     if (t >= A_('N12')) { const sl = W_('N12', 'trois'), k = prog(t, sl, sl + .18); g += scoreBar(t < sl ? 2 : 3, 2, { y: 260, slamZ: t < sl ? 1 : 1 + 1.4 * (1 - k) }); }

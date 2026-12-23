@@ -167,7 +167,7 @@ export function foret2(world, o = {}) {
   const flames = []; for (let i = 0; i < 7; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: flTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, color: new THREE.Color(1.6, 1.3, 1.1) })); s.userData.p = rnd() * 6; s.userData.x = (rnd() - .5) * .3; feu.add(s); flames.push(s); }
   const embT = dot(16, .2), embN = 60, embP = new Float32Array(embN * 3), embG = new THREE.BufferGeometry(); embG.setAttribute('position', new THREE.BufferAttribute(embP, 3));
   const embers = new THREE.Points(embG, new THREE.PointsMaterial({ map: embT, size: .05, color: '#ffb050', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); embers.frustumCulled = false; feu.add(embers);
-  const feuL = new THREE.PointLight('#ff9a3c', 16, 12, 1.6); feuL.position.set(0, .7, 0); feuL.castShadow = true; feuL.shadow.mapSize.set(1024, 1024); feuL.shadow.bias = -.002; feuL.shadow.radius = 4; feu.add(feuL);
+  const feuL = new THREE.PointLight('#ff9a3c', 16, 12, 1.6); feuL.position.set(0, .7, 0); feuL.castShadow = !C; feuL.shadow.mapSize.set(1024, 1024); feuL.shadow.bias = -.002; feuL.shadow.radius = 4; feu.add(feuL);
   const glow = new THREE.Mesh(new THREE.CircleGeometry(2.4, 32), new THREE.MeshBasicMaterial({ map: dot(128, .1), color: '#ff8a30', transparent: true, opacity: .2, depthWrite: false, blending: THREE.AdditiveBlending })); glow.rotation.x = -Math.PI / 2; glow.position.y = .04; feu.add(glow);
 
   // ---- lumières principales
@@ -187,7 +187,7 @@ export function foret2(world, o = {}) {
 
   // ---- éclats d'impact (neige + étincelles) déclenchés par impact()
   const hits = []; const hitT = dot(32, .3);
-  const burstN = 70; function mkBurst() { const p = new Float32Array(burstN * 3), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); const pts = new THREE.Points(g, new THREE.PointsMaterial({ map: hitT, size: .07, color: '#ffffff', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); pts.frustumCulled = false; pts.visible = false; S.add(pts);
+  const burstN = 70; function mkBurst() { const p = new Float32Array(burstN * 3), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); const pts = new THREE.Points(g, new THREE.PointsMaterial({ map: hitT, size: .035, color: '#ffffff', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); pts.frustumCulled = false; pts.visible = false; S.add(pts);
     const v = []; for (let i = 0; i < burstN; i++) v.push([(rnd() - .5) * 2, rnd() * 1.6, (rnd() - .5) * 2]); const ring = new THREE.Mesh(new THREE.RingGeometry(.05, .12, 32), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide })); ring.visible = false; S.add(ring); return { pts, g, p, v, ring }; }
   for (let i = 0; i < 4; i++) hits.push(mkBurst());
   const impacts = [];
@@ -205,7 +205,7 @@ export function foret2(world, o = {}) {
     hits.forEach(h => { h.pts.visible = false; h.ring.visible = false; });
     impacts.forEach((im, j) => { const h = hits[j % hits.length], k = t - im.t0; if (k < 0 || k > .6) return; h.pts.visible = true; h.ring.visible = k < .18;
       for (let i = 0; i < burstN; i++) { const v = h.v[i]; h.p[i * 3] = im.pos.x + v[0] * k * 1.6; h.p[i * 3 + 1] = im.pos.y + v[1] * k * 1.4 - 4.9 * k * k; h.p[i * 3 + 2] = im.pos.z + v[2] * k * 1.6; } h.g.attributes.position.needsUpdate = true;
-      h.pts.material.opacity = 1 - k / .6; h.ring.position.copy(im.pos); h.ring.quaternion.copy(world.camera.quaternion); h.ring.scale.setScalar(1 + k * 14); h.ring.material.opacity = .55 * (1 - k / .18); });
+      h.pts.material.opacity = 1 - k / .6; h.ring.position.copy(im.pos); h.ring.quaternion.copy(world.camera.quaternion); h.ring.scale.setScalar(1 + k * 9); h.ring.material.opacity = .4 * (1 - k / .18); });
   });
   return {
     solY, lune: moon, feu: feuL, feuPos: feu.position, feuG: feu, cabane: cab, sapins, places, rochers, buissons,

@@ -6,14 +6,14 @@ from faster_whisper import WhisperModel
 HERE = os.path.dirname(os.path.abspath(__file__)); B = os.path.join(HERE, 'build'); os.makedirs(B, exist_ok=True)
 SR = 44100; HOP = .01
 FICH = {'N': 'NARRATEUR', 'Z': 'ZEYRO', 'W': 'WENDIGO', 'M': 'MAMAN'}
-TEMPO = {'N': 1.18, 'Z': 1.14, 'W': 1.02, 'M': 1.06}
-MAXP = {'N': .22, 'Z': .3, 'W': .35, 'M': .45}
+TEMPO = {'N': 1.27, 'Z': 1.34, 'W': 1.1, 'M': 1.12}
+MAXP = {'N': .14, 'Z': .16, 'W': .22, 'M': .3}
 # ordre du montage ; FIGHT = combat sans voix (N9 « Trois coups » posé dessus) ; M1b = rappel de la fausse voix
 ORDRE = 'M1 N1 N2 TITRE N3 Z1 N4 N5 N6 N7 M1b Z2 W1 Z3 Z4 N8 W2 Z5 N9 FIGHT W3 Z6 N10 M2 Z7 N11 M3 Z8 W4 N12 N13'.split()
 ALIAS = {'M1b': 'M1'}
-GAP = {'M1': .3, 'N1': .5, 'N2': .2, 'TITRE': .05, 'N3': .15, 'M1b': .5, 'Z2': .25, 'W1': .15, 'Z3': .35, 'N8': .25, 'W2': .2, 'Z5': .2,
-       'N9': .25, 'FIGHT': .0, 'W3': .3, 'N10': .4, 'M2': .4, 'Z7': .4, 'N11': .5, 'M3': .3, 'W4': .3, 'N12': .5, 'N13': .2}
-LONG = {'TITRE': 1.7, 'FIGHT': 5.2}
+GAP = {'M1': 0.18, 'N1': 0.30, 'N2': 0.12, 'TITRE': 0.03, 'N3': 0.09, 'M1b': 0.30, 'Z2': 0.15, 'W1': 0.09, 'Z3': 0.21, 'N8': 0.15, 'W2': 0.12, 'Z5': 0.12,
+       'N9': 0.15, 'FIGHT': 0.00, 'W3': 0.18, 'N10': 0.24, 'M2': 0.24, 'Z7': 0.24, 'N11': 0.30, 'M3': 0.18, 'W4': 0.18, 'N12': 0.30, 'N13': 0.12}
+LONG = {'TITRE': 1.5, 'FIGHT': 7.0}
 def load(p, tempo):
     af = f'atempo={tempo}' if tempo != 1 else 'anull'
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-af', af, '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout
@@ -41,7 +41,7 @@ def textes(nom):
 model = WhisperModel('small', device='cpu', compute_type='int8')
 clips, words, voice, t = {}, [], [], 0.0
 for c in ORDRE:
-    g = GAP.get(c, .22); voice.append(np.zeros(int(g * SR), np.float32)); t += g
+    g = GAP.get(c, .12); voice.append(np.zeros(int(g * SR), np.float32)); t += g
     if c in LONG:
         clips[c] = [round(t, 3), round(t + LONG[c], 3)]; voice.append(np.zeros(int(LONG[c] * SR), np.float32)); t += LONG[c]; continue
     r = ALIAS.get(c, c); code, k = r[0], int(r[1:])

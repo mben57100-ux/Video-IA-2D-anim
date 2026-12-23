@@ -41,7 +41,7 @@ const FinalShader = {
 };
 export function makeWorld(o = {}) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, canvas: o.canvas });
-  renderer.setSize(W, H); renderer.setPixelRatio(1);
+  const LR = typeof location !== 'undefined' && new URLSearchParams(location.search).get('lr') ? .5 : 1; renderer.setSize(W, H); renderer.setPixelRatio(LR);
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = o.exposure ?? 1.35;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -49,7 +49,7 @@ export function makeWorld(o = {}) {
   scene.background = new THREE.Color(o.sky || '#120a1c');
   scene.fog = new THREE.FogExp2(o.fog || '#1c1026', o.fogDensity ?? .035);
   const camera = new THREE.PerspectiveCamera(o.fov || 35, W / H, .03, 400);
-  const composer = new EffectComposer(renderer);
+  const composer = new EffectComposer(renderer); composer.setPixelRatio(LR);
   composer.addPass(new RenderPass(scene, camera));
   const dof = new BokehPass(scene, camera, { focus: 3, aperture: .004, maxblur: .012 }); dof.enabled = false; composer.addPass(dof);
   const bloom = new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), o.bloom ?? .9, .55, .72); composer.addPass(bloom);
