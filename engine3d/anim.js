@@ -6,11 +6,11 @@
 import { THREE, loadGLB } from './zk3d.js';
 
 const MAP = { hips: 'pelvis', spine: 'spine_01', chest: 'spine_03', head: 'Head',
-  thighL: 'thigh_l', shinL: 'calf_l', footL: 'foot_l', armL: 'upperarm_l', foreL: 'lowerarm_l', handL: 'hand_l',
-  thighR: 'thigh_r', shinR: 'calf_r', footR: 'foot_r', armR: 'upperarm_r', foreR: 'lowerarm_r', handR: 'hand_r' };
+  thighL: 'thigh_r', shinL: 'calf_r', footL: 'foot_r', armL: 'upperarm_r', foreL: 'lowerarm_r', handL: 'hand_r',
+  thighR: 'thigh_l', shinR: 'calf_l', footR: 'foot_l', armR: 'upperarm_l', foreR: 'lowerarm_l', handR: 'hand_l' };
 // os « membres » : orientés par direction (os -> enfant), indépendant de la pose de repos (T-pose vs bras le long du corps)
-const DIR = { thighL: 'calf_l', shinL: 'foot_l', armL: 'lowerarm_l', foreL: 'hand_l', handL: 'middle_01_l', footL: 'ball_l',
-  thighR: 'calf_r', shinR: 'foot_r', armR: 'lowerarm_r', foreR: 'hand_r', handR: 'middle_01_r', footR: 'ball_r' };
+const DIR = { thighL: 'calf_r', shinL: 'foot_r', armL: 'lowerarm_r', foreL: 'hand_r', handL: 'middle_01_r', footL: 'ball_r',
+  thighR: 'calf_l', shinR: 'foot_l', armR: 'lowerarm_l', foreR: 'hand_l', handR: 'middle_01_l', footR: 'ball_l' };
 const ORDER = ['hips', 'spine', 'chest', 'head', 'thighL', 'shinL', 'footL', 'thighR', 'shinR', 'footR', 'armL', 'foreL', 'handL', 'armR', 'foreR', 'handR'];
 
 export async function chargerAnims(urls) {
@@ -26,7 +26,7 @@ export async function chargerAnims(urls) {
     for (const n of new Set([...Object.values(MAP), ...Object.values(DIR)])) { const b = bones[n]; if (!b) continue; M.multiplyMatrices(inv, b.matrixWorld); M.decompose(p, q, s); out[n] = { p: p.clone(), q: q.clone() }; } return out; };
   const rest = snap();
   // repère : avant du perso source = direction pied -> orteil, haut = +Y
-  const fwd = rest.ball_l.p.clone().sub(rest.foot_l.p); fwd.y = 0; fwd.normalize();
+  const fwd = rest.ball_r.p.clone().sub(rest.foot_r.p); fwd.y = 0; fwd.normalize();
   const F = new THREE.Quaternion().setFromUnitVectors(fwd, new THREE.Vector3(0, 0, 1));
   const hipH = rest.pelvis.p.y - Math.min(rest.foot_l.p.y, rest.foot_r.p.y);
   function pose(name, t, boucle = true) {

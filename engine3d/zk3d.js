@@ -723,7 +723,7 @@ export async function zeyroGLB(world, url, o = {}) {
     const hd = sstep(R.neck - .015, R.neck + .015, y);                                   // tête
     // bras : |x| au-delà du flanc, entre poignet-bas et épaule ; pas le sac à dos (z très négatif)
     let arm = 0;
-    if (y < R.shoulderY + .05 && y > R.hips - .02 && z > R.sacZ) arm = sstep(R.armX - .006, R.armX + .008, ax) * (1 - sstep(R.shoulderY - .03, R.shoulderY + .04, y) * sstep(R.armX + .02, R.armX + .04, ax) * 0) ;
+    if (y < R.shoulderY + .05 && y > (R.armMinY ?? R.hips - .02) && z > R.sacZ) arm = sstep(R.armX - .006, R.armX + .008, ax) * (1 - sstep(R.shoulderY - .03, R.shoulderY + .04, y) * sstep(R.armX + .02, R.armX + .04, ax) * 0) ;
     if (y > R.shoulderY - .02) arm *= sstep(R.armX + .01, R.armX + .045, ax);         // épaule : seulement le bout
     const leg = y < R.hips ? sstep(R.hips, R.crotch - .02, y) : 0;
     const legPart = Math.max(0, 1 - hd - arm);
@@ -754,8 +754,18 @@ export async function zeyroGLB(world, url, o = {}) {
   }
   geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4)); geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4));
   const mat = src.material.clone(); mat.vertexColors = o.cheveux !== false; if (o.teinte) mat.color.set(o.teinte); mat.metalness = 0; mat.metalnessMap = null; mat.roughness = .75; mat.side = THREE.FrontSide;
-  const mesh = new THREE.SkinnedMesh(geo, mat); mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false;
+  let matF = mat;
+  if (o.toon) { // rendu « animé » : ombrage en paliers, couleurs plus franches
+    const n = o.toonPaliers ?? 4, d = new Uint8Array(n); for (let i = 0; i < n; i++) d[i] = Math.round(60 + 195 * i / (n - 1));
+    const gm = new THREE.DataTexture(d, n, 1, THREE.RedFormat); gm.minFilter = gm.magFilter = THREE.NearestFilter; gm.needsUpdate = true;
+    matF = new THREE.MeshToonMaterial({ map: mat.map, color: o.teinte || '#ffffff', gradientMap: gm, vertexColors: mat.vertexColors });
+    if (o.toonContour !== false) { const ol = new THREE.MeshBasicMaterial({ color: o.contour || '#0b0710', side: THREE.BackSide });
+      ol.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed += normalize(objectNormal) * ' + (o.epaisseur ?? .004).toFixed(4) + ';'); };
+      o._contour = ol; }
+  }
+  const mesh = new THREE.SkinnedMesh(geo, matF); mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false;
   const sk = new THREE.Skeleton(order.map(k => B[k])); mesh.add(B.hips); mesh.bind(sk);
+  if (o._contour) { const om = new THREE.SkinnedMesh(geo, o._contour); om.frustumCulled = false; om.bind(sk); mesh.add(om); }
   let face = null, head3d = null;
   if (o.tete3d !== false) { head3d = chibiHead(Object.assign({ r: .15 }, o.teteOpts || {})); head3d.group.position.set(0, 0, .035); head3d.group.scale.set(1 / 1.1, 1 / .82, 1 / 1.1); B.head.add(head3d.group); face = head3d; }
   // proportions chibi : grosse tête, jambes plus courtes

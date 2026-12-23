@@ -60,11 +60,13 @@ function sapinGeos() {
 // ----------------------------------------------------------------- forêt enneigée
 export function foret(world, o = {}) {
   seed(o.seed || 777);
+  const toon = o.style !== 'realiste';
+  if (toon) { o = Object.assign({ ciel: '#1d3557', brumeCol: '#2f5379', brume: .016 }, o); world.fin.uniforms.grain.value = 0; world.fin.uniforms.vign.value = .32; world.bloom.strength = .35; world.renderer.toneMappingExposure = 1.15; }
   const scene = world.scene, S = o.groupe || scene, L = o.length || 70, clearW = o.clairiere ?? 2.4;
   const ambiance = () => { scene.background = new THREE.Color(o.ciel || '#0b1630'); scene.fog = new THREE.FogExp2(o.brumeCol || '#1b2c4c', o.brume ?? .055); }; ambiance();
   // ciel : dégradé + étoiles + lune
   const skyTex = canvasTex(1024, 512, (g, w, h) => {
-    const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#03060f'); gr.addColorStop(.45, '#0c1a36'); gr.addColorStop(.62, '#2a4470'); gr.addColorStop(1, '#16243e'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    const gr = g.createLinearGradient(0, 0, 0, h); if (toon) { gr.addColorStop(0, '#0e1d3a'); gr.addColorStop(.5, '#24497a'); gr.addColorStop(.66, '#4f7fae'); gr.addColorStop(1, '#2f5379'); } else { gr.addColorStop(0, '#03060f'); gr.addColorStop(.45, '#0c1a36'); gr.addColorStop(.62, '#2a4470'); gr.addColorStop(1, '#16243e'); } g.fillStyle = gr; g.fillRect(0, 0, w, h);
     for (let i = 0; i < 700; i++) { const y = rnd() * h * .55; g.fillStyle = `rgba(220,230,255,${.2 + rnd() * .7 * (1 - y / h)})`; g.fillRect(rnd() * w, y, rnd() < .1 ? 2 : 1, rnd() < .1 ? 2 : 1); }
   });
   const sky = new THREE.Mesh(new THREE.SphereGeometry(180, 32, 16), new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false })); S.add(sky);
@@ -86,7 +88,7 @@ export function foret(world, o = {}) {
     let y = (fbm(x * .25 + 10, z * .25) - .5) * .9 + Math.max(0, Math.abs(x) - 6) * .06;
     const path = Math.exp(-Math.pow(x / 1.1, 2)); y -= path * .07; gp.setY(i, Math.max(y, -.4)); }
   gg.computeVertexNormals();
-  const ground = new THREE.Mesh(gg, new THREE.MeshStandardMaterial({ map: snowCol, normalMap: snowN, normalScale: new THREE.Vector2(.6, .6), roughness: .88, color: '#f4f8ff' }));
+  const ground = new THREE.Mesh(gg, toon ? new THREE.MeshStandardMaterial({ color: '#dfeaf8', roughness: .95, flatShading: true }) : new THREE.MeshStandardMaterial({ map: snowCol, normalMap: snowN, normalScale: new THREE.Vector2(.6, .6), roughness: .88, color: '#f4f8ff' }));
   ground.position.z = -L / 2 + 8; ground.receiveShadow = true; S.add(ground);
   const solY = (x, z) => { const zz = z - ground.position.z; let y = (fbm(x * .25 + 10, zz * .25) - .5) * .9 + Math.max(0, Math.abs(x) - 6) * .06; y -= Math.exp(-Math.pow(x / 1.1, 2)) * .07; return Math.max(y, -.4); };
 
@@ -98,7 +100,7 @@ export function foret(world, o = {}) {
 
   // sapins (instanciés)
   const G = sapinGeos();
-  const leafM = std('#1d3a32', { roughness: .85 }), snowM = std('#eef3fb', { roughness: .8 }), trunkM = std('#3a2a20', { roughness: .95 });
+  const leafM = std(toon ? '#2c6b68' : '#1d3a32', { roughness: .85, flatShading: toon }), snowM = std('#eef3fb', { roughness: .8, flatShading: toon }), trunkM = std(toon ? '#5a3b2a' : '#3a2a20', { roughness: .95, flatShading: toon });
   const spots = [];
   for (let z = 10; z > -L - 10; z -= .9) for (let k = 0; k < 7; k++) {
     const sd = rnd() < .5 ? -1 : 1, x = sd * (clearW + .6 + Math.pow(rnd(), 1.4) * 18);
@@ -107,7 +109,7 @@ export function foret(world, o = {}) {
   const n = spots.length, I = [new THREE.InstancedMesh(G.leaf, leafM, n), new THREE.InstancedMesh(G.snow, snowM, n), new THREE.InstancedMesh(G.trunk, trunkM, n)];
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), ps = new THREE.Vector3(), col = new THREE.Color();
   spots.forEach(([x, z, s, r], i) => { q.setFromEuler(new THREE.Euler((rnd() - .5) * .04, r, (rnd() - .5) * .04)); sc.set(s, s * (1 + (rnd() - .5) * .3), s); ps.set(x, solY(x, z) - .15, z); m4.compose(ps, q, sc);
-    for (const im of I) im.setMatrixAt(i, m4); I[0].setColorAt(i, col.setHSL(.42 + rnd() * .06, .3 + rnd() * .15, .28 + rnd() * .1)); });
+    for (const im of I) im.setMatrixAt(i, m4); I[0].setColorAt(i, toon ? col.setHSL(.46 + rnd() * .05, .35 + rnd() * .15, .5 + rnd() * .15) : col.setHSL(.42 + rnd() * .06, .3 + rnd() * .15, .28 + rnd() * .1)); });
   for (const im of I) { im.castShadow = true; im.receiveShadow = true; im.instanceMatrix.needsUpdate = true; S.add(im); }
 
   // arbres morts (branches tordues) près du chemin
@@ -125,18 +127,28 @@ export function foret(world, o = {}) {
   for (let i = 0; i < 9; i++) { const sd = i % 2 ? 1 : -1; deadTree(sd * (clearW + .3 + rnd() * 2.5), 2 - i * 6 - rnd() * 3, 3.5 + rnd() * 2.5); }
   // rochers enneigés
   for (let i = 0; i < 24; i++) { const sd = rnd() < .5 ? -1 : 1, x = sd * (1.6 + rnd() * 6), z = 6 - rnd() * (L - 10), s = .2 + rnd() * .5;
-    const r = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 1), std('#4a4e58', { roughness: .95 })); r.scale.set(1.3, .7, 1); r.position.set(x, solY(x, z) + s * .2, z); r.rotation.y = rnd() * 6; shadow(r); S.add(r);
+    const r = new THREE.Mesh(new THREE.DodecahedronGeometry(s, toon ? 0 : 1), std(toon ? '#5d6a80' : '#4a4e58', { roughness: .95, flatShading: toon })); r.scale.set(1.3, .7, 1); r.position.set(x, solY(x, z) + s * .2, z); r.rotation.y = rnd() * 6; shadow(r); S.add(r);
     const c = new THREE.Mesh(new THREE.SphereGeometry(s * 1.02, 16, 8, 0, 6.29, 0, 1.1), snowM); c.scale.set(1.3, .55, 1); c.position.copy(r.position); c.position.y += s * .12; S.add(c); }
 
   // lumières
-  const hemi = new THREE.HemisphereLight('#7f9cd8', '#1a2236', .9); S.add(hemi);
-  const moon = new THREE.DirectionalLight('#b8ccff', 1.4); moon.position.set(-6, 14, -10); moon.castShadow = true; moon.shadow.mapSize.set(2048, 2048);
+  const hemi = toon ? new THREE.HemisphereLight('#9cc4f0', '#3a5378', 1.7) : new THREE.HemisphereLight('#7f9cd8', '#1a2236', .9); S.add(hemi);
+  const moon = new THREE.DirectionalLight(toon ? '#d6e4ff' : '#b8ccff', toon ? 1.7 : 1.4); moon.position.set(-6, 14, -10); moon.castShadow = true; moon.shadow.mapSize.set(2048, 2048);
   Object.assign(moon.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 50 }); moon.shadow.bias = -.0005; moon.shadow.normalBias = .02; S.add(moon, moon.target);
 
   // brume au sol (plans additifs qui dérivent)
   const mistTex = softDot(256), mists = [];
-  for (let i = 0; i < 40; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(9, 2.2), new THREE.MeshBasicMaterial({ map: mistTex, color: '#9fb6e0', transparent: true, opacity: .12 + rnd() * .1, depthWrite: false }));
+  for (let i = 0; i < 40; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(9, 2.2), new THREE.MeshBasicMaterial({ map: mistTex, color: '#9fb6e0', transparent: true, opacity: (.12 + rnd() * .1) * (toon ? .35 : 1), depthWrite: false }));
     m.position.set((rnd() - .5) * 16, .35 + rnd() * .6, 8 - rnd() * (L + 10)); m.userData.v = (rnd() - .5) * .25; S.add(m); mists.push(m); }
+  if (toon) {
+    const postM = std('#4a3222', { flatShading: true }), glowM = new THREE.MeshBasicMaterial({ color: '#ffc477', toneMapped: false });
+    for (let i = 0; i < 6; i++) { const z = 3 - i * 9, x = (i % 2 ? 1 : -1) * 1.9, g = new THREE.Group();
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(.05, .07, 1.9, 6), postM); post.position.y = .95; g.add(post);
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(.4, .05, .05), postM); arm.position.set(-Math.sign(x) * .17, 1.85, 0); g.add(arm);
+      const lan = new THREE.Mesh(new THREE.BoxGeometry(.16, .22, .16), glowM); lan.material.color.setScalar(1).multiply(new THREE.Color('#ffc477')); lan.position.set(-Math.sign(x) * .33, 1.7, 0); g.add(lan);
+      const cap = new THREE.Mesh(new THREE.ConeGeometry(.15, .1, 4), postM); cap.rotation.y = Math.PI / 4; cap.position.set(-Math.sign(x) * .33, 1.86, 0); g.add(cap);
+      if (i < 3) { const L2 = new THREE.PointLight('#ffb760', 5, 7, 1.6); L2.position.set(-Math.sign(x) * .33, 1.6, 0); g.add(L2); }
+      g.position.set(x, solY(x, z) - .05, z); shadow(g); S.add(g); }
+  }
   const snow = neigeQuiTombe(world, { n: o.neige ?? 2600, parent: S });
   mists.forEach(m => m.userData.o = m.material.opacity * .55);
   const wp = new THREE.Vector3();
