@@ -27,7 +27,7 @@ export const POSES = {
   // se gratte la nuque, coude en l'air
   nuque: x => ({ b: [-.045, -.012, 0, 0, .12, .07], c: [-.10, .10, -.14], n: [.10, .10, -.20 + .012 * S1(x * 22)], g: poche(-1), d: { r: 't', p: [.13, .16 + .012 * S1(x * 22), -.20], c: [1, .5, .1], f: [-.8, .3, -.2], m: [-.2, 0, 1] }, pg: [-.075, -.02, -.25, 0], pd: [.13, .06, .45, 0] }),
   // bâille : se cambre, main mollement devant la bouche, puis retombe
-  baille: x => { const k = cl(x / .3) * (1 - cl((x - .85) / .25)); return { b: [.02, 0, .02 * k, -.10 * k, 0, -.04], c: [-.20 * k, 0, .05], n: [-.26 * k, 0, .08], g: poche(-1), d: { r: 't', p: [.10, -.03, .27], c: [1, -.8, 0], f: [-1, .15, 0], m: [0, 0, -1] }, pg: [-.11, .03, -.35, 0], pd: [.09, 0, .3, 0] }; },
+  baille: x => { const k = cl(x / .3) * (1 - cl((x - .85) / .25)); return { b: [.02, 0, .02 * k, -.10 * k, 0, -.04], c: [-.20 * k, 0, .05], n: [-.26 * k, 0, .08], g: poche(-1), d: { r: 't', p: [.11, -.085, .27], c: [1, -.8, 0], f: [-1, .15, 0], m: [0, 0, -1] }, pg: [-.11, .03, -.35, 0], pd: [.09, 0, .3, 0] }; },
   // se cure l'oreille, tête penchée vers la main, regarde ailleurs
   oreille: x => ({ b: [.05, -.012, 0, 0, -.08, -.08], c: [-.04, 0, .12], n: [.02, -.10, -.26 + .02 * S1(x * 26)], g: poche(-1), d: { r: 't', p: [.255, .10, .03 + .006 * S1(x * 26)], c: [1, -.3, .1], f: [-1, .25, 0], m: [0, 0, 1] }, pg: [-.13, .05, -.4, 0], pd: [.075, -.02, .25, 0] }),
   // la montre du doigt, sans conviction
@@ -43,7 +43,7 @@ export const POSES = {
   // fait craquer sa nuque d'un côté puis de l'autre, poings serrés l'un dans l'autre
   craque: x => { const n = x < .3 ? .42 : -.42; return { b: [0, -.02, 0, .02, 0, 0], c: [.02, 0, 0], n: [.05, 0, n], g: { r: 'c', p: [-.035, -.08, .27], c: [-1, -.5, 0], f: [1, .2, .2], m: [0, 0, 1] }, d: { r: 'c', p: [.045, -.075, .25], c: [1, -.5, 0], f: [-1, .2, .3], m: [0, 0, 1] }, pg: [-.13, .03, -.35, 0], pd: [.13, -.03, .35, 0] }; },
   // esquive : tout le buste part en arrière, main dans la poche, et il en profite pour bâiller
-  esquive: x => { const k = cl(x / .1); return { b: [0, -.10 * k, .12 * k, -.72 * k, 0, 0], c: [-.42 * k, 0, .06], n: [.42 * k, -.1, .10], g: poche(-1), d: { r: 't', p: [.10, -.03, .27], c: [1, -.6, 0], f: [-1, .15, 0], m: [0, 0, -1] }, pg: [-.10, .16, -.3, 0], pd: [.10, -.12, .35, 0] }; },
+  esquive: x => { const k = cl(x / .1); return { b: [0, -.10 * k, .12 * k, -.72 * k, 0, 0], c: [-.42 * k, 0, .06], n: [.42 * k, -.1, .10], g: poche(-1), d: { r: 't', p: [.11, -.085, .27], c: [1, -.6, 0], f: [-1, .15, 0], m: [0, 0, -1] }, pg: [-.10, .16, -.3, 0], pd: [.10, -.12, .35, 0] }; },
   // s'époussette l'épaule
   epoussette: x => ({ b: [.04, -.01, 0, 0, -.1, -.06], c: [-.06, 0, .06], n: [.14, -.42, .05], g: poche(-1), d: { r: 'c', p: [-.13 - .03 * S1(x * 20), .10 + .012 * S1(x * 20), .15], c: [.9, -.4, .5], f: [-1, .3, -.1], m: [0, -1, -.2] }, pg: [-.13, .06, -.45, 0], pd: [.075, -.02, .25, 0] }),
   // deux doigts au front, « à la prochaine »

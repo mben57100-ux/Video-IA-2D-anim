@@ -710,6 +710,7 @@ export async function zeyroGLB(world, url, o = {}) {
   const g = await loadGLB(url); let src = null; g.scene.traverse(m => { if (m.isMesh && !src) src = m; });
   const geo = src.geometry.clone();
   if (o.normaliser) { geo.computeBoundingBox(); const bb = geo.boundingBox, h = bb.max.y - bb.min.y; geo.translate(-(bb.min.x + bb.max.x) / 2, -(bb.min.y + bb.max.y) / 2, -(bb.min.z + bb.max.z) / 2); geo.scale(1 / h, 1 / h, 1 / h); }
+  if (o.lisser) o.lisser(geo);                                                 // subdivision / lissage (zk3d_lisse.js) avant tout calcul
   const pos = geo.attributes.position, n = pos.count, R = Object.assign({ sacZ: -.11 }, ZR, o.reperes || {});
   if (o.deformer) o.deformer(geo, R);                                          // proportions (allonger les jambes, affiner…) avant de poser les os
   // os

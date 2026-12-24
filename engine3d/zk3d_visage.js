@@ -70,7 +70,7 @@ export function visage(perso, rep = REP_ZEYRO, o = {}) {
   const med = k => skins.map(c => c[k]).sort((a, b) => a - b)[skins.length >> 1] | 0;
   const peau = o.peau || `rgb(${med(0)},${med(1)},${med(2)})`;
   // ---- canvas d'expression
-  const PX = 4000, Wc = Math.round((rep.x1 - rep.x0) * PX), Hc = Math.round((rep.y1 - rep.y0) * PX);
+  const PX = o.dessin ? 4000 : 4000, Wc = Math.round((rep.x1 - rep.x0) * PX), Hc = Math.round((rep.y1 - rep.y0) * PX);
   const can = document.createElement('canvas'); can.width = Wc; can.height = Hc; const g = can.getContext('2d');
   const tex = new THREE.CanvasTexture(can); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
   const U = { faceTex: { value: tex }, faceBox: { value: new THREE.Vector4(rep.x0, rep.y0, rep.x1 - rep.x0, rep.y1 - rep.y0) } };
@@ -203,7 +203,7 @@ export function visage(perso, rep = REP_ZEYRO, o = {}) {
       // fond peau (efface les traits peints) avec bord doux
       const gr = g.createRadialGradient(Wc / 2, Hc * .52, Hc * .38, Wc / 2, Hc * .52, Hc * .62); gr.addColorStop(0, peau); gr.addColorStop(1, peau.replace('rgb', 'rgba').replace(')', ',0)'));
       g.save(); g.scale(Wc / Hc, 1); g.fillStyle = gr; g.fillRect(0, 0, Hc, Hc); g.restore();
-      g.fillStyle = peau; g.fillRect(Wc * .08, Hc * .08, Wc * .84, Hc * .84);
+      g.fillStyle = peau; if (o.dessin) g.fillRect(0, 0, Wc, Hc); else g.fillRect(Wc * .08, Hc * .08, Wc * .84, Hc * .84);
       if (joues > 0) { g.fillStyle = `rgba(235,120,110,${.25 * joues})`; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(X(s * rep.eyeX * 1.15), Y(rep.mouthY + .02), 70, 34, 0, 0, 7); g.fill(); } }
       if (o.dessin) { const pq = parle < .12 ? 0 : parle < .4 ? .32 : parle < .7 ? .6 : .85; for (const s of [-1, 1]) { const cx = X(s * rep.eyeX * .98); oeilD(cx, Y(rep.eyeY), s, e, look); sourcilD(cx, s, e, s > 0 ? e.browR : 0); } boucheD(e, pq); tex.needsUpdate = true; return; }
       for (const s of [-1, 1]) { const cx = X(s * rep.eyeX); oeil(cx, Y(rep.eyeY), s, e, look); sourcil(cx, s, e, s > 0 ? e.browR : 0); }

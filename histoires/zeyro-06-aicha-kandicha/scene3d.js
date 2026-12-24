@@ -6,6 +6,7 @@ import * as V from '/engine3d/zk3d_visage.js';
 import { aichaGLB } from '/engine3d/zk3d_aicha2.js';
 import { ik2 } from '/engine3d/zk3d_prise.js';
 import { kit, poser } from '/engine3d/zk3d_props.js';
+import { tete } from '/engine3d/zk3d_tete.js'; import { lisser } from '/engine3d/zk3d_lisse.js';
 import { comedien } from '/engine3d/zk3d_jeu.js';
 import { encrerPerso, encrerDecor, ENCRE } from '/engine3d/zk3d_encre.js';
 import { zeyro4 } from '/engine3d/zk3d_zeyro4.js';
@@ -20,10 +21,10 @@ export async function build({ canvas, timeline: TL }) {
   const P = Z.persoLights(W, { key: '#ffc49a', keyI: .5, fill: '#ffb08a', fillI: .55, rim: '#ff8a4a', rimI: 3.4, rim2: '#ff5a8a', rim2I: 1.8 });
   // ---------------- acteurs
   const STYLE = new URLSearchParams(location.search).get('style') || 'encre', V3 = STYLE !== 'v4';                      // Q=style=encre (dessin animé) | v3 (rendu posté) | v4 (visage sculpté)
-  const { zey, vis } = V3 ? await (async () => { const zey = await Z.zeyroGLB(W, '/modeles/zeyro_v3b.glb', ZEYRO3); return { zey, vis: V.visage(zey, undefined, { large: true, sansBoucle: [.102, .142, .158, .2], dessin: STYLE === 'encre' }) }; })() : await zeyro4(W);
+  const { zey, vis } = V3 ? await (async () => { const zey = await Z.zeyroGLB(W, '/modeles/zeyro_v3b.glb', STYLE === 'encre' ? { ...ZEYRO3, lisser: g => lisser(g) } : ZEYRO3), vis = V.visage(zey, undefined, { large: true, sansBoucle: [.102, .142, .158, .2], ...(STYLE === 'encre' ? { dessin: true, peau: 'rgb(240,195,162)' } : {}) }); if (STYLE === 'encre') tete(zey, vis); return { zey, vis }; })() : await zeyro4(W);
   zey.root.traverse(o => { if (o.isMesh && o.material && 'roughness' in o.material) { o.material.metalness = 0; o.material.roughness = Math.max(o.material.roughness, .78); o.castShadow = true; } });
   const lib = await A.chargerAnims(['/modeles/anim/UAL1_Standard.glb', '/modeles/anim/UAL2_Standard.glb']);
-  const ai = await aichaGLB(W), EAUY = D.eauY + .01;
+  const ai = await aichaGLB(W, STYLE === 'encre' ? { lisser: g => lisser(g) } : {}), EAUY = D.eauY + .01;
 
   // ---------------- chambre : l'ombre de la grand-mère sur le mur (bougie), vraie lanterne au premier plan
   const MX = 500, ch = new THREE.Group(); ch.position.set(MX, 0, 0); W.scene.add(ch);
@@ -185,7 +186,7 @@ export async function build({ canvas, timeline: TL }) {
     W.render(tz, {});
   }
   const hudMini = () => MINI === 3 ? '' : `<defs><linearGradient id="mb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".35" stop-color="#000" stop-opacity=".6"/><stop offset="1" stop-color="#000" stop-opacity=".9"/></linearGradient></defs><rect y="1130" width="1080" height="790" fill="url(#mb)"/><g transform="rotate(-4 540 1430)" text-anchor="middle" font-family="AN" paint-order="stroke" stroke="#000" stroke-width="24" stroke-linejoin="round"><text x="540" y="1345" font-size="160" fill="#fff">ELLE L'APPELLE</text><text x="540" y="1545" font-size="205" fill="#ff2a2a">« FLEMME »</text></g><g transform="translate(540,1632)"><rect x="-330" y="-42" width="660" height="78" rx="39" fill="#ff7a12"/><text y="12" text-anchor="middle" ${MS} font-size="40" fill="#fff">ZEYRO vs AÏCHA KANDICHA</text></g>`;
-  if (STYLE === 'encre') { encrerPerso(zey, { zeyro: true }); encrerPerso(ai, { seuil: .05 }); encrerDecor(W.scene); }
+  if (STYLE === 'encre') { encrerPerso(zey, { zeyro: true }); encrerPerso(ai, { seuil: .05 }); encrerDecor(W.scene); W.fin.uniforms.grain.value = 0; W.fin.uniforms.vign.value = .3; }
   const KI = P.key.intensity, FI = P.fill.intensity;
   function render(t) {
     if (MINI) return affiche();

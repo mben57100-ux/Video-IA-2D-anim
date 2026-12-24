@@ -5,7 +5,7 @@ import { uVent } from './zk3d_oued.js';
 const sm = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 export const REP_AICHA = { tpose: true, neck: .285, chest: .17, spine: .09, hips: -.02, crotch: -.11, knee: -.27, ankle: -.42, legX: .085, shoulderX: .092, elbowX: .2, wristX: .29, armY: .236, armBand: .05, shoulderY: .25, armX: .1, sacZ: -1 };
 export async function aichaGLB(world, o = {}) {
-  const A = await zeyroGLB(world, '/modeles/aicha.glb', { normaliser: true, tete3d: false, tete: 1, jambes: 1, cheveux: false, hauteur: o.hauteur ?? 1.85, reperes: REP_AICHA });
+  const A = await zeyroGLB(world, '/modeles/aicha.glb', { normaliser: true, tete3d: false, tete: 1, jambes: 1, cheveux: false, hauteur: o.hauteur ?? 1.85, lisser: o.lisser, reperes: REP_AICHA });
   const geo = A.mesh.geometry, pos = geo.attributes.position, uv = geo.attributes.uv, n = pos.count, mat = A.mesh.material, R = REP_AICHA, noms = A.mesh.skeleton.bones.map(b => b.name), id = k => noms.indexOf(k);
   const cv = document.createElement('canvas'); cv.width = cv.height = 512; const g = cv.getContext('2d'); g.drawImage(mat.map.image, 0, 0, 512, 512); const px = g.getImageData(0, 0, 512, 512).data;
   const lum = i => { const x = Math.min(511, Math.max(0, uv.getX(i) * 512 | 0)), y = Math.min(511, Math.max(0, uv.getY(i) * 512 | 0)), k = (y * 512 + x) * 4; return px[k] + px[k + 1] + px[k + 2]; };
