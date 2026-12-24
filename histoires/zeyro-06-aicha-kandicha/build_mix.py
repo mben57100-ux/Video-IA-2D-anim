@@ -57,7 +57,7 @@ for a, b in ((A('N2'), A('N3') + 1.5), (A('N5'), A('A1'))):                  # b
     x = a
     while x < b: add(mus, x, dum(), .5); add(mus, x + .36, tek(), .22, .3); add(mus, x + .54, tek(), .16, -.3); add(mus, x + .72, dum(.7), .4); add(mus, x + 1.08, tek(), .22, .2); x += 1.44
 for c in ('G1', 'N2', 'N4', 'N5'): d = .32; add(sfx, A(c) - .3, band(d, 400, 5000) * np.linspace(0, 1, int(d * SR)) ** 3, .28)
-tc = W('G1', 'cours'); add(sfx, tc + .3, rev(dum(1.0), 1.6, .4), .55); ts = W('N3', 'sabots') - .04; add(sfx, ts + .1, rev(dum(1.6), 2.2, .5), 1.0); add(sfx, ts + .1, plouf(), .6); k = tt(.08); add(sfx, ts + .1, band(.08, 700, 3500) * np.exp(-k * 70), .8)
+tc = W('G1', 'cours'); add(sfx, tc + .52, rev(dum(1.0), 1.6, .4), .5); ts = W('N3', 'sabots') - .04; add(sfx, ts + .1, rev(dum(1.6), 2.2, .5), 1.0); add(sfx, ts + .1, plouf(), .6); k = tt(.08); add(sfx, ts + .1, band(.08, 700, 3500) * np.exp(-k * 70), .8)
 for d in (.4, 1.2, 1.9, 2.5): add(sfx, A('N4') + d, plouf(.35, 200, 1200), .22, -.4)
 st = A('A1') + .25; x = st - .34
 while x > A('N5') - .1: add(sfx, x, band(.13, 500, 3800) * np.exp(-tt(.13) * 28), .24); x -= .36
@@ -71,7 +71,8 @@ for c, g_ in (('A3', .45), ('A4', .9)):                                       # 
     i0, i1 = int(A(c) * SR), int((F(c) + .04) * SR); s = V[i0:i1, 0].copy(); n = len(s); bas = np.zeros(n); w_ = 2048; h_ = 512; win = np.hanning(w_)
     for p in range(0, n - w_, h_): sg = s[p:p + w_]; bas[p:p + w_] += np.interp(np.arange(w_) * .62, np.arange(w_), sg) * win * .5
     y = rev(np.tanh((s + bas * g_ * 1.6) * 1.8) * .75, 2., .25); m = min(len(y), N - i0); V[i0:i1] = 0; V[i0:i0 + m] += y[:m, None]
+V *= .095 / np.sqrt((V[np.abs(V).max(1) > .01] ** 2).mean()) * 1.35; V = np.tanh(V * 1.15) / 1.15                 # voix au premier plan
 e = np.convolve(np.abs(v), np.ones(2205) / 2205, 'same'); pa = np.convolve(np.clip(e / .04, 0, 1), np.ones(9000) / 9000, 'same').clip(0, 1); mix = V + mus * (.62 * (1 - .55 * pa))[:, None] + sfx * (.6 * (1 - .35 * pa))[:, None]
-mix[-13000:] *= np.linspace(1, 0, 13000)[:, None]; mix = np.tanh(mix / np.abs(V).max() * .95) * .93
+mix[-13000:] *= np.linspace(1, 0, 13000)[:, None]; mix = np.tanh(mix * 1.25) * .93
 with wave.open(f'{B}/mix.wav', 'wb') as f: f.setnchannels(2); f.setsampwidth(2); f.setframerate(SR); f.writeframes((mix * 32767).astype(np.int16).tobytes())
 print('mix ok', DUR, 'voix rms', round(float(np.sqrt((V ** 2).mean())), 3), 'fond rms', round(float(np.sqrt(((mus * .62) ** 2).mean())), 3))
