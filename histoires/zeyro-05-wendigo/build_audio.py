@@ -13,7 +13,7 @@ ORDRE = 'M1 N1 N2 TITRE N3 Z1 N4 N5 N6 N7 M1b Z2 W1 Z3 Z4 N8 W2 Z5 N9 FIGHT W3 Z
 ALIAS = {'M1b': 'M1'}
 GAP = {'M1': 0.18, 'N1': 0.30, 'N2': 0.12, 'TITRE': 0.03, 'N3': 0.09, 'M1b': 0.30, 'Z2': 0.15, 'W1': 0.09, 'Z3': 0.21, 'N8': 0.15, 'W2': 0.12, 'Z5': 0.12,
        'N9': 0.15, 'FIGHT': 0.00, 'W3': 0.18, 'N10': 0.24, 'M2': 0.24, 'Z7': 0.24, 'N11': 0.30, 'M3': 0.18, 'W4': 0.18, 'N12': 0.30, 'N13': 0.12}
-LONG = {'TITRE': 1.5, 'FIGHT': 9.0}
+LONG = {'TITRE': 1.5, 'FIGHT': 7.2}
 def load(p, tempo):
     af = f'atempo={tempo}' if tempo != 1 else 'anull'
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-af', af, '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout

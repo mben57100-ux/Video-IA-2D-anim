@@ -15,11 +15,16 @@ const THREE = Z.THREE, cl = x => Math.max(0, Math.min(1, x)), ease = x => x * x 
 const k01 = (t, a, b) => cl((t - a) / (b - a)), bump = (t, a, b) => Math.sin(k01(t, a, b) * Math.PI);
 const ST = '/histoires/zeyro-05-wendigo';
 // démarche « à-coups » : le temps de marche avance vite puis marque une pause à chaque pas (pieds toujours calés : position et anim suivent le même temps)
-const acoups = (u, h, part = .62) => { const n = Math.floor(u / h), f = u / h - n; return (n + (f < part ? .5 - .5 * Math.cos(Math.PI * f / part) : 1)) * h; };
+const acoups = (u, h, part = .56) => { const n = Math.floor(u / h), f = u / h - n; return (n + (f < part ? .5 - .5 * Math.cos(Math.PI * f / part) : 1)) * h; };
 
 export async function build({ canvas, timeline: TL }) {
+  // combat joué VF fois plus vite : toute la scène raisonne en temps « long », T2V convertit le temps réel de la vidéo
+  const VF = 1.25, FR0 = TL.clips.FIGHT[0], FR1 = TL.clips.FIGHT[1], DEC = (FR1 - FR0) * (VF - 1), DREEL = TL.duration;
+  const T2V = t => t < FR0 ? t : t < FR1 ? FR0 + (t - FR0) * VF : t + DEC, V2T = t => t < FR0 ? t : t < FR1 + DEC ? FR0 + (t - FR0) / VF : t - DEC;
+  TL = JSON.parse(JSON.stringify(TL)); for (const c in TL.clips) TL.clips[c] = c === 'FIGHT' ? [FR0, FR1 + DEC] : TL.clips[c].map(x => x > FR0 ? x + DEC : x);
+  for (const w of TL.words) if (w.t0 > FR0) { w.t0 += DEC; w.t1 += DEC; } TL.duration += DEC;
   const CL = TL.clips, A_ = c => CL[c][0], B_ = c => CL[c][1], DUR = TL.duration;
-  const env = await (await fetch(ST + '/build/env.json')).json(), ENV = t => env[Math.round(t * 30)] || 0;
+  const env = await (await fetch(ST + '/build/env.json')).json(), ENV = t => env[Math.round(V2T(t) * 30)] || 0;
   const W_ = (c, s, n = 0) => { const L = TL.words.filter(w => w.clip === c && w.w.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z']/g, '').startsWith(s)); return L.length ? L[Math.min(n, L.length - 1)].t0 : A_(c); };
 
   const W = Z.makeWorld({ canvas, bloom: .03 }); W.bloom.enabled = false;
@@ -64,29 +69,31 @@ export async function build({ canvas, timeline: TL }) {
   const tI = I.map((i, j) => i + RAL[j][1] * RAL[j][2] * 0);                    // l'impact a lieu à l'entrée du ralenti
 
   // ---------------- marche (vitesses mesurées sur les clips : Walk 0,438 m/s, Crouch_Fwd 0,313 m/s, Walk(Wendigo) 0,703 m/s)
-  const RZ = 1.12, VZ = .438 * RZ;                                               // Zeyro : marche nonchalante
+  const RZ = 1.5, VZ = .438 * RZ;                                               // Zeyro : marche nonchalante
   const tW0 = A_('N3'), tW1 = B_('Z1') + .1, ZP = .6, Z0 = ZP + VZ * (tW1 - tW0);
   const tR0 = A_('N10') + .7, tR1 = A_('M2') + .1, tR2 = W_('Z7', 'ma'), tR3 = A_('N11');   // il repart (2 tronçons)
    const ZRJ = .35, tTurn = A_('Z3') - .15;
   // Wendigo : rôde accroupi (N4), approche dans le dos (N7)
-  const RWc = .8, VWc = .703 * RWc, hWc = .667 / RWc;                          // rôde : Walk lent, à-coups
-  const RWw = 1.25, VWw = .703 * RWw, hWw = .667 / RWw;
+  const RWc = 1.75, VWc = .703 * RWc, hWc = .667 / RWc;                          // rôde : Walk lent, à-coups
+  const RWw = 2.2, VWw = .703 * RWw, hWw = .667 / RWw;
   const tA0 = A_('N7') - .01, WP = 1.75, WA0 = WP + VWw * acoups(A_('M1b') - .25 - tA0, hWw) * 1.0;
-  const wIntro = t => acoups(Math.max(0, t), hWc);
+  // rôde : à chaque coupe il repart d'un peu plus loin (il va vite, sinon il sortirait du décor)
+  const rode = (t, t0, x0, coupes) => { const c = coupes.filter(x => x <= t).pop() ?? t0, u = acoups(Math.max(0, t - t0), hWc); return [x0 + VWc * (u - acoups(Math.max(0, c - t0), hWc)), u * RWc]; };
+  const CI = [0, A_('N1'), W_('N1', 'tous'), W_('N1', 'voix')], C4 = [A_('N4'), W_('N4', 'trois')];
 
   // séquences de clips (temps d'animation a = aT(t))
-  const seqZ = [[0, 'Idle_Loop'], [tW0, 'Walk_Loop'], [tW1, 'Idle_Loop'], [A_('N6'), 'Idle_Loop'], [A_('M1b') - .3, 'Idle_FoldArms_Loop'], [tTurn, 'Idle_Loop'],
-    [A_('Z3') + .9, 'Idle_Talking_Loop'], [B_('Z4'), 'Idle_Loop'], [W_('Z5', 'viens') + .2, 'Idle_Shield_Loop'],
+  const seqZ = [[0, 'Idle_Loop'], [tW0, 'Walk_Loop'], [tW1, 'Idle_Loop'], [A_('N6'), 'Idle_Loop'], [A_('M1b') - .3, 'Idle_FoldArms_Loop', 0, { v: 1.6 }], [tTurn, 'Idle_Loop'],
+    [A_('Z3') + .9, 'Idle_Talking_Loop', 0, { v: 1.6 }], [B_('Z4'), 'Idle_Loop'], [W_('Z5', 'viens') + .2, 'Idle_Shield_Loop'],
     [FTa + .2, 'Crouch_Idle_Loop'], [FTa + .6, 'Punch_Jab', .05], [FTa + 1.25, 'Idle_Shield_Loop'], [FTa + 1.95, 'Punch_Cross', .08],
-    [FTa + 2.6, 'Jump_Start', 0], [aI[2] - .42, 'Melee_Hook', .05], [aI[2] + .6, 'Jump_Land', .1], [aI[2] + 1.2, 'Idle_Loop'], [aT(tRun), 'Sprint_Loop'], [aT(tJ) - .34, 'Jump_Start', .1], [aT(tJ) + .5, 'Idle_Loop'], [A_('W3') + .4, 'Idle_No_Loop'], [A_('Z6'), 'Idle_Talking_Loop'], [B_('Z6'), 'Idle_Loop'],
+    [FTa + 2.6, 'Jump_Start', 0], [aI[2] - .42, 'Melee_Hook', .05], [aI[2] + .6, 'Jump_Land', .1], [aI[2] + 1.2, 'Idle_Loop'], [aT(tRun), 'Sprint_Loop'], [aT(tJ) - .34, 'Jump_Start', .1], [aT(tJ) + .5, 'Idle_Loop'], [A_('W3') + .4, 'Idle_No_Loop'], [A_('Z6'), 'Idle_Talking_Loop', 0, { v: 1.6 }], [B_('Z6'), 'Idle_Loop'],
     [tR0, 'Walk_Loop'], [tR1, 'Idle_Loop'], [tR2, 'Walk_Loop'], [tR3 - .01, 'Idle_Loop'],
-    [A_('N11'), 'Sitting_Idle_Loop'], [A_('M3') + .2, 'Consume', 0], [A_('M3') + 2.2, 'Sitting_Talking_Loop'], [A_('W4'), 'Sitting_Idle_Loop']];
-  const seqW = [[0, 'Walk_Loop'], [A_('N2'), 'Zombie_Idle_Loop'], [A_('N4'), 'Walk_Loop'], [A_('N5'), 'Zombie_Idle_Loop'], [tA0, 'Walk_Loop'], [A_('M1b') - .25, 'Zombie_Idle_Loop'],
-    [A_('W1') - .1, 'Zombie_Scratch', .1], [A_('W1') + 1.7, 'Zombie_Idle_Loop'], [A_('W2') - .1, 'Zombie_Scratch', 0], [B_('W2'), 'Zombie_Idle_Loop'],
+    [A_('N11'), 'Sitting_Idle_Loop', 0, { v: 1.6 }], [A_('M3') + .2, 'Consume', 0, { v: 1.6 }], [A_('M3') + 1.5, 'Sitting_Talking_Loop', 0, { v: 1.6 }], [A_('W4'), 'Sitting_Idle_Loop', 0, { v: 1.6 }]];
+  const seqW = [[0, 'Walk_Loop'], [A_('N2'), 'Zombie_Idle_Loop', 0, { v: 1.9 }], [A_('N4'), 'Walk_Loop'], [A_('N5'), 'Zombie_Idle_Loop', 0, { v: 1.9 }], [tA0, 'Walk_Loop'], [A_('M1b') - .25, 'Zombie_Idle_Loop', 0, { v: 1.9 }],
+    [A_('W1') - .1, 'Zombie_Scratch', .1, { v: 1.7 }], [A_('W1') + 1.2, 'Zombie_Idle_Loop', 0, { v: 1.9 }], [A_('W2') - .1, 'Zombie_Scratch', 0, { v: 1.7 }], [A_('W2') + 1.2, 'Zombie_Idle_Loop', 0, { v: 1.9 }],
     [FTa - .05, 'Sword_Dash', .1], [aI[0] - .06, 'Hit_Chest', 0], [FTa + 1.25, 'Sword_Regular_A', .1], [aI[1] - .05, 'Hit_Head', 0], [aI[1] + .55, 'Idle_Shield_Break', .2],
     [aI[2] - .03, 'Hit_Knockback', 0],
     [A_('N10') - .3, 'LayToIdle', 0],
-    [A_('N11'), 'Interact', 0, { boucle: true }], [A_('W4') - .15, 'Yes', 0], [A_('W4') + 1.3, 'Interact', 0, { boucle: true }]];
+    [A_('N11'), 'Interact', 0, { boucle: true, v: 1.7 }], [A_('W4') - .15, 'Yes', 0], [A_('W4') + 1.3, 'Interact', 0, { boucle: true, v: 1.7 }]];
 
   // écart mini entre les deux corps pendant l'échange de coups (calculé sur la peau : Q=calc=1, gardé dans ecart.json)
   let ECART = await fetch(ST + '/ecart.json').then(r => r.ok ? r.json() : null).catch(() => null), force0 = null;
@@ -96,7 +103,21 @@ export async function build({ canvas, timeline: TL }) {
   const tourne = (b, x, y = 0, z = 0) => { b.quaternion.multiply(q.setFromEuler(eu.set(x, y, z))); };
   const solM = () => 0;
   // tête qui « tique » : petits coups secs à intervalles irréguliers
-  const tic = t => { const n = Math.floor(t / .9), f = t / .9 - n, r = Math.sin(n * 12.9898) * 43758.5453 % 1, prev = Math.sin((n - 1) * 12.9898) * 43758.5453 % 1, k = cl(f / .07); return lerp(prev, r, k); };
+  const tic = t => { const n = Math.floor(t / .42), f = t / .42 - n, r = Math.sin(n * 12.9898) * 43758.5453 % 1, prev = Math.sin((n - 1) * 12.9898) * 43758.5453 % 1, k = cl(f / .16); return lerp(prev, r, k); };
+
+  // ---------------- expressions du visage de Zeyro : une toutes les ~0,5 s quand il parle ; COUP = coup de tête [avant, côté] de chacune
+  const COUP = { agace: [.22, .06], enerve: [.3, .05], cri: [-.3, .04], narquois: [-.14, .2], degout: [-.24, .14], soupir: [-.2, .04], blase: [.08, .08], content: [-.1, .1], neutre: [-.1, .04] };
+  const EX = [[0, 'blase'], [W_('N2', 'elle'), 'agace'], [W_('N2', 'mauvaise'), 'narquois'], [W_('N2', 'daronne'), 'degout'], [B_('N2'), 'blase'], [W_('N3', 'pourquoi'), 'agace'], [W_('N3', 'gps') - .1, 'degout'],
+    [A_('Z1'), 'agace'], [W_('Z1', 'dit'), 'neutre'], [W_('Z1', 'droit'), 'degout'], [W_('Z1', 'putain') - .05, 'soupir'], [W_('Z1', 'il') - .05, 'agace'], [W_('Z1', 'tout', 1), 'enerve'], [W_('Z1', 'la') - .02, 'degout'], [B_('Z1') + .1, 'blase'],
+    [A_('M1b'), 'neutre'], [A_('M1b') + .45, 'blase'], [W_('M1b', 'cheri'), 'degout'], [A_('Z2'), 'blase'], [W_('Z2', 'elle') - .05, 'agace'], [W_('Z2', 'jamais') - .05, 'enerve'], [W_('Z2', 'cheri'), 'degout'], [W_('Z2', 'frere') - .05, 'agace'],
+    [W_('Z2', 'elle', 1), 'blase'], [W_('Z2', "l'autre") - .1, 'narquois'], [A_('W1'), 'neutre'], [A_('W1') + .2, 'soupir'], [A_('W1') + .75, 'agace'], [A_('W1') + 1.3, 'degout'],
+    [A_('Z3'), 'enerve'], [W_('Z3', 'gros'), 'degout'], [W_('Z3', 'batard'), 'cri'], [W_('Z3', 'il') - .05, 'agace'], [W_('Z3', 'trois'), 'neutre'], [W_('Z3', 'et'), 'agace'], [W_('Z3', 'pue') - .05, 'degout'], [W_('Z3', 'mort'), 'enerve'],
+    [A_('Z4'), 'blase'], [W_('Z4', 'faim'), 'neutre'], [W_('Z4', 'moi') - .05, 'narquois'], [W_('Z4', 'et') - .05, 'agace'], [B_('Z4'), 'blase'], [A_('W2'), 'agace'], [A_('W2') + .7, 'degout'],
+    [A_('Z5'), 'enerve'], [W_('Z5', 'me'), 'narquois'], [W_('Z5', 'devorer') + .2, 'agace'], [W_('Z5', 'viens') - .05, 'cri'], [W_('Z5', 'j') - .02, 'enerve'], [W_('Z5', 'graille'), 'cri'], [W_('Z5', 'tasty') - .1, 'narquois'], [B_('Z5'), 'enerve'],
+    [FT + .1, 'agace'], [I[0] - .3, 'cri'], [I[0] + .35, 'narquois'], [FT + 1.45, 'enerve'], [I[1] - .35, 'cri'], [I[1] + .4, 'enerve'], [I[1] + .75, 'narquois'], [I[2] - .55, 'cri'], [I[2] + 1.0, 'enerve'], [tJ + .3, 'cri'], [tJ + .95, 'enerve'], [tCr - .1, 'cri'], [tCr + .35, 'blase'], [tCr + .85, 'narquois'],
+    [A_('Z6'), 'blase'], [W_('Z6', 'c'), 'agace'], [W_('Z6', 'diner') - .05, 'narquois'], [W_('Z6', 'sans') - .1, 'degout'], [W_('Z6', 'sauce'), 'narquois'], [B_('Z6') + .1, 'blase'], [A_('M2'), 'agace'], [A_('M2') + .3, 'soupir'], [A_('M2') + .9, 'blase'],
+    [A_('Z7'), 'agace'], [W_('Z7', 'essaye'), 'narquois'], [W_('Z7', 'sale'), 'enerve'], [W_('Z7', 'ma'), 'blase'], [W_('Z7', 'elle'), 'agace'], [W_('Z7', 'rentre'), 'enerve'], [W_('Z7', 'donne'), 'degout'], [W_('Z7', 'chambre'), 'agace'], [W_('Z7', 'chat') - .05, 'narquois'],
+    [A_('N11'), 'mache'], [A_('Z8'), 'agace'], [W_('Z8', 'pote'), 'degout'], [W_('Z8', 'c', 1), 'blase'], [W_('Z8', 'stagiaire') - .1, 'narquois'], [A_('W4'), 'content'], [A_('N12'), 'narquois']].sort((a, b) => a[0] - b[0]);
 
   function poser(t) {
     for (const p of [zey, wen]) p.root.rotation.set(0, 0, 0);
@@ -106,7 +127,7 @@ export async function build({ canvas, timeline: TL }) {
     let zx = 0, zz = ZP, zr = Math.PI, leve = 0, aZ = a;
     if (t < tW0) zz = Z0;
     else if (t < tW1) { zz = Z0 - VZ * (t - tW0); aZ = (t - tW0) * RZ + tW0; }
-    if (t >= tTurn) zr = lerp(Math.PI, 0, ease(k01(t, tTurn, tTurn + .5)));
+    if (t >= tTurn) zr = lerp(Math.PI, 0, ease(k01(t, tTurn, tTurn + .24)));
     if (t >= FT - .5 && t < A_('N10')) {                       // combat (temps d'animation)
       zx = -bump(a, FTa + .2, FTa + .75) * .14;                                  // esquive sous la griffe (rotation latérale)
       zz = ZP + ease(k01(a, FTa + .6, FTa + .85)) * .18 - bump(a, FTa + 1.3, FTa + 1.9) * .16 + ease(k01(a, FTa + 1.95, aI[1])) * .32
@@ -117,7 +138,7 @@ export async function build({ canvas, timeline: TL }) {
     }
     const zK = ZP + .92;                                                          // position après le combat
     if (t >= A_('N10')) { zz = zK; zr = 0; }
-    if (t >= tR0 - .45) zr = lerp(0, Math.PI, ease(k01(t, tR0 - .45, tR0)));
+    if (t >= tR0 - .22) zr = lerp(0, Math.PI, ease(k01(t, tR0 - .22, tR0)));
     if (t >= tR0) { const d = VZ * (Math.min(t, tR1) - tR0) + VZ * Math.max(0, Math.min(t, tR3) - tR2); zz = zK - d; aZ = t * RZ; }
     if (maison) { zx = MX - .55; zz = .62; zr = Math.PI; aZ = a; }
     zPos = [zx, zz, zr]; zey.place(zx, zz, zr); zey.update(1, {}); A.jouerSeq(zey, lib, seqZ.map(e => e), (t >= tW0 && t < tW1) || (t >= tR0 && t < tR3) ? t : a);
@@ -127,25 +148,27 @@ export async function build({ canvas, timeline: TL }) {
     if (maison) zey.root.position.y = 0;
     // ---------- émotions du corps
     const B = zey.bones;
-    for (const s of SOUPIRS) { const k = bump(t, s - .1, s + 1.2); if (k > 0) { tourne(B.head, .3 * k, 0, 0); tourne(B.chest, .1 * k, 0, 0); tourne(B.armL, 0, 0, .12 * k); tourne(B.armR, 0, 0, -.12 * k); } }
-    if (t > A_('Z1') && t < B_('Z1')) tourne(B.head, -.05, Math.sin((t - A_('Z1')) * 2.6) * .45, 0);           // il cherche « le tout droit »
+    for (const s of SOUPIRS) { const k = bump(t, s - .06, s + .6); if (k > 0) { tourne(B.head, .3 * k, 0, 0); tourne(B.chest, .1 * k, 0, 0); tourne(B.armL, 0, 0, .12 * k); tourne(B.armR, 0, 0, -.12 * k); } }
+    if (t > A_('Z1') && t < B_('Z1')) tourne(B.head, -.05, Math.sign(Math.sin((t - A_('Z1')) * 6)) * Math.pow(Math.abs(Math.sin((t - A_('Z1')) * 6)), .35) * .4, 0);           // il cherche « le tout droit »
     if (t > A_('M1b') && t < B_('Z2')) tourne(B.head, 0, .28, .08);                                              // il ne se retourne pas
     if (t > tTurn + .5 && t < A_('Z3') + 1.6) tourne(B.head, -.38, 0, 0);                                         // il lève les yeux vers le monstre
     if (t > A_('W2') && t < B_('W2')) tourne(B.head, -.2, 0, 0);
-    for (const c of [W_('Z5', 'toi') + .05, W_('Z5', 'toi') + .6]) { const k = bump(t, c, c + .4); if (k > 0) tourne(B.head, 0, 0, (c > W_('Z5', 'toi') + .3 ? -1 : 1) * .45 * k); }   // craque la nuque
+    for (const c of [W_('Z5', 'toi') + .05, W_('Z5', 'toi') + .36]) { const k = bump(t, c, c + .24); if (k > 0) tourne(B.head, 0, 0, (c > W_('Z5', 'toi') + .3 ? -1 : 1) * .45 * k); }   // craque la nuque
     if (t > FT - .5 && t < FE) {                                                  // combat : esquives du buste
       const k1 = bump(a, FTa + .2, FTa + .75); tourne(B.chest, .35 * k1, 0, .3 * k1); tourne(B.head, .1 * k1, 0, .2 * k1);
       const k3 = bump(a, aI[2] - .35, aI[2] + .45); tourne(B.spine, -.15 * k3, 0, 0); tourne(B.chest, -.3 * k3, 0, 0); tourne(B.head, -.35 * k3, 0, 0);   // uppercut : il se cambre, regard vers le haut
       const k2 = bump(a, FTa + 1.3, FTa + 1.9); tourne(B.chest, -.42 * k2, 0, 0); tourne(B.head, -.25 * k2, 0, 0);
     }
+    // chaque changement d'humeur donne un petit coup de tête sec
+    if (t < FT - .1 || t > FE) { let n = 0; while (n + 1 < EX.length && t >= EX[n + 1][0]) n++; const x = t - EX[n][0], w = n ? Math.exp(-x * 11) * Math.sin(Math.min(x * 26, 9.42)) : 0, [px, pz] = COUP[EX[n][1]] || [.1, .05]; if (Math.abs(w) > .003) { tourne(B.head, px * w, 0, pz * w * (n % 2 ? 1 : -1)); tourne(B.chest, px * w * .3, 0, 0); } }
     if (t > W_('Z8', 'c', 1) && t < B_('Z8')) tourne(B.head, -.05, -.25, 0);
 
     // ================= WENDIGO
     let wx = -2.2, wz = -4.7, wr = Math.PI / 2, aW = a, wl = 0;
-    if (t < A_('N2')) { const u = wIntro(t); wx = -3.2 + VWc * u; aW = u * RWc; }
-    else if (t < A_('N4')) { wx = -3.2 + VWc * wIntro(A_('N2')); }
-    else if (t < A_('N5')) { const u = acoups(t - A_('N4'), hWc); wx = -4.3 + VWc * u; wz = -4.4; aW = u * RWc; }
-    else if (t < tA0) { wx = -4.3 + VWc * acoups(A_('N5') - A_('N4'), hWc); wz = -4.4; wr = Math.PI / 2 - (t > A_('N5') ? .9 * ease(k01(t, A_('N5'), A_('N5') + .6)) : 0); }
+    if (t < A_('N2')) [wx, aW] = rode(t, 0, -3.2, CI);
+    else if (t < A_('N4')) [wx] = rode(A_('N2'), 0, -3.2, CI);
+    else if (t < A_('N5')) { [wx, aW] = rode(t, A_('N4'), -4.3, C4); wz = -4.4; }
+    else if (t < tA0) { [wx] = rode(A_('N5'), A_('N4'), -4.3, C4); wz = -4.4; wr = Math.PI / 2 - (t > A_('N5') ? .9 * ease(k01(t, A_('N5'), A_('N5') + .22)) : 0); }
     if (t >= tA0) { const u = acoups(Math.max(0, Math.min(t, A_('M1b') - .25) - tA0), hWw); wx = lerp(.9, .12, cl(u / (A_('M1b') - .25 - tA0))); wz = WA0 - VWw * u; wr = Math.PI; aW = u * RWw;
       if (t < A_('M1b') - .25) { /* marche */ } else aW = a; }
     if (t >= A_('M1b') - .25) { wx = .12; wz = WP; }
@@ -158,7 +181,7 @@ export async function build({ canvas, timeline: TL }) {
     if (maison) { wx = MX + 2.0; wz = .5; wr = 0; aW = a; }
     wPos = [wx, wz, wr]; wen.place(wx, wz, wr); wen.update(1, {});
     let aw2 = aW; if (t > A_('N8') && t < B_('N8')) aw2 = A_('N8');                // il se fige (incrédule)
-    if (t >= A_('N10') - .3 && !maison) { const x = t - A_('N10') + .3, m = .36 * lib.duree('LayToIdle'); aw2 = A_('N10') - .3 + m * (1 - Math.exp(-x * 1.6 / m)) + .04 * Math.sin(t * 2.2) * cl(x - 1); }   // il se redresse et reste à genoux
+    if (t >= A_('N10') - .3 && !maison) { const x = t - A_('N10') + .3, m = .36 * lib.duree('LayToIdle'); aw2 = A_('N10') - .3 + m * (1 - Math.exp(-x * 4 / m)) + .04 * Math.sin(t * 6) * cl(x - 1); }   // il se redresse et reste à genoux
     if (t < A_('N2') || (t >= A_('N4') && t < A_('N5')) || (t >= tA0 && t < A_('M1b') - .25)) {
       A.jouer(wen, lib, 'Walk_Loop', aW);
     } else A.jouerSeq(wen, lib, seqW, aw2);
@@ -168,13 +191,14 @@ export async function build({ canvas, timeline: TL }) {
     // démarche creepy : buste voûté, tête penchée qui tique
     const marche = t < A_('N2') || (t >= A_('N4') && t < A_('N5')) || (t >= tA0 && t < A_('M1b') - .25);
     if (marche) { tourne(WB.spine, .18, 0, 0); tourne(WB.chest, .32, 0, 0); tourne(WB.head, .15 + tic(t * 1.3) * .2, (tic(t + 3) - .5) * .5, .35 + (tic(t * 1.7 + 7) - .5) * .5); }
-    if (t > A_('N5') && t < tA0) tourne(WB.head, .05, -.4 * ease(k01(t, A_('N5'), A_('N5') + .5)), .45);          // il tourne la tête vers nous
-    if (t > A_('M1b') - .25 && t < A_('W1') - .1) { const k = ease(k01(t, A_('M1b') - .25, A_('M1b') + .5)); tourne(WB.chest, .5 * k, 0, 0); tourne(WB.head, .35 * k, -.2 * k, .25 * k); }   // penché sur l'épaule de Zeyro
-    if (t > A_('N8') && t < B_('N8')) tourne(WB.head, 0, 0, .55 * ease(k01(t, A_('N8'), A_('N8') + 1.4)));      // tête penchée, incrédule (comme un chien)
+    if (t > A_('N5') && t < tA0) tourne(WB.head, .05, -.4 * ease(k01(t, A_('N5'), A_('N5') + .18)), .45);          // il tourne la tête vers nous
+    if (t > A_('M1b') - .25 && t < A_('W1') - .1) { const k = ease(k01(t, A_('M1b') - .25, A_('M1b') + .05)); tourne(WB.chest, .5 * k, 0, 0); tourne(WB.head, .35 * k, -.2 * k, .25 * k); }   // penché sur l'épaule de Zeyro
+    if (t > A_('N8') && t < B_('N8')) tourne(WB.head, 0, 0, .3 * ease(k01(t, A_('N8') + .15, A_('N8') + .25)) + .3 * ease(k01(t, A_('N8') + .9, A_('N8') + 1.0)) - .5 * ease(k01(t, A_('N8') + 1.6, A_('N8') + 1.72)));      // tête penchée, incrédule (comme un chien)
     if (t > A_('W2') && t < B_('W2')) { const k = bump(t, A_('W2') - .1, B_('W2') + .2); tourne(WB.chest, .55 * k, 0, 0); tourne(WB.head, .3 * k, 0, 0); }   // il plonge le crâne vers lui
-    if (t > A_('W3') - .3 && t < A_('N10')) tourne(WB.head, 0, Math.sin(t * 3.1) * .3, Math.sin(t * 2.3) * .2);   // sonné
+    if (t > A_('W3') - .3 && t < A_('N10')) tourne(WB.head, 0, Math.sin(t * 7) * .3, Math.sin(t * 5.3) * .2);   // sonné
     if (t > A_('M2') && t < B_('M2')) tourne(WB.head, -.2, 0, .3);
     if (maison && t > A_('W4') - .2 && t < A_('W4') + 1.5) tourne(WB.head, .15, -.5, 0);
+    if (!marche && !maison && ((t > A_('N5') && t < A_('N8')) || (t > B_('N8') && t < FT - .1) || (t > A_('M2') && t < tR3))) { tourne(WB.head, (tic(t + 2) - .5) * .12, (tic(t * 1.2 + 5) - .5) * .25, (tic(t * .9 + 9) - .5) * .28); tourne(WB.handL, 0, 0, Math.sin(t * 31) * .1); tourne(WB.handR, 0, 0, Math.sin(t * 27) * .1); }   // il ne tient pas en place
     const lueur = t < A_('W3') || maison ? 1 : .35; yeuxW.forEach(s => { s.material.opacity = lueur * (t > A_('W1') && t < B_('W1') ? 1.6 : 1); s.scale.setScalar(t > A_('W1') && t < B_('W1') ? .055 : .034); });
     if (t > FT && t < I[2] + 1.55) frappes(a);
     poseBlob(blobZ, zey, .75, sol); poseBlob(blobW, wen, 1.35, sol);
@@ -213,14 +237,6 @@ export async function build({ canvas, timeline: TL }) {
   if (new URLSearchParams(location.search).get('sauts')) { const L = [], q1 = new THREE.Vector3(); for (let f = 0; f < TL.duration * 30; f++) { const tt = f / 30; poser(tt); [['Z', zey], ['W', wen]].forEach(([n, p]) => ['hips', 'head', 'handL', 'handR', 'footL', 'footR'].forEach(b => { p.bones[b].getWorldPosition(q1); const k = n + b, o = L[k]; const d = o ? o.distanceTo(q1) : 0; if (d > (/hand|foot/.test(b) ? .42 : .2)) console.log('DBG saut', tt.toFixed(2), 'FT+' + (tt - FT).toFixed(2), k, d.toFixed(2)); L[k] = q1.clone(); })); } }
   if (new URLSearchParams(location.search).get('collide')) for (let tt = FT; tt < FE; tt += .15) { poser(tt); const a = J.penetration(zey, wen, { pas: 3, seuil: .025 }), b = J.penetration(wen, zey, { pas: 3, seuil: .025 }); console.log('DBG pen', (tt - FT).toFixed(2), J.txtPen(a), '|', J.txtPen(b)); }
 
-  // ---------------- expressions du visage de Zeyro (temps réels)
-  const EX = [[0, 'blase'], [W_('N2', 'mauvaise'), 'narquois'], [B_('N2'), 'blase'], [W_('N3', 'pourquoi'), 'agace'], [A_('Z1'), 'agace'],
-    [W_('Z1', 'putain') - .05, 'soupir'], [W_('Z1', 'il') + .1, 'agace'], [B_('Z1'), 'blase'], [A_('M1b'), 'blase'], [W_('Z2', 'frere') - .1, 'agace'],
-    [W_('Z2', "l'autre") - .1, 'narquois'], [A_('W1'), 'soupir'], [A_('W1') + 1.1, 'agace'], [A_('Z3'), 'agace'], [W_('Z3', 'gros'), 'degout'], [W_('Z3', 'il') - .05, 'agace'], [W_('Z3', 'pue'), 'degout'],
-    [A_('Z4'), 'blase'], [W_('Z4', 'moi'), 'narquois'], [W_('Z4', 'et'), 'blase'], [A_('W2'), 'agace'], [A_('Z5'), 'enerve'], [W_('Z5', 'viens') + .3, 'agace'], [W_('Z5', 'tasty') - .2, 'narquois'], [B_('Z5'), 'enerve'],
-    [FT + .1, 'agace'], [I[0] - .3, 'cri'], [I[0] + .35, 'enerve'], [I[1] - .35, 'cri'], [I[1] + .35, 'enerve'], [I[2] - .8, 'cri'], [I[2] + 1.4, 'enerve'], [tJ + .3, 'cri'], [tJ + .95, 'enerve'], [tCr + .3, 'blase'], [tCr + 1.0, 'narquois'],
-    [A_('Z6'), 'blase'], [W_('Z6', 'sans') - .1, 'narquois'], [B_('Z6'), 'blase'], [A_('M2'), 'soupir'], [A_('M2') + 1.2, 'blase'], [A_('Z7'), 'agace'], [W_('Z7', 'ma'), 'blase'], [W_('Z7', 'chambre'), 'narquois'],
-    [A_('N11'), 'mache'], [A_('Z8'), 'mache'], [W_('Z8', 'stagiaire') - .1, 'narquois'], [A_('W4'), 'content'], [A_('N12'), 'narquois']];
   const ZCLIPS = Object.keys(CL).filter(c => c[0] === 'Z');
   const parleZ = t => ZCLIPS.some(c => t >= A_(c) - .03 && t <= B_(c) + .05) ? cl(ENV(t) * 1.4) : 0;
   const regard = t => (t > A_('M1b') && t < B_('Z2')) ? [-.75, 0] : (t > tTurn + .5 && t < A_('Z3') + 1.6) ? [0, -.9] : (t > A_('W2') && t < B_('W2')) ? [0, -.5] : (t > A_('Z7') && t < W_('Z7', 'ma')) ? [.7, .1] : [0, 0];
@@ -241,7 +257,7 @@ export async function build({ canvas, timeline: TL }) {
     zey.bones.head.scale.setScalar(1);
     poser(t);
     const a = aT(t), maison = t >= A_('N11'); lieu(maison ? 'maison' : 'foret');
-    vis.draw(t, { seq: EX, parle: parleZ(t), look: regard(t) });
+    vis.draw(t, { vif: true, seq: EX, parle: parleZ(t), look: regard(t) });
     const zh = zey.bones.head.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, .17, 0));     // visage de Zeyro
     const zc = zey.bones.chest.getWorldPosition(new THREE.Vector3());
     const wh = wen.bones.head.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, .15, 0));     // crâne du Wendigo
@@ -254,7 +270,7 @@ export async function build({ canvas, timeline: TL }) {
     F.follow(maison ? 0 : zPos[0], maison ? 0 : zPos[1]);
     // buée
     buees.forEach(s => { s.material.opacity = 0; });
-    if (!maison) for (const s0 of SOUPIRS) { const k = (t - s0) / 1.4; if (k < 0 || k > 1) continue; buees.forEach((s, i) => { const kk = k - i * .035; if (kk < 0) return; const p = zh.clone().add(new THREE.Vector3(0, -.11, 0)).addScaledVector(fr, .14 + kk * .45); p.y -= kk * .05; p.x += Math.sin(i * 2.1) * kk * .08; s.position.copy(p); s.scale.setScalar(.05 + kk * .22); s.material.opacity = .45 * (1 - kk) * Math.min(1, kk * 8); }); }
+    if (!maison) for (const s0 of SOUPIRS) { const k = (t - s0) / .8; if (k < 0 || k > 1) continue; buees.forEach((s, i) => { const kk = k - i * .035; if (kk < 0) return; const p = zh.clone().add(new THREE.Vector3(0, -.11, 0)).addScaledVector(fr, .14 + kk * .45); p.y -= kk * .05; p.x += Math.sin(i * 2.1) * kk * .08; s.position.copy(p); s.scale.setScalar(.05 + kk * .22); s.material.opacity = .45 * (1 - kk) * Math.min(1, kk * 8); }); }
     // secousses
     let shake = 0;
     for (const i of I) { const d = t - i; if (d > 0 && d < .45) shake = Math.max(shake, .045 * (1 - d / .45)); }
@@ -400,5 +416,5 @@ export async function build({ canvas, timeline: TL }) {
     if (!titre && !carte) g += subtitlesComedy(t, chunks, 'bottom');
     return g;
   }
-  return { duration: DUR, render, hud };
+  return { duration: DREEL, render: t => render(T2V(t)), hud: t => hud(T2V(t)) };
 }
