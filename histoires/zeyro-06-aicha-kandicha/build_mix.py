@@ -35,7 +35,7 @@ for a, b in ((A('N2'), A('N3') + 1.5), (A('N5'), A('A1'))):                  # b
     x = a
     while x < b: add(mus, x, dum(), .5); add(mus, x + .36, tek(), .22, .3); add(mus, x + .54, tek(), .16, -.3); add(mus, x + .72, dum(.7), .4); add(mus, x + 1.08, tek(), .22, .2); x += 1.44
 for c in ('G1', 'N2', 'N4', 'N5'): d = .32; add(sfx, A(c) - .3, band(d, 400, 5000) * np.linspace(0, 1, int(d * SR)) ** 3, .28)
-tc = W('G1', 'cours'); add(sfx, tc - .04, rev(dum(1.3), 1.6, .4), .9); ts = W('N3', 'sabots') - .04; add(sfx, ts + .1, rev(dum(1.6), 2.2, .5), 1.0); add(sfx, ts + .1, plouf(), .6); k = tt(.08); add(sfx, ts + .1, band(.08, 700, 3500) * np.exp(-k * 70), .8)
+tc = W('G1', 'cours'); add(sfx, tc + .3, rev(dum(1.0), 1.6, .4), .55); ts = W('N3', 'sabots') - .04; add(sfx, ts + .1, rev(dum(1.6), 2.2, .5), 1.0); add(sfx, ts + .1, plouf(), .6); k = tt(.08); add(sfx, ts + .1, band(.08, 700, 3500) * np.exp(-k * 70), .8)
 for d in (.4, 1.2, 1.9, 2.5): add(sfx, A('N4') + d, plouf(.35, 200, 1200), .22, -.4)
 st = A('A1') + .25; x = st - .34
 while x > A('N5') - .1: add(sfx, x, band(.13, 500, 3800) * np.exp(-tt(.13) * 28), .24); x -= .36
@@ -44,7 +44,7 @@ with wave.open(f'{B}/voice.wav') as f: v = np.frombuffer(f.readframes(f.getnfram
 v = np.concatenate([v, np.zeros(N)])[:N]; V = np.stack([v, v], 1)
 def effet(c, wet):
     i0, i1 = int(A(c) * SR), int((F(c) + .05) * SR); s = v[i0:i1].copy(); V[i0:i1] = 0; y = rev(s, 2.6, wet); n = min(len(y), N - i0); V[i0:i0 + n, 0] += y[:n]; r = np.concatenate([np.zeros(700), y])[:n]; V[i0:i0 + n, 1] += r
-effet('A1', .5); effet('G1', .16)
+effet('A1', .5); effet('G1', .06)
 e = np.convolve(np.abs(v), np.ones(2205) / 2205, 'same'); pa = np.convolve(np.clip(e / .04, 0, 1), np.ones(9000) / 9000, 'same').clip(0, 1); mix = V + mus * (.62 * (1 - .55 * pa))[:, None] + sfx * (.6 * (1 - .35 * pa))[:, None]
 mix[-13000:] *= np.linspace(1, 0, 13000)[:, None]; mix = np.tanh(mix / np.abs(V).max() * .95) * .93
 with wave.open(f'{B}/mix.wav', 'wb') as f: f.setnchannels(2); f.setsampwidth(2); f.setframerate(SR); f.writeframes((mix * 32767).astype(np.int16).tobytes())
