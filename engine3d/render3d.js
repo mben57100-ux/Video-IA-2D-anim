@@ -17,9 +17,9 @@ server.listen(0, '127.0.0.1', async () => {
   const port = server.address().port, browser = await chromium.launch({ args: ARGS });
   fs.mkdirSync(path.join(storyDir, 'build'), { recursive: true });
   if (mode === 'clip') {      // extrait basse déf. pour vérifier le mouvement : clip a,b -> build/clip.mp4
-    const [a, b] = (process.argv[4] || '0,2').split(',').map(Number), page = await openPage(browser, port), seg = path.join(storyDir, 'build', 'clip.mp4');
-    const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-', '-vf', 'scale=540:960', '-c:v', 'libx264', '-crf', '24', '-pix_fmt', 'yuv420p', seg]);
-    for (let f = Math.round(a * FPS); f < Math.round(b * FPS); f++) { await page.evaluate(t => window.renderAt(t), f / FPS); const buf = await page.screenshot({ type: 'jpeg', quality: 80 }); if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r)); }
+    const [a, b] = (process.argv[4] || '0,2').split(',').map(Number), page = await openPage(browser, port), seg = path.join(storyDir, 'build', process.env.OUT || 'clip.mp4'), HQ = process.env.HQ;   // HQ=1 : pleine définition, pour remplacer un passage du rendu final
+    const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-', '-vf', HQ ? 'null' : 'scale=540:960', '-c:v', 'libx264', '-crf', HQ ? '14' : '24', '-pix_fmt', 'yuv420p', seg]);
+    for (let f = Math.round(a * FPS); f < Math.round(b * FPS); f++) { await page.evaluate(t => window.renderAt(t), f / FPS); const buf = await page.screenshot({ type: 'jpeg', quality: HQ ? 95 : 80 }); if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r)); }
     ff.stdin.end(); await new Promise(r => ff.on('close', r)); console.log('clip ok');
   } else if (mode === 'preview') {
     const page = await openPage(browser, port), out = path.join(storyDir, 'build', 'preview'); fs.mkdirSync(out, { recursive: true });

@@ -33,6 +33,8 @@ Moteur : `engine3d/` (kit 3D + HUD) — voir aussi le skill `serie-3d-interactiv
 Règles d'écriture : narrateur 3e personne, présent ou passé simple de conte (« se mit à le suivre »), phrases courtes ; le héros parle peu, phrases plates ; le monstre parle en MAJUSCULES quand il crie ; un running gag par épisode (la musique coupée 3 fois, le chapeau). Variante **sans texte** (épisode Kuchisake-onna) : tout passe par l'image, les mimiques, les onomatopées et le timing.
 
 ### UNE SEULE RÈGLE (demandé par l'utilisateur après l'ép. 5, resté à 300 vues) — prioritaire sur le tableau
+
+- Juste après la règle : expliquer aux internautes QUI est la légende en 2–3 phrases (nom, ce qu'on voit, le détail qui tue, ce qu'elle fait aux gens). La règle revient inversée en chute, redite par la grand-mère.
 - **Jamais** de liste « Règle numéro 1, 2, 3 », de cartons de règles ni d'explication de la légende. Une phrase du narrateur suffit :
   **« Les grands-mères apprennent qu'une seule règle aux enfants : [la règle en moins de 8 mots]. »** (garder sa tournure orale, sans « n' »).
 - Le narrateur dit « Les grands-mères apprennent qu'une seule règle aux enfants », puis **la règle elle-même est dite par une vraie voix de grand-mère** (demandé par l'utilisateur), jamais par le narrateur. Essais : `histoires/zeyro-06-aicha-kandicha/essai_voix/`.
