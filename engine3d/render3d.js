@@ -31,14 +31,14 @@ server.listen(0, '127.0.0.1', async () => {
     await Promise.all([...Array(workers).keys()].map(async k => {
       const a = k * per, b = Math.min(N, a + per), seg = path.join(storyDir, 'build', `seg3d${k}.mp4`); segs[k] = seg;
       const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-pix_fmt', 'yuv420p', seg]);
-      const page = await openPage(browser, port);
+      const nav = await chromium.launch({ args: ARGS }), page = await openPage(nav, port);   // un navigateur par processus : sinon tous partagent le même fil de rendu
       for (let f = a; f < b; f++) {
         await page.evaluate(t => window.renderAt(t), f / FPS);
         const buf = await page.screenshot({ type: 'jpeg', quality: 92, timeout: 240000 });
         if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r));
         if (k === 0 && f % 60 === 0) console.log(`frame ${f}/${b} ${((Date.now() - t0) / 1000).toFixed(0)}s`);
       }
-      ff.stdin.end(); await new Promise(r => ff.on('close', r));
+      ff.stdin.end(); await new Promise(r => ff.on('close', r)); await nav.close();
     }));
     fs.writeFileSync(path.join(storyDir, 'build', 'segs3d.txt'), segs.map(s => `file '${s}'`).join('\n'));
     execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', path.join(storyDir, 'build', 'segs3d.txt'), '-c', 'copy', path.join(storyDir, 'build', 'video_noaudio.mp4')]);
