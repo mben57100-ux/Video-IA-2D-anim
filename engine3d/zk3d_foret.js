@@ -62,7 +62,7 @@ function buissonGeo(v) { seed(800 + v); const parts = []; for (let i = 0; i < 5;
   return peindre(mergeGeometries(parts), ['#123334', '#24564f'], { neigeSeuil: .25 }); }
 
 // ---- coucher de soleil (inspiré des Rocheuses en hiver : horizon orange, alpenglow rose, nuit étoilée au zénith)
-function crepCiel(g, w, h) {
+export function crepCiel(g, w, h) {
   const gr = g.createLinearGradient(0, 0, 0, h);
   [[0, '#0a0820'], [.2, '#1d1440'], [.32, '#3c2160'], [.4, '#7a3468'], [.45, '#c94f56'], [.48, '#f2803c'], [.5, '#ffb35a'], [.515, '#ffd27e'], [.53, '#e8864a'], [.6, '#5a2c48'], [1, '#1c1226']].forEach(([k, c]) => gr.addColorStop(k, c));
   g.fillStyle = gr; g.fillRect(0, 0, w, h);
@@ -72,7 +72,7 @@ function crepCiel(g, w, h) {
     const c1 = k > .6 ? [255, 170, 110] : k > .3 ? [235, 110, 120] : [140, 70, 130]; g.fillStyle = `rgba(${c1},${.35 + rnd() * .35})`;
     g.beginPath(); g.ellipse(x, y, L, hh, 0, 0, 7); g.fill(); g.fillStyle = `rgba(255,220,170,${.25 * k})`; g.beginPath(); g.ellipse(x, y + hh * .5, L * .8, hh * .35, 0, 0, 7); g.fill(); }
 }
-function crepSoleil(S) {
+export function crepSoleil(S) {
   const sp = new THREE.Vector3(-35, 7, -230);
   const disc = new THREE.Mesh(new THREE.CircleGeometry(9, 48), new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffe2a0').multiplyScalar(2.2), toneMapped: false, fog: false })); disc.position.copy(sp); disc.lookAt(0, 2, 0); S.add(disc);
   for (const [r, o, c] of [[60, .55, '#ffb060'], [150, .35, '#ff7a40'], [320, .22, '#d0506a']]) { const h = new THREE.Sprite(new THREE.SpriteMaterial({ map: dot(128, .05), color: c, transparent: true, opacity: o, depthWrite: false, fog: false, blending: THREE.AdditiveBlending })); h.scale.set(r, r * .7, 1); h.position.copy(sp).multiplyScalar(.97); S.add(h); }
