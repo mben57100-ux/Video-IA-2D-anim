@@ -2,7 +2,7 @@
 //  TÊTE 6 : tête ronde, grands yeux ovales cernés de noir, sourcils épais, coiffure en grandes mèches. Tout par le code (pas de GLB).
 //  const T = tete6(P) ; T.g = groupe (origine = cou) ; T.draw(t, { seq, parle, look, vif })
 // =====================================================================
-import { THREE } from './zk3d.js'; import { etat } from './zk3d_visage.js'; import { V, cl, mel, dx } from './zk3d_peint.js';
+import { THREE } from './zk3d.js'; import { etat } from './zk3d_visage.js'; import { V, cl, mel, dx, Tube } from './zk3d_peint.js';
 const RAD = Math.PI / 180, RX = .136, RY = .138, RZ = .129, C = V(0, .125, .004);
 const dir = (az, el) => V(Math.sin(az * RAD) * Math.cos(el * RAD), Math.sin(el * RAD), Math.cos(az * RAD) * Math.cos(el * RAD));
 const crane = d => { const q = 2.04, r = Math.pow(Math.pow(Math.abs(d.x) / RX, q) + Math.pow(Math.abs(d.y) / RY, q) + Math.pow(Math.abs(d.z) / RZ, q), -1 / q); return r * (1 - .045 * dx((-d.y - .35) / .6) * (1 - dx((-d.y - .85) / .15))); };
@@ -31,7 +31,9 @@ export function tete6(P, o = {}) {
   // calotte : racine des cheveux qui suit la frange puis descend derrière les oreilles
   const bord = az => { const a = Math.abs(az - 8); return a < 40 ? 39 - a * .10 : a < 100 ? 35 - (a - 40) * .62 : Math.max(-40, -6 - (a - 100) * .8); };
   P.mesh(surface((u, v) => { const az = u * 360 - 180, e0 = bord(az), el = mel(e0, 89.9, v), d = mel(1.012, 1.085, dx(v * 4)); return pt(az, el, d); }, 120, 40), chev, g, { trait: ep }); for (const m of MECHES) P.mesh(meche(...m), chev, g, { trait: ep, ombre: !m[3].pic });
-  return { g, tex, C, draw(t, v = {}) { const e = etat(t, v), lk = v.look || [0, 0], op = Math.max(e.open, v.parle || 0); c.fillStyle = PEAU; c.fillRect(0, 0, N, N); c.lineCap = c.lineJoin = 'round'; const NO = '#0b0a14';
+  // bandeau tissé noué sur le côté, deux pans qui flottent
+  let pans = []; if (o.bandeau) { const m = P.mat({ map: o.bandeau(), tex: .05, uvBr: 1, rim: .6, side: THREE.DoubleSide, omb: '#e8dcff' }), ce = az => 9 + 30 * (Math.cos(az * RAD) + 1) / 2, NU = 140, NV = 8, pb = (az, v) => { const e = (v - .5) * 2; return pt(az, ce(az) + e * 6.2, 1.165 - .035 * e * e); }, geo = surface((u, v) => pb(u * 360 - 180, v), NU, NV), uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * 3); m.map.wrapS = THREE.RepeatWrapping; P.mesh(geo, m, g, { trait: ep }); const K = pb(104, .5); P.mesh(new THREE.SphereGeometry(1, 22, 16), m, g, { trait: ep, pos: K.toArray(), ech: [.014, .019, .017] }); pans = [0, 1].map(i => { const q = new Tube(18, 24), x = P.mesh(q.g, m, g, { trait: ep }); x.frustumCulled = false; x.children[0].frustumCulled = false; return [q, K, i]; }); }
+  return { g, tex, C, draw(t, v = {}) { for (const [q, K, i] of pans) { const w = k => .010 * k * Math.sin(t * 2.6 + i * 1.4 - k * .9); q.set([K, K.clone().add(V(.022 + i * .006, -.012 - i * .012, -.008)), K.clone().add(V(.036 + i * .012 + w(1), -.055 - i * .010, -.016)), K.clone().add(V(.040 + i * .020 + w(2), -.115 - i * .016, -.020))], [[0, .006], [.3, .013], [.97, .019], [1, .016]], { plat: .16, ref: V(0, 0, 1) }); } const e = etat(t, v), lk = v.look || [0, 0], op = Math.max(e.open, v.parle || 0); c.fillStyle = PEAU; c.fillRect(0, 0, N, N); c.lineCap = c.lineJoin = 'round'; const NO = '#0b0a14';
       // joues légèrement rosées
       for (const s of [-1, 1]) { const q = c.createRadialGradient(px(s * .082), py(-.040), 0, px(s * .082), py(-.040), .034 * k); q.addColorStop(0, 'rgba(232,120,92,.09)'); q.addColorStop(1, 'rgba(232,120,92,0)'); c.fillStyle = q; c.fillRect(0, 0, N, N); }
       for (const s of [-1, 1]) { const X = s * .054, Y = -.010, a = .0385, b = .0375, lid = cl(e.lid * .92), haut = mel(b, -b * .80, lid), inc = e.tilt * .012, li = x => Y + haut + s * inc * -(x - X) / a * -1 * 1; 
