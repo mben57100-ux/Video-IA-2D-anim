@@ -23,6 +23,17 @@ export const PRESETS = {
 };
 function melange(a, b, k) { const o = {}; for (const key in a) o[key] = lerp(a[key], b[key] ?? a[key], k); return o; }
 
+// état du visage (mélange des expressions + clignements) à l'instant t ; partagé avec zk3d_zeyro4.js
+export function etat(t, { seq = [[0, 'blase']], fondu = .2, ferme = null, vif = false, decal = 0 } = {}) {
+      let i = 0; while (i + 1 < seq.length && t >= seq[i + 1][0]) i++;
+      let e = PRESETS[seq[i][1]] || PRESETS.blase;
+      if (i > 0 && vif) { const x = t - seq[i][0], k = x < .07 ? x / .07 * 1.35 : 1 + .35 * Math.exp(-(x - .07) * 16); e = melange(PRESETS[seq[i - 1][1]] || PRESETS.blase, e, k); for (const c of ['lid', 'open', 'plisse', 'teeth', 'rond']) e[c] = cl(e[c]); }   // l'expression claque, dépasse un peu puis se pose
+      else if (i > 0) { const k = cl((t - seq[i][0]) / fondu); e = melange(PRESETS[seq[i - 1][1]] || PRESETS.blase, e, k * k * (3 - 2 * k)); }
+      e = Object.assign({}, e);
+      const ph = (t + (decal || 0)) % (vif ? 2.3 : 3.9); if (ph < .14) e.lid = Math.max(e.lid, 1 - Math.abs(ph - .07) / .07 * .15 + .1);   // clignement
+      if (ferme != null) e.lid = Math.max(e.lid, ferme);
+      return e;
+}
 export function visage(perso, rep = REP_ZEYRO, o = {}) {
   let this_coque = null; const R0 = o.neck ?? .15;
   const mesh = perso.mesh, geo = mesh.geometry, mat = mesh.material;
@@ -164,13 +175,7 @@ export function visage(perso, rep = REP_ZEYRO, o = {}) {
   return {
     peau, tex,
     draw(t, { seq = [[0, 'blase']], parle = 0, look = [0, 0], fondu = .2, joues = 0, ferme = null, vif = false } = {}) {
-      let i = 0; while (i + 1 < seq.length && t >= seq[i + 1][0]) i++;
-      let e = PRESETS[seq[i][1]] || PRESETS.blase;
-      if (i > 0 && vif) { const x = t - seq[i][0], k = x < .07 ? x / .07 * 1.35 : 1 + .35 * Math.exp(-(x - .07) * 16); e = melange(PRESETS[seq[i - 1][1]] || PRESETS.blase, e, k); for (const c of ['lid', 'open', 'plisse', 'teeth', 'rond']) e[c] = cl(e[c]); }   // l'expression claque, dépasse un peu puis se pose
-      else if (i > 0) { const k = cl((t - seq[i][0]) / fondu); e = melange(PRESETS[seq[i - 1][1]] || PRESETS.blase, e, k * k * (3 - 2 * k)); }
-      e = Object.assign({}, e);
-      const ph = (t + (o.decal || 0)) % (vif ? 2.3 : 3.9); if (ph < .14) e.lid = Math.max(e.lid, 1 - Math.abs(ph - .07) / .07 * .15 + .1);   // clignement
-      if (ferme != null) e.lid = Math.max(e.lid, ferme);
+      const e = etat(t, { seq, fondu, ferme, vif, decal: o.decal });
       g.clearRect(0, 0, Wc, Hc);
       // fond peau (efface les traits peints) avec bord doux
       const gr = g.createRadialGradient(Wc / 2, Hc * .52, Hc * .38, Wc / 2, Hc * .52, Hc * .62); gr.addColorStop(0, peau); gr.addColorStop(1, peau.replace('rgb', 'rgba').replace(')', ',0)'));

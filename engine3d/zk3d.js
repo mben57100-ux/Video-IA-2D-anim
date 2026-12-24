@@ -49,7 +49,7 @@ export function makeWorld(o = {}) {
   scene.background = new THREE.Color(o.sky || '#120a1c');
   scene.fog = new THREE.FogExp2(o.fog || '#1c1026', o.fogDensity ?? .035);
   const camera = new THREE.PerspectiveCamera(o.fov || 35, W / H, .03, 400);
-  const composer = new EffectComposer(renderer); composer.setPixelRatio(LR);
+  const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(W * LR, H * LR, { type: THREE.HalfFloatType, samples: 4 })); composer.setPixelRatio(LR); composer.setSize(W, H);   // samples : bords lissés
   composer.addPass(new RenderPass(scene, camera));
   const dof = new BokehPass(scene, camera, { focus: 3, aperture: .004, maxblur: .012 }); dof.enabled = false; composer.addPass(dof);
   const bloom = new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), o.bloom ?? .9, .55, .72); composer.addPass(bloom);
@@ -711,6 +711,7 @@ export async function zeyroGLB(world, url, o = {}) {
   const geo = src.geometry.clone();
   if (o.normaliser) { geo.computeBoundingBox(); const bb = geo.boundingBox, h = bb.max.y - bb.min.y; geo.translate(-(bb.min.x + bb.max.x) / 2, -(bb.min.y + bb.max.y) / 2, -(bb.min.z + bb.max.z) / 2); geo.scale(1 / h, 1 / h, 1 / h); }
   const pos = geo.attributes.position, n = pos.count, R = Object.assign({ sacZ: -.11 }, ZR, o.reperes || {});
+  if (o.deformer) o.deformer(geo, R);                                          // proportions (allonger les jambes, affiner…) avant de poser les os
   // os
   const B = {}, mk = (name, parent, x, y, z = 0) => { const b = new THREE.Bone(); b.name = name; B[name] = b; b.userData.abs = [x, y, z]; if (parent) { const p = B[parent].userData.abs; b.position.set(x - p[0], y - p[1], z - p[2]); B[parent].add(b); } else b.position.set(x, y, z); return b; };
   mk('hips', null, 0, R.hips); mk('spine', 'hips', 0, R.spine); mk('chest', 'spine', 0, R.chest); mk('head', 'chest', 0, R.neck); mk('oldHead', 'head', 0, R.neck);

@@ -1,0 +1,7 @@
+// Banc d'essai de Zeyro v4 (visage, corps, expressions) — t = numéro de vue
+import * as Z from '/engine3d/zk3d.js'; import * as A from '/engine3d/anim.js'; import { zeyro4 } from '/engine3d/zk3d_zeyro4.js'; const THREE = Z.THREE;
+export async function build({ canvas }) { const W = Z.makeWorld({ canvas, exposure: 1.05, bloom: .1 }); W.scene.fog = null; W.scene.background = new THREE.Color('#4a3f5c'); W.scene.add(new THREE.HemisphereLight('#b9a8e0', '#5a4038', 1.1));
+  const d = new THREE.DirectionalLight('#ffd2a6', 3.2); d.position.set(-3, 3.2, 3); W.scene.add(d); const r = new THREE.DirectionalLight('#ffb27a', 1.8); r.position.set(3, 2, -3); W.scene.add(r);
+  const { zey, vis } = await zeyro4(W), lib = await A.chargerAnims(['/modeles/anim/UAL1_Standard.glb', '/modeles/anim/UAL2_Standard.glb']);
+  const L = [['blase', 0, 0], ['blase', .7, 0], ['narquois', -.4, 0], ['cri', .3, .5], ['blase', .25, 0, 1], ['agace', 1.5, 0]];
+  return { duration: 6, render(t) { const [ex, ry, pa, corps] = L[Math.floor(t)]; zey.place(0, 0, ry); zey.update(1, {}); A.jouer(zey, lib, 'Idle_Loop', .5); A.ancrer(zey, () => 0); vis.draw(1, { seq: [[0, ex]], parle: pa }); zey.root.updateMatrixWorld(true); const h = zey.bones.head.getWorldPosition(new THREE.Vector3()); if (corps) Z.cam(W, [0, .9, 4.4], [0, .78, 0], 27, 0, { handheld: 0 }); else Z.cam(W, [h.x, h.y + .14, h.z + 1.3], [h.x, h.y + .13, h.z], 30, 0, { handheld: 0 }); W.focus(0); W.render(0); }, hud: () => '' }; }

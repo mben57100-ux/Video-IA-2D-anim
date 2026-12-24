@@ -6,6 +6,7 @@ import * as V from '/engine3d/zk3d_visage.js';
 import { aichaGLB } from '/engine3d/zk3d_aicha2.js';
 import { ik2 } from '/engine3d/zk3d_prise.js';
 import { kit, poser } from '/engine3d/zk3d_props.js';
+import { zeyro4 } from '/engine3d/zk3d_zeyro4.js';
 import { ZEYRO3 } from '/histoires/_meshy-zey3/scene3d.js';
 const THREE = Z.THREE, { clamp: cl, lerp, k01, ease } = Z, bump = (t, a, b) => Math.sin(k01(t, a, b) * Math.PI), vite = k => 1 - Math.pow(1 - k, 3);
 const ST = '/histoires/zeyro-06-aicha-kandicha';
@@ -16,7 +17,8 @@ export async function build({ canvas, timeline: TL }) {
   const W = Z.makeWorld({ canvas, bloom: .28 }); const D = await O.oued(W); W.bloom.strength = .26; W.bloom.threshold = .9;
   const P = Z.persoLights(W, { key: '#ffc49a', keyI: .5, fill: '#ffb08a', fillI: .55, rim: '#ff8a4a', rimI: 3.4, rim2: '#ff5a8a', rim2I: 1.8 });
   // ---------------- acteurs
-  const zey = await Z.zeyroGLB(W, '/modeles/zeyro_v3b.glb', ZEYRO3), vis = V.visage(zey, undefined, { large: true, sansBoucle: [.102, .142, .158, .2] });
+  const V3 = new URLSearchParams(location.search).get('v3');                      // Q=v3=1 : ancien Zeyro, pour comparer
+  const { zey, vis } = V3 ? await (async () => { const zey = await Z.zeyroGLB(W, '/modeles/zeyro_v3b.glb', ZEYRO3); return { zey, vis: V.visage(zey, undefined, { large: true, sansBoucle: [.102, .142, .158, .2] }) }; })() : await zeyro4(W);
   zey.root.traverse(o => { if (o.isMesh && o.material && 'roughness' in o.material) { o.material.metalness = 0; o.material.roughness = Math.max(o.material.roughness, .78); o.castShadow = true; } });
   const lib = await A.chargerAnims(['/modeles/anim/UAL1_Standard.glb', '/modeles/anim/UAL2_Standard.glb']);
   const ai = await aichaGLB(W), EAUY = D.eauY + .01;
@@ -161,11 +163,12 @@ export async function build({ canvas, timeline: TL }) {
     W.render(tz, {});
   }
   const hudMini = () => MINI === 3 ? '' : `<defs><linearGradient id="mb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".35" stop-color="#000" stop-opacity=".6"/><stop offset="1" stop-color="#000" stop-opacity=".9"/></linearGradient></defs><rect y="1130" width="1080" height="790" fill="url(#mb)"/><g transform="rotate(-4 540 1430)" text-anchor="middle" font-family="AN" paint-order="stroke" stroke="#000" stroke-width="24" stroke-linejoin="round"><text x="540" y="1345" font-size="160" fill="#fff">ELLE L'APPELLE</text><text x="540" y="1545" font-size="205" fill="#ff2a2a">« FLEMME »</text></g><g transform="translate(540,1632)"><rect x="-330" y="-42" width="660" height="78" rx="39" fill="#ff7a12"/><text y="12" text-anchor="middle" ${MS} font-size="40" fill="#fff">ZEYRO vs AÏCHA KANDICHA</text></g>`;
+  const KI = P.key.intensity, FI = P.fill.intensity;
   function render(t) {
     if (MINI) return affiche();
     D.maj(t); const piece = (t >= T1 && t < T2) || (t >= T22 && t < TG); majGouttes(t); ch.visible = piece; D.visible(!piece); if (piece) W.scene.background.set('#1a0a0a'); else W.scene.background = D.fond;
     zey.root.visible = tache.visible = t >= T5 && !piece && !(t >= TG && t < T24); ai.root.visible = (t >= T2 && t < T4) || (t >= T6 && t < T24); trace.visible = t >= T4 && t < T5; P.rim.visible = P.rim2.visible = P.key.visible = t >= T5; P.fill.visible = t >= T5;
-    if (t >= T5) poserZ(t);
+    if (t >= T5) poserZ(t); if (!V3) { const f = (t >= T5 && t < T8) || t >= T24 ? .38 : .8; P.key.intensity = KI * f; P.fill.intensity = FI * f; vis.teinte(f < .5 ? '#efc3aa' : '#fff4ee'); }        // face au soleil couchant : moins de lumière d'appoint, la peau garde sa couleur
     let fx = {};
     if (t < T1) { const k = t / T1, e = k * k * .55 + k * .45; C(t, [lerp(-3.4, -5.4, e), lerp(.32, 5.4, e * e), lerp(9, -30, e)], [lerp(-4.6, 6.4, e), lerp(1.7, 5.6, e), -58], lerp(48, 30, e), { ap: 0, roll: lerp(-5, 0, k) }); }
     else if (piece) { dessineMur(t); const g2 = t > T22, tC = g2 ? W_('G2', 'elle') : W_('G1', 'cours'), k = g2 ? k01(t, T22, TG) : k01(t, T1, T2), kc = vite(k01(t, tC - .06, tC + .08)); C(t, [MX + lerp(.12, -.04, k), lerp(1.45, 1.6, k), lerp(4.0, 3.55, k) - kc * .45], [MX, 1.62 + kc * .1, -1.2], 40, { ap: 0, shake: kc * Math.exp(-(t - tC) * 7) * .02, roll: -1.5 + kc * 3 }); }
