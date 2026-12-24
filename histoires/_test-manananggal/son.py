@@ -1,6 +1,6 @@
-# Bruitages synthétisés de la scène test : python3 son.py voix.mp3 sortie.wav
+# Bruitages synthétisés de la scène test : python3 son.py voix.mp3 voix2.mp3 soupir.mp3 sortie.wav
 import sys, subprocess, numpy as np, wave
-R = 44100; D = 7.6; n = int(R * D); t = np.arange(n) / R; rng = np.random.default_rng(3)
+R = 44100; D = 11.6; n = int(R * D); t = np.arange(n) / R; rng = np.random.default_rng(3)
 def bp(x, a, b):      # passe-bande doux par FFT
     f = np.fft.rfftfreq(len(x) * 2, 1 / R) + 1e-3; return np.fft.irfft(np.fft.rfft(x, len(x) * 2) / np.sqrt((1 + (a / f) ** 4) * (1 + (f / b) ** 4)))[:len(x)]
 def env(a, b, m=.02): return np.clip((t - a) / m, 0, 1) * np.clip((b - t) / m, 0, 1)
@@ -11,7 +11,7 @@ nz = lambda k: rng.standard_normal(k); M = np.zeros(n)
 calme = 1 - .85 * np.clip((t - .25) / .25, 0, 1)
 for f, v, p in ((4300, 17, .0), (4750, 21, .4), (3900, 14, .9)): M += .016 * np.sin(2 * np.pi * f * t) * np.clip(np.sin(2 * np.pi * v * t), 0, 1) ** 2 * (np.sin(2 * np.pi * (.8 * t + p)) > -.2) * calme
 eau = bp(nz(n), 250, 900); M += .035 * eau * (.5 + .5 * np.sin(2 * np.pi * .45 * t) ** 2)
-for a in (6.72, 7.02):
+for a in (6.72, 11.04, 11.30):
     q = env(a, a + .16, .02); M += .05 * np.sin(2 * np.pi * 4300 * t) * np.clip(np.sin(2 * np.pi * 24 * t), 0, 1) * q
 # craquements du toit à chaque à-coup
 def craq(d, f0, f1):
@@ -36,7 +36,12 @@ su = np.clip((t - 3.0) / 2.45, 0, 1); M += (.10 * np.sin(2 * np.pi * np.cumsum(5
 for a, s_ in ((3.35, .5), (3.8, .6), (4.4, .8)): pose(M, craq(.12, 90, 160), a, s_)
 # mâchoire qui se referme, clignements
 pose(M, crunch(.9), 6.40); pose(M, choc(150, .12, .3), 6.40)
-for a in (6.63, 6.91): pose(M, choc(900, .05, .12), a)
-v = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', sys.argv[1], '-ac', '1', '-ar', str(R), '-f', 's16le', '-'], capture_output=True).stdout, np.int16) / 32768
-v = v / max(1e-6, np.abs(v).max()); pose(M, v, 5.72, .85)
-M = np.tanh(M * 1.15); M[-int(.05 * R):] *= np.linspace(1, 0, int(.05 * R)); w = wave.open(sys.argv[2], 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(R); w.writeframes((M / np.abs(M).max() * .89 * 32767).astype(np.int16).tobytes()); print('pic', np.abs(M).max(), [round(float(np.sqrt((M[int(a*R):int((a+1)*R)]**2).mean())),3) for a in range(7)])
+for a in (6.63, 6.91, 9.06, 9.33, 10.96): pose(M, choc(900, .05, .12), a)
+# il gobe la frite : souffle, claquement, puis mastication qui s'arrête quand Zeyro le fixe
+pose(M, aile(.28, .7), 7.02); pose(M, crunch(1.3), GOB := 7.22); pose(M, choc(110, .25, .6), GOB)
+for x in np.arange(7.62, 8.8, 2 * np.pi / 17): pose(M, crunch(rng.uniform(.22, .36)), x)
+def voix(f, at, g=.85, a=0, b=99):      # morceau [a, b] de la voix f, posé à l'instant at
+    v = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-ac', '1', '-ar', str(R), '-f', 's16le', '-'], capture_output=True).stdout, np.int16) / 32768
+    v = v[int(a * R):int(b * R)].copy(); m = int(.01 * R); v[:m] *= np.linspace(0, 1, m); v[-m:] *= np.linspace(1, 0, m); pose(M, np.tanh(v / max(1e-6, np.abs(v).max()) * 1.2), at, g)
+voix(sys.argv[1], 5.60); voix(sys.argv[2], 8.42, .9, 0, 1.25); voix(sys.argv[3], 9.74, .30); voix(sys.argv[2], 10.05, .95, 1.30)
+M = np.tanh(M * 1.15); M[-int(.05 * R):] *= np.linspace(1, 0, int(.05 * R)); w = wave.open(sys.argv[4], 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(R); w.writeframes((M / np.abs(M).max() * .89 * 32767).astype(np.int16).tobytes()); print('pic', np.abs(M).max(), [round(float(np.sqrt((M[int(a*R):int((a+1)*R)]**2).mean())),3) for a in range(11)])
