@@ -17,15 +17,16 @@ export function peinture(W, o = {}) {
   const mats = [];
   function mat(p = {}) {
     const m = new THREE.MeshStandardMaterial({ color: p.col || '#ffffff', map: p.map || null, side: p.side ?? THREE.FrontSide, transparent: !!p.transparent, alphaTest: p.alphaTest || 0, roughness: 1, metalness: 0 });
-    const L = { uK: { value: p.k ?? 1 }, uR: { value: p.rim ?? .5 }, uT: { value: p.tex ?? .3 }, uE: { value: p.ech ?? 2.2 }, uLa: { value: p.lampe ?? 1 }, uLu: { value: p.lustre ?? 0 }, uS: { value: p.seuil ?? .24 }, uEm: { value: C(p.emi || '#000000') }, uOm: { value: C(p.omb || '#ffffff') } }; m.userData.u = L;
+    const L = { uK: { value: p.k ?? 1 }, uR: { value: p.rim ?? .5 }, uT: { value: p.tex ?? .3 }, uE: { value: p.ech ?? 2.2 }, uLa: { value: p.lampe ?? 1 }, uLu: { value: p.lustre ?? 0 }, uEc: { value: p.eclat ?? 0 }, uS: { value: p.seuil ?? .24 }, uEm: { value: C(p.emi || '#000000') }, uOm: { value: C(p.omb || '#ffffff') } }; m.userData.u = L;
     m.onBeforeCompile = sh => { Object.assign(sh.uniforms, U, L);
       sh.vertexShader = 'varying vec3 vPm, vPo;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vPm = (modelMatrix * vec4(transformed, 1.)).xyz; vPo = ' + (p.uvBr ? 'vec3(uv * vec2(2., 1.), 0.)' : 'position') + ';');
-      sh.fragmentShader = 'varying vec3 vPm, vPo; uniform sampler2D tBr; uniform vec3 uCle, uOmb, uLampe, uLampeC, uLune, uLuneC, uBrume, uEm, uOm; uniform float uDo, uLu, uK, uR, uT, uE, uLa, uS, uLampeI, uBrumeD, uBrumeZ;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', `
+      sh.fragmentShader = 'varying vec3 vPm, vPo; uniform sampler2D tBr; uniform vec3 uCle, uOmb, uLampe, uLampeC, uLune, uLuneC, uBrume, uEm, uOm; uniform float uEc, uDo, uLu, uK, uR, uT, uE, uLa, uS, uLampeI, uBrumeD, uBrumeZ;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', `
       { vec3 al = max(diffuseColor.rgb, vec3(.0015)), N = inverseTransformDirection(normalize(normal), viewMatrix), Vv = normalize(cameraPosition - vPm);
         vec3 q = vPo * uE; float br = texture2D(tBr, q.xy + q.z * .37).g * .6 + texture2D(tBr, q.zy * 1.7 + q.x * .23).g * .4;
         float l = dot(reflectedLight.directDiffuse / al, vec3(.3333)) * 3.1416 + (br - .5) * .16 * step(.001, uT), k = smoothstep(uS - uDo, uS + uDo * 1.6, l);
         vec3 col = al * mix(uOmb * uOm * (.86 + .22 * smoothstep(-.6, .8, N.y)), uCle * (.90 + .16 * smoothstep(.3, 1., l)), k * uK);
         vec3 dl = uLampe - vPm; float d2 = dot(dl, dl), nl = dot(N, normalize(dl)) + (br - .5) * .2; col += al * uLampeC * uLampeI * uLa * (.10 + .90 * smoothstep(-.05, .38, nl)) / (.35 + d2 * 1.1);
+        col += al * vec3(1., .60, .34) * uEc * smoothstep(.50, .56, dot(N, normalize(dl * vec3(1., .55, 1.) + vec3(0., 0., .25))) + (br - .5) * .05) * mix(.45, 1., k);
         float fr = 1. - max(0., dot(N, Vv)); col += uLuneC * uR * smoothstep(.52, .80, fr + (br - .5) * .12) * smoothstep(-.35, .35, dot(N, uLune)) * (.25 + al * .9);
         col += uLu * (al + .02) * vec3(1.1, 1.3, 2.2) * smoothstep(.25, .95, N.y * .8 + N.z * .35) * .9; col *= 1. + (br - .5) * uT; col += uEm;
         float ds = max(0., length(cameraPosition - vPm) - uBrumeZ); col = mix(uBrume, col, exp(-ds * uBrumeD));

@@ -2,7 +2,7 @@
 //  TÊTE 6 : tête ronde, grands yeux ovales cernés de noir, sourcils épais, coiffure en grandes mèches. Tout par le code (pas de GLB).
 //  const T = tete6(P) ; T.g = groupe (origine = cou) ; T.draw(t, { seq, parle, look, vif })
 // =====================================================================
-import { THREE } from './zk3d.js'; import { etat6, pose6 } from './zk3d_jeu6.js'; import { V, cl, mel, dx, Tube } from './zk3d_peint.js';
+import { THREE } from './zk3d.js'; import { etat6, pose6 } from './zk3d_jeu6.js'; import { V, cl, mel, dx, Tube, toile, hasard } from './zk3d_peint.js';
 const RAD = Math.PI / 180, RX = .136, RY = .138, RZ = .129, C = V(0, .125, .004);
 const dir = (az, el) => V(Math.sin(az * RAD) * Math.cos(el * RAD), Math.sin(el * RAD), Math.cos(az * RAD) * Math.cos(el * RAD));
 const crane = d => { const q = 2.04, r = Math.pow(Math.pow(Math.abs(d.x) / RX, q) + Math.pow(Math.abs(d.y) / RY, q) + Math.pow(Math.abs(d.z) / RZ, q), -1 / q); return r * (1 - .045 * dx((-d.y - .35) / .6) * (1 - dx((-d.y - .85) / .15))); };
@@ -11,11 +11,15 @@ const surface = (f, NU, NV, uvf) => { const P = [], I = [], U = []; for (let j =
 function meche([a1, e1, k1], [a2, e2, k2], large, o = {}) { const A = pt(a1, e1, k1), B = pt(a2, e2, k2), M = pt((a1 + a2) / 2 + (o.da || 0), (e1 + e2) / 2 + (o.de || 0), (k1 + k2) / 2 + (o.gonfle ?? .09)), ep = o.ep ?? (o.pic ? .85 : .34);
   const c = u => A.clone().multiplyScalar((1 - u) ** 2).addScaledVector(M, 2 * u * (1 - u)).addScaledVector(B, u * u), t = u => M.clone().sub(A).multiplyScalar(2 * (1 - u)).addScaledVector(B.clone().sub(M), 2 * u).normalize();
   return surface((i, u) => { const p = c(u), T = t(u), out = p.clone().sub(C).normalize(), X = T.clone().cross(out).normalize(), Y = X.clone().cross(T).normalize(), w = o.pic ? large * (1 - u) : large * Math.pow(1 - u, .72) * (.80 + 1.5 * u * (1 - u)), a = i * Math.PI * 2, s = Math.sin(a), c2 = Math.cos(a); return p.addScaledVector(X, -c2 * w).addScaledVector(Y, (s > 0 ? s * (1 - .25 * Math.abs(c2)) : s * .5) * w * ep); }, 26, 30); }
+// mèches peintes : fils sombres et clairs dans le sens du cheveu, reflet en dents de scie
+const fils = base => toile(512, 512, (g, w, h) => { const r = hasard(21); g.fillStyle = base; g.fillRect(0, 0, w, h); g.lineCap = 'round'; for (let i = 0; i < 46; i++) { const x = r() * w, y = r() * h, L = 160 + r() * 300; g.strokeStyle = r() < .6 ? 'rgba(3,3,12,.40)' : 'rgba(62,66,122,.16)'; g.lineWidth = 2 + r() * 7; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + (r() - .5) * 22, y + L / 2, x + (r() - .5) * 12, y + L); g.stroke(); } g.fillStyle = 'rgba(92,100,176,.17)'; for (let i = 0; i < 9; i++) { const x = (i + .5) / 9 * w, a = h * (.40 + .03 * Math.sin(i * .9)), L = 26 + r() * 50; g.beginPath(); g.moveTo(x - 24, a); g.lineTo(x + 24, a); g.lineTo(x + 2, a + L); g.lineTo(x - 1, a - L * .7); g.fill(); } });
 // coiffure de l'image : raie à droite, deux crochets sur le front, masse balayée à gauche, pics francs autour
 const MECHES = [
   // frange plaquée en grandes mèches pointues, raie à droite
   [[-2, 74, 1.02], [-72, 0, 1.07], .080, { gonfle: .13, de: 14 }], [[4, 73, 1.02], [-46, 21, 1.09], .070, { gonfle: .16, de: 13 }], [[10, 72, 1.03], [-17, 17, 1.10], .056, { gonfle: .19, da: -16, de: 8 }], [[18, 72, 1.03], [25, 20, 1.10], .050, { gonfle: .19, da: 12, de: 8 }], [[22, 72, 1.02], [50, 16, 1.09], .064, { gonfle: .15, de: 13 }], [[30, 68, 1.02], [72, 2, 1.07], .070, { gonfle: .12, de: 11 }],
   [[-74, 50, 1.02], [-82, -26, 1.05], .044, { gonfle: .08 }], [[74, 50, 1.02], [84, -24, 1.05], .044, { gonfle: .08 }],
+  // relief au-dessus du bandeau : mèches qui partent de l'épi central
+  ...[[-10, -30, 47], [6, 2, 49], [20, 34, 48], [-40, -62, 42], [46, 66, 42], [-70, -92, 32], [74, 96, 32]].map(([a, b, e], i) => [[a, 80, 1.03], [b, e, 1.13], .050 + .006 * (i % 2), { gonfle: .15, de: 7, ep: .46 }]),
   // épis courts et pointus de Zeyro
   [[-14, 80, .98], [-34, 71, 1.46], .050, { gonfle: .02, pic: 1 }], [[24, 80, .98], [40, 72, 1.40], .044, { gonfle: .02, pic: 1 }], [[-56, 66, .98], [-68, 54, 1.42], .050, { gonfle: .02, pic: 1 }], [[62, 64, .98], [74, 52, 1.40], .048, { gonfle: .02, pic: 1 }], [[-78, 46, .98], [-88, 30, 1.38], .050, { gonfle: .02, pic: 1 }], [[82, 44, .98], [90, 28, 1.36], .048, { gonfle: .02, pic: 1 }], [[-94, 24, .98], [-100, 6, 1.28], .046, { gonfle: .02, pic: 1 }], [[96, 22, .98], [102, 4, 1.26], .044, { gonfle: .02, pic: 1 }],
   [[-120, 70, .98], [-124, 58, 1.40], .054, { gonfle: .02, pic: 1 }], [[120, 70, .98], [126, 58, 1.38], .054, { gonfle: .02, pic: 1 }], [[180, 72, .98], [180, 60, 1.42], .056, { gonfle: .02, pic: 1 }], [[-132, 42, .98], [-136, 24, 1.34], .056, { gonfle: .02, pic: 1 }], [[132, 42, .98], [136, 24, 1.34], .056, { gonfle: .02, pic: 1 }], [[180, 40, .98], [180, 20, 1.34], .060, { gonfle: .02, pic: 1 }],
@@ -24,7 +28,7 @@ const MECHES = [
 export function tete6(P, o = {}) {
   const g = new THREE.Group(), N = 1500, L = .150, can = document.createElement('canvas'); can.width = can.height = N; const c = can.getContext('2d'), tex = new THREE.CanvasTexture(can); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
   const PEAU = o.peau || '#eebb9f', ep = o.trait ?? .0013, px = x => (x / L * .5 + .5) * N, py = y => (.5 - y / L * .5) * N, k = N / (2 * L);
-  const peau = P.mat({ map: tex, lampe: .8, tex: .05, ech: 3, rim: .55, omb: '#ffc7a0' }), peauU = P.mat({ col: PEAU, tex: .05, ech: 3, rim: .4, omb: '#ffc7a0' }), chev = P.mat({ col: o.cheveux || '#100f24', tex: .12, ech: 4, rim: .9, lustre: .40 });
+  const peau = P.mat({ map: tex, eclat: .17, lampe: .8, tex: .05, ech: 3, rim: .55, omb: '#ffc7a0' }), peauU = P.mat({ col: PEAU, eclat: .17, tex: .05, ech: 3, rim: .4, omb: '#ffc7a0' }), chev = P.mat({ map: fils(o.cheveux || '#11102a'), tex: .05, uvBr: 1, rim: .9, lustre: .34 });
   P.mesh(surface((u, v) => { const az = u * 360 - 180, el = v * 180 - 90; return pt(az, cl(el, -89.9, 89.9)); }, 96, 64, p => [(p.x - C.x) / L * .5 + .5, p.z > -.02 ? (p.y - C.y) / L * .5 + .5 : .02]), peau, g, { trait: ep });
   for (const s of [-1, 1]) { const x = P.mesh(new THREE.SphereGeometry(1, 26, 20), peauU, g, { trait: ep, pos: [s * .136, .104, -.004], ech: [.014, .032, .024] }); x.rotation.set(0, s * .35, s * -.12); const y = P.mesh(new THREE.SphereGeometry(1, 20, 14), P.mat({ col: '#c98062', tex: .05, omb: '#ffc7a0', rim: 0 }), g, { pos: [s * .146, .104, .005], ech: [.006, .019, .012], ombre: false }); y.rotation.set(0, s * .5, s * -.12); }
   P.mesh(new THREE.SphereGeometry(1, 24, 18), P.mat({ col: '#f0a78f', tex: .04, rim: .2, omb: '#ffc7a0' }), g, { trait: ep * .5, pos: [0, .098, .1345], ech: [.0084, .0078, .0080], recoit: false, ombre: false });
