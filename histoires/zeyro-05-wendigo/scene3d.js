@@ -20,6 +20,7 @@ const acoups = (u, h, part = .56) => { const n = Math.floor(u / h), f = u / h - 
 export async function build({ canvas, timeline: TL }) {
   // combat joué VF fois plus vite : toute la scène raisonne en temps « long », T2V convertit le temps réel de la vidéo
   const VF = 1.25, FR0 = TL.clips.FIGHT[0], FR1 = TL.clips.FIGHT[1], DEC = (FR1 - FR0) * (VF - 1), DREEL = TL.duration;
+  const MINI = +new URLSearchParams(location.search).get('mini') || 0;
   const T2V = t => t < FR0 ? t : t < FR1 ? FR0 + (t - FR0) * VF : t + DEC, V2T = t => t < FR0 ? t : t < FR1 + DEC ? FR0 + (t - FR0) / VF : t - DEC;
   TL = JSON.parse(JSON.stringify(TL)); for (const c in TL.clips) TL.clips[c] = c === 'FIGHT' ? [FR0, FR1 + DEC] : TL.clips[c].map(x => x > FR0 ? x + DEC : x);
   for (const w of TL.words) if (w.t0 > FR0) { w.t0 += DEC; w.t1 += DEC; } TL.duration += DEC;
@@ -253,11 +254,17 @@ export async function build({ canvas, timeline: TL }) {
 
   const PJ = (u, l, y) => [JO.x + JU.x * u + JL.x * l, JO.y + y, JO.z + JU.z * u + JL.z * l];                // repère de la clé de bras
   const duo = (t, ang, dist, y, ly, fov, hh) => { const r = ang * Math.PI / 180, mx = (zPos[0] + wPos[0]) / 2, mz = (zPos[1] + wPos[1]) / 2; plan(t, [mx + Math.sin(r) * dist, y, mz + Math.cos(r) * dist], [mx, ly, mz], fov, Object.assign({ ap: .002 }, hh), [mx, 1, mz]); };   // les 2 persos ensemble (180 = dans le dos de Zeyro)
+  const LM = new THREE.PointLight('#ffd9b8', 0, 4, 1.6); const LF = new THREE.PointLight('#fff0e0', 0, 2.2, 1.6); if (MINI) W.scene.add(LM, LF);
   function render(t) {
     zey.bones.head.scale.setScalar(1);
     poser(t);
+    if (MINI) {                                                                   // pose d'affiche : le monstre énorme au-dessus de Zeyro, griffes ouvertes
+      const B = wen.bones, w0 = zey.root.position; const ec = 1.75; wen.root.scale.setScalar(ec); wen.root.position.set(w0.x, w0.y, w0.z + 1.15);
+      B.head.quaternion.identity(); B.chest.quaternion.identity(); tourne(B.chest, .25, 0, 0); tourne(B.head, .3, 0, .12); wen.root.updateMatrixWorld(true); { const h = B.head.getWorldPosition(new THREE.Vector3()); wen.root.position.y += w0.y + 1.84 - h.y; wen.root.position.x += w0.x - h.x; wen.root.updateMatrixWorld(true); }   // le crâne juste au-dessus de ses cheveux
+      for (const [c, x] of [['L', 1], ['R', -1]]) { const H = B['hand' + c].getWorldPosition(new THREE.Vector3()), sg = Math.sign(H.x - w0.x) || x; J.ik2(B['arm' + c], B['fore' + c], B['hand' + c], new THREE.Vector3(w0.x + sg * .56, w0.y + 1.25, w0.z + .1), new THREE.Vector3(sg, -.6, .4)); }
+      wen.root.updateMatrixWorld(true); wen.bones.head.getWorldPosition(LM.position); LM.position.add(new THREE.Vector3(.5, .1, -1.0)); LM.intensity = 3.2; LF.position.set(w0.x + .5, w0.y + 1.3, w0.z - 1.3); LF.intensity = 1.6; yeuxW.forEach(s => s.scale.setScalar(.019)); }
     const a = aT(t), maison = t >= A_('N11'); lieu(maison ? 'maison' : 'foret');
-    vis.draw(t, { vif: true, seq: EX, parle: parleZ(t), look: regard(t) });
+    vis.draw(MINI ? 1 : t, MINI ? { seq: [[0, MINI > 1 ? 'narquois' : 'blase']], look: [0, 0] } : { vif: true, seq: EX, parle: parleZ(t), look: regard(t) });
     const zh = zey.bones.head.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, .17, 0));     // visage de Zeyro
     const zc = zey.bones.chest.getWorldPosition(new THREE.Vector3());
     const wh = wen.bones.head.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, .15, 0));     // crâne du Wendigo
@@ -345,7 +352,10 @@ export async function build({ canvas, timeline: TL }) {
     let i = 0; for (let j = 0; j < SH.length; j++) if (t >= SH[j][0]) i = j;
     const t0 = SH[i][0], t1 = i + 1 < SH.length ? SH[i + 1][0] : DUR, k = cl((t - t0) / Math.max(.1, t1 - t0));
     fovZ = 1 + .07 * Math.pow(1 - cl((t - t0) / .22), 3);                         // petit « zoom claqué » à chaque coupe
-    SH[i][1](k);
+    if (MINI) { fovZ = 1; ({   // cadrages de la miniature (Q=mini=1..4), sans HUD
+      1: () => plan(t, face(2.5, .1, -.2), [zh.x, zh.y + .06, zh.z], 47, { ap: 0, handheld: 0 }, L3(zh)),
+      2: () => plan(t, face(2.5, .1, -.2), [zh.x, zh.y + .02, zh.z], 47, { ap: 0, handheld: 0 }, L3(zh)) })[MINI](); }
+    else SH[i][1](k);
     W.camera.near = .05; W.camera.updateProjectionMatrix();
     // garde-fou : la caméra ne doit pas rentrer dans un perso (hors vues subjectives)
     if (zey.bones.head.scale.x > .5) { const cp = W.camera.position; let dmin = 9; for (const p of [zey, wen]) for (const b of Object.values(p.bones)) { b.getWorldPosition(v); dmin = Math.min(dmin, v.distanceTo(cp)); } if (dmin < .22) console.log('DBG camera-dans-perso', t.toFixed(2), dmin.toFixed(2)); }
@@ -394,6 +404,9 @@ export async function build({ canvas, timeline: TL }) {
     return `<g transform="translate(540,1180) scale(${E.back(k) * p})"><rect x="-430" y="-80" width="860" height="160" rx="80" fill="#fe2c55"/>
       <text x="0" y="-6" text-anchor="middle" ${MS} font-size="50" fill="#fff">COMMENTE LA</text><text x="0" y="50" text-anchor="middle" ${MS} font-size="50" fill="#fff">PROCHAINE LÉGENDE</text></g>`; };
   function hud(t) {
+    if (MINI) return `<defs><linearGradient id="mb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".3" stop-color="#000" stop-opacity=".6"/><stop offset="1" stop-color="#000" stop-opacity=".9"/></linearGradient></defs><rect y="1150" width="1080" height="770" fill="url(#mb)"/>
+        <g transform="rotate(-4 540 1430)" text-anchor="middle" font-family="AN" paint-order="stroke" stroke="#000" stroke-width="24" stroke-linejoin="round"><text x="540" y="1345" font-size="160" fill="#fff">IL IMITE</text><text x="540" y="1545" font-size="205" fill="#ff2a2a">TA MÈRE…</text></g>
+        <g transform="translate(540,1632)"><rect x="-290" y="-42" width="580" height="78" rx="39" fill="#ff7a12"/><text y="12" text-anchor="middle" ${MS} font-size="40" fill="#fff">ZEYRO vs LE WENDIGO</text></g>`;   // tout tient dans la zone visible du profil (y 240 → 1680)
     let g = '';
     const fond = t < .5 ? 1 - t / .5 : 0; if (fond > 0) g += `<rect width="1080" height="1920" fill="#000" opacity="${fond}"/>`;
     for (const i of I) { const d = t - i; if (d > 0 && d < .08) g += `<rect width="1080" height="1920" fill="#fff" opacity=".35"/>`; }
