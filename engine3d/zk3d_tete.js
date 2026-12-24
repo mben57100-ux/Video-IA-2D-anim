@@ -46,7 +46,7 @@ export function tete(perso, vis, o = {}) {
   // cou
   add(surface((u, v) => { const a = u * Math.PI * 2; return V(Math.sin(a) * .038, .10 + v * .085, Math.cos(a) * .034 + .010); }, 40, 6), peauM(), { peau: 1, ep: .6, cou: 1 });
   // col : l'arrière du col du modèle est ouvert, on le referme
-  for (const [r, y0, y1, c] of [[.050, .098, .150, '#1f2136'], [.0465, .12, .1545, '#e9e6ea']]) add(surface((u, v) => { const a = (62 + u * 236) * RAD; return V(Math.sin(a) * r, y0 + v * (y1 - y0), Math.cos(a) * r * .95 + .008); }, 48, 4), new THREE.MeshStandardMaterial({ color: c, side: THREE.DoubleSide }), { ep: 0 });
+  if (!o.sansCol) for (const [r, y0, y1, c] of [[.050, .098, .150, '#1f2136'], [.0465, .12, .1545, '#e9e6ea']]) add(surface((u, v) => { const a = (62 + u * 236) * RAD; return V(Math.sin(a) * r, y0 + v * (y1 - y0), Math.cos(a) * r * .95 + .008); }, 48, 4), new THREE.MeshStandardMaterial({ color: c, side: THREE.DoubleSide }), { ep: 0 });
   // nez : petite bosse ronde
   { const n = pt(0, -8.5, 1); add(surface((u, v) => { const a = u * Math.PI * 2, e = (v - .5) * Math.PI; return V(Math.cos(e) * Math.sin(a) * .0118, Math.sin(e) * .0105, Math.cos(e) * Math.cos(a) * .0125).add(n); }, 32, 24), peauM(), { peau: 1, ep: 0, nez: 1 }, false); }
   // oreilles : pavillon + creux
@@ -54,9 +54,9 @@ export function tete(perso, vis, o = {}) {
     add(surface((u, v) => { const a = u * Math.PI * 2, e = (v - .5) * Math.PI; return V(Math.cos(e) * Math.sin(a) * .030, Math.sin(e) * .035 * (1 + .08 * Math.sin(e)), Math.cos(e) * Math.cos(a) * .013).applyQuaternion(q).add(c0); }, 40, 28), peauM(), { peau: 1, ep: .8 });
     add(surface((u, v) => { const a = u * Math.PI * 2, e = (v - .5) * Math.PI; return V(Math.cos(e) * Math.sin(a) * .0175 + s * .002, Math.sin(e) * .021, Math.cos(e) * Math.cos(a) * .006 + .0098).applyQuaternion(q).add(c0); }, 32, 20), new THREE.MeshStandardMaterial({ color: '#c9806c' }), { peau: 1, ep: 0 }, false); }
   // cheveux : calotte qui se fond dans le crâne sur la ligne d'implantation, puis les mèches
-  const implant = az => { const a = Math.abs(az); return a < 62 ? 33 - a * .05 : a < 100 ? 30 - (a - 62) * .7 : Math.max(-34, 3 - (a - 100) * .75); };
+  const implant = o.implant || (az => { const a = Math.abs(az); return a < 62 ? 33 - a * .05 : a < 100 ? 30 - (a - 62) * .7 : Math.max(-34, 3 - (a - 100) * .75); });
   const cal = surface((u, v) => { const az = u * 360 - 180, el = v * 180 - 90, d = dir(az, el), h = sm(implant(az) - 3, implant(az) + 9, el); return d.multiplyScalar(crane(d) * (.955 + .135 * h)).add(C); }, 144, 100);
-  const chev = joindre([cal, ...MECHES.map(m => meche(m[0], m[1], m[2], m[3]))]);
+  const chev = joindre([cal, ...(o.meches || MECHES).map(m => meche(m[0], m[1], m[2], m[3]))]);
   add(chev, new THREE.MeshStandardMaterial({ color: o.cheveux || '#211e3d' }), { cheveu: 1, ep: 1 });
   return G;
 }
