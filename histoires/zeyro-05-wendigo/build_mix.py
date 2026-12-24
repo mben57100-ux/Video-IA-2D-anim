@@ -33,7 +33,7 @@ def reverb(x, d=1.6, mix=.35):
     out = np.zeros(len(y)); out[:len(x)] += x * (1 - mix); return out + y * mix
 
 FIGHT = A("FIGHT"); FEND = Bf("FIGHT"); MAISON = A("N11")
-IMP = [FIGHT + .85, FIGHT + 2.25, FIGHT + 3.4]; LAND = IMP[2] + 1.5
+IMP = [FIGHT + .85, FIGHT + 2.25, FIGHT + 3.4]; LAND = IMP[2] + 1.5; TJ = FIGHT + 5.75; TCR = TJ + 1.35   # TJ : clé de bras au sol, TCR : crac
 
 # ---------- MUSIQUE ----------
 t_all = tt(N / SR)
@@ -140,13 +140,18 @@ add(sfx, W("Z5", "viens") - .2, soupir(), .45)
 add(sfx, A("Z5") + .4, craquecou(), .6)                                  # il fait craquer sa nuque
 add(sfx, A("N9"), hit(.8, 55), .6)
 add(sfx, FIGHT - .4, riser(.4), .7)
+for k in range(3): add(sfx, FIGHT + 5.08 + k * .15, pasneige(), .6)                                  # il court
+add(sfx, TJ - .3, whoosh(.35, 200, 2500), .6); add(sfx, TJ, chute(), .6); add(sfx, TJ + .45, whoosh(.45, 150, 1200), .5); add(sfx, TJ + .92, chute(), .7)   # saut, chute arrière
+add(sfx, TJ + .5, rugit(.8, 105), .4)
+for k in range(5): add(sfx, TJ + 1.05 + k * .314, pasneige(), .7); add(sfx, TJ + 1.05 + k * .314, tom(90, .12), .3)    # il tape au sol
+add(sfx, TCR - .3, riser(.3), .5); add(sfx, TCR, os_(), 1.3); add(sfx, TCR + .03, os_(), 1.0); add(sfx, TCR + .07, craque(), .8); add(sfx, TCR, hit(1.2, 45), .9); add(sfx, TCR + .1, rugit(1.3, 150), .6)
 for i, ti in enumerate(IMP):
     add(sfx, ti - .25, whoosh(.3, 400, 5000), .7, .2 * (-1) ** i)
     add(sfx, ti, punch(), 1.3); add(sfx, ti, hit(1.6 if i == 2 else 1.0, 40 if i == 2 else 55), 1.2 if i == 2 else .8)
     add(sfx, ti + .05, os_(), .5 if i < 2 else .8)
 add(sfx, IMP[0] + .1, rugit(.6, 90), .4); add(sfx, IMP[1] + .1, rugit(.6, 100), .4)
 add(sfx, LAND, chute(), 1.1); add(sfx, IMP[2] + .3, whoosh(1.1, 100, 900), .5)
-add(sfx, IMP[2] + 1.75, ding(), .45)                                     # K.O.
+add(sfx, TCR + .75, ding(), .45)                                     # K.O.
 add(sfx, FIGHT + .05, whoosh(.45, 300, 3000), .7); add(sfx, FIGHT + .3, rugit(.5, 95), .35)          # il se jette, griffe
 add(sfx, FIGHT + .4, whoosh(.25, 800, 6000), .5, -.3)                                              # esquive
 add(sfx, FIGHT + 1.35, whoosh(.35, 600, 5000), .7, .3); add(sfx, FIGHT + 1.5, whoosh(.25, 800, 6000), .45, -.3)   # revers + esquive arrière
