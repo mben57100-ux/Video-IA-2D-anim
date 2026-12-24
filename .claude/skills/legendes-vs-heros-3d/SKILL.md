@@ -32,6 +32,13 @@ Moteur : `engine3d/` (kit 3D + HUD) — voir aussi le skill `serie-3d-interactiv
 
 Règles d'écriture : narrateur 3e personne, présent ou passé simple de conte (« se mit à le suivre »), phrases courtes ; le héros parle peu, phrases plates ; le monstre parle en MAJUSCULES quand il crie ; un running gag par épisode (la musique coupée 3 fois, le chapeau). Variante **sans texte** (épisode Kuchisake-onna) : tout passe par l'image, les mimiques, les onomatopées et le timing.
 
+### UNE SEULE RÈGLE (demandé par l'utilisateur après l'ép. 5, resté à 300 vues) — prioritaire sur le tableau
+- **Jamais** de liste « Règle numéro 1, 2, 3 », de cartons de règles ni d'explication de la légende. Une phrase du narrateur suffit :
+  **« Les grands-mères apprennent qu'une seule règle aux enfants : [la règle en moins de 8 mots]. »** (garder sa tournure orale, sans « n' »).
+- Plan suivant : Zeyro enfreint cette règle, blasé. Toute la comédie part de là, et la chute y revient.
+- Face-à-face Zeyro / monstre avant 10 s. Durée visée ≈ 1 min 05, toujours plus d'une minute.
+- La phrase est la signature de la série ; l'image et l'action d'ouverture changent à chaque épisode.
+
 ## 3. Visuel 3D (`engine3d/kit.js`)
 - **Héros** : `hero(world,'blase')` (uniforme noir) / `'blaseCasual'` (veste kaki) — cheveux en pics, **yeux mi-clos** (`eyes:'bored'`), `toothpick`, `earring`. Poses : `'chill'` (mains le long du corps, tête penchée), `walk`, `run`, `phone`, `point`, `knock`.
 - **Légendes** : `creature(world,'tekeTeke')` (buste sans jambes, rampe : pose `'crawl'`), `'siffleur'` (3 m, chapeau, sac d'os), `'masque'` (manteau rouge, masque, ciseaux), `'autoStoppeuse'` (robe blanche, sourire) + toutes celles de `serie-3d-interactive` (`pale`, `lapin`, `cheveux`, `sansVisage`, `ombre`, `casque`). Poses `creep`, `still`, `reach`.
