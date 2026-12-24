@@ -8,7 +8,7 @@ def pose(o, s, at, g=1):
     i = int(at * R); m = min(len(s), n - i); o[i:i + m] += s[:m] * g
 nz = lambda k: rng.standard_normal(k); M = np.zeros(n)
 # nuit : grillons + eau ; tout se tait quand le monstre arrive, un seul grillon revient à la fin
-calme = 1 - .85 * np.clip((t - 1.9) / .25, 0, 1)
+calme = 1 - .85 * np.clip((t - .25) / .25, 0, 1)
 for f, v, p in ((4300, 17, .0), (4750, 21, .4), (3900, 14, .9)): M += .016 * np.sin(2 * np.pi * f * t) * np.clip(np.sin(2 * np.pi * v * t), 0, 1) ** 2 * (np.sin(2 * np.pi * (.8 * t + p)) > -.2) * calme
 eau = bp(nz(n), 250, 900); M += .035 * eau * (.5 + .5 * np.sin(2 * np.pi * .45 * t) ** 2)
 for a in (6.72, 7.02):
@@ -16,10 +16,13 @@ for a in (6.72, 7.02):
 # craquements du toit à chaque à-coup
 def craq(d, f0, f1):
     k = int(d * R); u = np.arange(k) / k; ph = np.cumsum(f0 + (f1 - f0) * u + 9 * np.sin(u * 40)) / R; x = ((ph % 1) < .08).astype(float); return (bp(x, 350, 1500) * 2.2 + bp(x, 1800, 3600)) * np.sin(np.pi * u) ** .6 + .25 * bp(nz(k), 900, 5000) * np.exp(-u * 9)
-for a, d, x, y in ((.68, .42, 38, 62), (1.33, .45, 30, 70), (1.93, .5, 26, 58)): pose(M, craq(d, x, y), a, .55)
+def aile(d, g):       # battement d'aile : souffle grave qui enfle puis claque
+    k = int(d * R); u = np.arange(k) / k; return g * (bp(nz(k), 90, 520) * 1.5 + .5 * bp(nz(k), 500, 1800)) * np.sin(np.pi * u ** .6) ** 2
+for a, d, g in ((.26, .45, .9), (.75, .3, .35), (1.26, .4, .8), (1.55, .55, 1.0)): pose(M, aile(d, g), a)
+pose(M, craq(.5, 26, 58), 2.0, .35)
 def choc(f, d, g):
     k = int(d * R); u = np.arange(k) / R; return g * np.sin(2 * np.pi * (f * u + 18 * (1 - np.exp(-u * 24)) / 6)) * np.exp(-u * 9)
-pose(M, choc(48, .9, .55), 1.95); pose(M, choc(40, .8, .4), 2.5)
+pose(M, choc(48, .9, .55), 1.45); pose(M, choc(40, .8, .4), 2.5)
 # mastication
 def crunch(g):
     k = int(.07 * R); u = np.arange(k) / k; x = np.zeros(k); idx = rng.integers(0, k, 26); x[idx] = rng.standard_normal(26) * 6; return g * bp(x + .25 * nz(k), 900, 6500) * (1 - u) ** 1.5
