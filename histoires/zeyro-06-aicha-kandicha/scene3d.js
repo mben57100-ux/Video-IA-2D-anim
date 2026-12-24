@@ -6,6 +6,7 @@ import * as V from '/engine3d/zk3d_visage.js';
 import { aichaGLB } from '/engine3d/zk3d_aicha2.js';
 import { ik2 } from '/engine3d/zk3d_prise.js';
 import { kit, poser } from '/engine3d/zk3d_props.js';
+import { comedien } from '/engine3d/zk3d_jeu.js';
 import { encrerPerso, encrerDecor, ENCRE } from '/engine3d/zk3d_encre.js';
 import { zeyro4 } from '/engine3d/zk3d_zeyro4.js';
 import { ZEYRO3 } from '/histoires/_meshy-zey3/scene3d.js';
@@ -19,7 +20,7 @@ export async function build({ canvas, timeline: TL }) {
   const P = Z.persoLights(W, { key: '#ffc49a', keyI: .5, fill: '#ffb08a', fillI: .55, rim: '#ff8a4a', rimI: 3.4, rim2: '#ff5a8a', rim2I: 1.8 });
   // ---------------- acteurs
   const STYLE = new URLSearchParams(location.search).get('style') || 'encre', V3 = STYLE !== 'v4';                      // Q=style=encre (dessin animé) | v3 (rendu posté) | v4 (visage sculpté)
-  const { zey, vis } = V3 ? await (async () => { const zey = await Z.zeyroGLB(W, '/modeles/zeyro_v3b.glb', ZEYRO3); return { zey, vis: V.visage(zey, undefined, { large: true, sansBoucle: [.102, .142, .158, .2] }) }; })() : await zeyro4(W);
+  const { zey, vis } = V3 ? await (async () => { const zey = await Z.zeyroGLB(W, '/modeles/zeyro_v3b.glb', ZEYRO3); return { zey, vis: V.visage(zey, undefined, { large: true, sansBoucle: [.102, .142, .158, .2], dessin: STYLE === 'encre' }) }; })() : await zeyro4(W);
   zey.root.traverse(o => { if (o.isMesh && o.material && 'roughness' in o.material) { o.material.metalness = 0; o.material.roughness = Math.max(o.material.roughness, .78); o.castShadow = true; } });
   const lib = await A.chargerAnims(['/modeles/anim/UAL1_Standard.glb', '/modeles/anim/UAL2_Standard.glb']);
   const ai = await aichaGLB(W), EAUY = D.eauY + .01;
@@ -93,6 +94,12 @@ export async function build({ canvas, timeline: TL }) {
   const seqF = [[0, 'Idle_Loop'], [A_('Z2') - .1, 'Idle_FoldArms_Loop', 0, { v: 1.3 }], [A_('A3') - .1, 'Idle_Loop'], [A_('Z5') + .05, 'Idle_Shield_Loop'], [FT + .85, 'Crouch_Idle_Loop'], [FT + 1.32, 'Punch_Cross', .1], [aT(IMP[0]) + .55, 'Idle_Shield_Loop'], [aT(IMP[1]) - .27, 'Melee_Hook', .02], [aT(IMP[1]) + .4, 'Idle_Shield_Loop'], [aT(IMP[2]) - .3, 'Melee_Hook', .0], [aT(IMP[2]) + .45, 'Jump_Land', .1], [aT(IMP[2]) + 1.1, 'Idle_Loop']];
   const tache = new THREE.Mesh(new THREE.PlaneGeometry(.8, .8), new THREE.MeshBasicMaterial({ map: (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), r = x.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(40,12,20,.75)'); r.addColorStop(1, 'rgba(40,12,20,0)'); x.fillStyle = r; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -5 })); tache.rotation.x = -Math.PI / 2; W.scene.add(tache);
 
+  // ---- jeu d'acteur (style dessin animé) : il scrolle, bâille, se cure l'oreille… pendant qu'elle le menace ; visage de marbre
+  const jeu = STYLE === 'encre' ? comedien(zey) : null;
+  const JEU = [[0, 'tel'], [W_('A1', 'approche') - .1, 'coin'], [A_('Z1') - .15, 'flemme'], [tTour - .02, 'appel'], [A_('N6') + .35, 'poches'], [A_('N6') + .75, 'baille'], [A_('A2') - .1, 'oreille'], [A_('Z2') - .08, 'pointe'], [W_('Z2', "m'appelles") + .3, 'epaules'], [W_('Z2', 'toi') + .5, 'appel'], [B_('Z2') + .15, 'poches'], [VE + .1, 'nuque'], [A_('Z3') - .1, 'poches'], [W_('Z3', "c'est") - .05, 'penche'], [A_('A3') + .02, 'souffle'], [B_('A3') + .02, 'essuie'], [W_('Z4', "t'as") - .06, 'epaules'], [W_('Z4', 'chevre') - .08, 'pointe'], [W_('Z4', 'oncle') - .05, 'poches'], [A_('A4') + .1, 'baille'], [A_('A4') + 1.15, 'oreille'], [A_('Z5') - .32, 'craque'], [W_('Z5', "j'vais") - .06, 'pointe'], [W_('Z5', 'mechoui') - .06, 'poches'], [FT + .62, 'esquive'], [FT + 1.22, 'poches'], [IMP[2] + .7, 'epoussette'], [A_('Z6') - .1, 'poches'], [W_('Z6', 'riviere') - .08, 'pointe'], [W_('Z6', 'bah') - .05, 'epaules'], [B_('Z6') + .1, 'poches'], [A_('N11') - .3, 'tel'], [A_('N12') - .1, 'salut']].sort((a, b) => a[0] - b[0]);
+  const REGZ = [[0, [0, .55]], [W_('A1', 'approche') - .16, [-1, -.1]], [A_('Z1') - .2, [0, .55]], [tTour - .1, [0, 0]], [A_('N6') + .3, [.8, 0]], [A_('A2') - .15, [-.8, -.3]], [A_('Z2') - .12, [0, 0]], [VE + .05, [.8, -.4]], [A_('Z3') - .15, [0, .1]], [W_('Z3', "c'est") - .1, [0, .8]], [A_('A3'), [.4, -.2]], [B_('A3'), [-.7, .3]], [W_('Z4', "t'as") - .1, [0, 0]], [A_('A4') + 1.1, [-.9, -.3]], [A_('Z5') - .1, [0, 0]], [IMP[2] + .65, [-.7, .4]], [A_('Z6') - .1, [0, .1]], [A_('N11') - .3, [0, .55]], [A_('N12') - .16, [0, 0]]];
+  const regZ = t => { let i = 0; while (i + 1 < REGZ.length && t >= REGZ[i + 1][0]) i++; const k = i ? Math.min(1, (t - REGZ[i][0]) / .07) : 1, a = REGZ[Math.max(0, i - 1)][1], b = REGZ[i][1]; return [lerp(a[0], b[0], k), lerp(a[1], b[1], k)]; };
+  const EXD = [[0, 'blase'], [tTour - .05, 'neutre'], [W_('Z1', 'toi') + .1, 'blase'], [A_('N6') + .8, 'soupir'], [A_('N6') + 1.55, 'blase'], [A_('Z2') - .05, 'degout'], [W_('Z2', 'toi') + .5, 'narquois'], [B_('Z2') + .2, 'blase'], [A_('Z3') - .05, 'neutre'], [W_('Z3', "c'est"), 'degout'], [A_('A3') + .02, 'mache'], [B_('A3'), 'agace'], [W_('Z4', "t'as") - .05, 'neutre'], [W_('Z4', 'chevre') - .05, 'narquois'], [A_('A4') + .15, 'soupir'], [A_('A4') + 1.05, 'blase'], [A_('Z5') - .2, 'agace'], [W_('Z5', 'mechoui') - .06, 'narquois'], [FT + .2, 'blase'], [FT + .7, 'soupir'], [FT + 1.2, 'blase'], [IMP[1] - .3, 'agace'], [IMP[1] + .3, 'blase'], [IMP[2] - .3, 'agace'], [IMP[2] + .6, 'blase'], [A_('Z6'), 'neutre'], [W_('Z6', 'bah') - .05, 'degout'], [W_('Z6', 'voila'), 'narquois'], [B_('Z6') + .2, 'blase'], [A_('N12'), 'narquois']].sort((a, b) => a[0] - b[0]);
   function poserZ(t) {
     const zz = -VZ * Math.max(0, tSt - t), marche = t < tSt; let zr = 0; const versElle = Math.atan2(BX - ZX, BZ);
     zr = lerp(0, versElle, ease(k01(t, tTour - .02, tTour + .24))); const part = t > tPart; let px = ZX, pz = zz; if (part) { zr = lerp(versElle, 0, ease(k01(t, tPart, tPart + .26))); pz = VZ * Math.max(0, t - tPart - .2); }
@@ -105,6 +112,7 @@ export async function build({ canvas, timeline: TL }) {
     if (marche) A.jouer(zey, lib, 'Walk_Loop', cyc); else if (fin) A.jouer(zey, lib, 'Walk_Loop', (t - A_('N11')) * 1.875 + 5); else if (t < A_('Z2') - .2) A.jouerSeq(zey, lib, [[0, 'Walk_Loop', 0, { v: 1.5 }], [tSt, 'Idle_Loop']], t, .2); else A.jouerSeq(zey, lib, seqF, fight ? a : t, fight ? .1 : .16);
     A.ancrer(zey, D.solY, { leve }); const B = zey.bones, f = marche || fin ? t * Math.PI * 2 * 1.5 / lib.duree('Walk_Loop') : 0, k = marche || fin ? 1 : fight ? 0 : 1 - k01(t, tSt, tSt + .3);
     // nonchalance : bassin et épaules à contretemps, tête en retard d'un temps, respiration
+    if (jeu) { joue(t, { marche, fin, fight, f, B }); tache.position.set(px, D.solY(px, pz) + .015, pz); return; }
     tourne(B.chest, -.05 + .02 * Math.sin(t * 2.1), .07 * Math.sin(f) * k, .045 * Math.sin(f + .5) * k); tourne(B.head, .05 * Math.sin(f * 2 + .8) * k + .015 * Math.sin(t * 2.1 - .5), -.06 * Math.sin(f) * k, -.05 * Math.sin(f + .2) * k + .05);
     const tete = ease(k01(t, W_('A1', 'approche') - .05, W_('A1', 'approche') + .15)) * (1 - ease(k01(t, tTour, tTour + .2))); tourne(B.head, 0, -.62 * tete, -.05 * tete);
     for (const s of [W_('A1', 'approche') + .15, A_('N6') + .5]) { const b = bump(t, s, s + .6); tourne(B.head, .22 * b); tourne(B.chest, .08 * b); }
@@ -117,6 +125,19 @@ export async function build({ canvas, timeline: TL }) {
     if (fight) { const e1 = bump(a, FT + .82, FT + 1.4); tourne(B.chest, .3 * e1, 0, .28 * e1); const e2 = bump(a, aT(IMP[1]) - .85, aT(IMP[1]) - .25); tourne(B.chest, -.4 * e2); tourne(B.head, -.2 * e2); const e3 = bump(a, aT(IMP[2]) - .25, aT(IMP[2]) + .5); tourne(B.chest, -.28 * e3); tourne(B.head, -.3 * e3); }
     if (t < A_('Z2') - .15 || fin) mainsPoches(1); else if (t >= FE - .9 && !fin) mainsPoches(ease(k01(t, FE - .9, FE - .5))); tache.position.set(px, D.solY(px, pz) + .015, pz);
     const reg = t > A_('A1') && t < tTour + .15 ? [-.7, 0] : [0, 0]; vis.draw(t, { vif: true, seq: EX, parle: ['Z1', 'Z2', 'Z3', 'Z4', 'Z5', 'Z6'].some(c => t > A_(c) && t < B_(c)) ? ENV(t) : 0, look: reg });
+  }
+  function joue(t, { marche, fin, fight, f, B }) {
+    const parle = ['Z1', 'Z2', 'Z3', 'Z4', 'Z5', 'Z6'].some(c => t > A_(c) && t < B_(c)) ? ENV(t) : 0;
+    if (marche || fin) { tourne(B.chest, .02, .09 * Math.sin(f), .05 * Math.sin(f + .5)); jeu.jouer(t, JEU, { jambes: false }); tourne(B.head, .05 * Math.sin(f * 2 + .8), 0, -.05 * Math.sin(f + .2)); }
+    else if (t < tSt + .25) { jeu.jouer(t, JEU, { jambes: false }); jeu.jouer(t, JEU, { k: ease(k01(t, tSt, tSt + .22)), solY: D.solY }); }
+    else if (fight) { // mocap seulement pour les frappes ; entre deux coups il reprend sa pose, mains dans les poches
+      const fr = [[FT + 1.28, IMP[0] + .4], [IMP[1] - .3, IMP[1] + .42], [IMP[2] - .34, IMP[2] + .78]], m = fr.reduce((s, [p, q]) => Math.max(s, ease(k01(t, p, p + .1)) * (1 - ease(k01(t, q, q + .16)))), 0);
+      jeu.jouer(t, JEU, { k: 1 - m, solY: D.solY }); }
+    else jeu.jouer(t, JEU, { solY: D.solY });
+    let ac = 0; for (const w of TL.words) if (w.clip[0] === 'Z' && t > w.t0 - .04 && t < w.t0 + .2) ac = Math.max(ac, Math.sin((t - w.t0 + .04) / .24 * Math.PI)); tourne(B.head, .07 * ac, 0, 0);                     // petit coup de tête sur chaque mot
+    if (t > tSt && t < tTour) tourne(B.head, 0, -.32 * ease(k01(t, W_('A1', 'approche') + .12, W_('A1', 'approche') + .3)) * (1 - ease(k01(t, A_('Z1') - .16, A_('Z1')))), 0);
+    if (t > A_('A4') && t < A_('Z5') - .3) tourne(B.head, -.16);
+    zey.root.updateMatrixWorld(true); vis.draw(t, { vif: true, seq: EXD, parle, look: regZ(t) });
   }
   // ---------------- AÏCHA : position a le long de l'axe (devant Zeyro), animations, rage
   const seqA = [[0, 'Idle_Loop'], [A_('N7') - .1, 'Walk_Loop', 0, { v: 1.2 }], [VE - .02, 'Sprint_Loop', 0, { v: 1.5 }], [VE + .64, 'Idle_Loop'], [A_('A3') - .1, 'Idle_Talking_Loop', 0, { v: 2 }], [B_('A3'), 'Idle_Loop'], [A_('A4') + .1, 'Zombie_Idle_Loop', 0, { v: 2.2 }],
@@ -201,7 +222,7 @@ export async function build({ canvas, timeline: TL }) {
       else if (t < FT) { const c1 = W_('Z5', "j'vais") - .1, z = vite(k01(t, W_('Z5', 'mechoui') - .06, W_('Z5', 'mechoui') + .04)); if (t < c1) C(t, pt(1.7, .8, .55), pl(hZ, [0, -.2, 0]), 36, { ap: .005, roll: 5 }); else C(t, pl(pt(1.4 - z * .2, .25, 0), [0, 1.14, 0]), pl(hZ, [0, -.07, 0]), 35, { ap: .006, roll: -4 }); }
       else if (t < T20) { const d = t - FT, choc = IMP.reduce((m, i) => Math.max(m, t > i ? Math.exp(-(t - i) * 7) : 0), 0) * .022, m = .55 + (hA[0] - ZX) * UX * .0; // caméra de côté, au ras de l'eau, qui suit
         if (d < .45) C(t, pt(.62, 4.4 - d * 1.2, .7), pt(.62, 0, 1.05), 38, { ap: 0 });
-        else if (t < IMP[0] + .42) C(t, pt(.75 + d * .05, 3.4, .85), pt(.6, 0, 1.0), 40, { ap: 0, shake: choc, roll: 3 });
+        else if (t < IMP[0] + .42) C(t, pt(jeu ? .4 : .75 + d * .05, jeu ? 3.7 : 3.4, .85), pt(jeu ? lerp(.06, .5, ease(k01(t, FT + 1.2, FT + 1.6))) : .6, 0, 1.0), 40, { ap: 0, shake: choc, roll: 3 });
         else if (t < IMP[1] + .42) C(t, pt(.1, 3.1 - (t - IMP[0]) * .2, 1.25), pt(.72, 0, 1.06), 45, { ap: 0, shake: choc, roll: -4 });
         else if (t < IMP[2] + .5) C(t, pt(1.0, 3.2, .3), pt(1.0, 0, 1.2), 44, { ap: 0, shake: choc, roll: 5 });
         else if (t < tPlouf + .95) C(t, pt(lerp(1.4, 2.5, ease(k01(t, tVol, tPlouf))), 4.9, .75), pt(lerp(1.5, 2.75, ease(k01(t, tVol, tPlouf))), 0, 1.15), 44, { ap: 0, shake: t > tPlouf ? Math.exp(-(t - tPlouf) * 5) * .02 : 0 });

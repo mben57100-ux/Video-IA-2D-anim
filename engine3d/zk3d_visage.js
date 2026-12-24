@@ -113,7 +113,7 @@ export function visage(perso, rep = REP_ZEYRO, o = {}) {
     const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); sg.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); sg.setAttribute('alpha', new THREE.Float32BufferAttribute(al, 1)); sg.setIndex(ind); sg.computeVertexNormals();
     const sm = new THREE.MeshStandardMaterial({ map: tex, roughness: mat.roughness, metalness: 0, transparent: true, depthWrite: false });
     sm.onBeforeCompile = sh => { sh.vertexShader = 'attribute float alpha;\nvarying float vAl;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vAl = alpha;');
-      sh.fragmentShader = 'varying float vAl;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.a = vAl;'); };
+      sh.fragmentShader = 'varying float vAl;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.a = ' + (o.dessin ? 'smoothstep(.42, .58, vAl)' : 'vAl') + ';'); };
     const coque = new THREE.Mesh(sg, sm); coque.renderOrder = 2; coque.receiveShadow = true; perso.bones.head.add(coque); this_coque = coque;
   }
   const X = x => (x - rep.x0) * PX, Y = y => (rep.y1 - y) * PX;
@@ -171,6 +171,29 @@ export function visage(perso, rep = REP_ZEYRO, o = {}) {
     g.fillStyle = '#c4545a'; g.beginPath(); g.ellipse(cx, cy + h * .95, w * .55, h * .4, 0, 0, 7); g.fill();
     g.restore(); g.strokeStyle = LEVRE; g.lineWidth = 5; g.lineJoin = 'round'; chemin(); g.stroke();
   }
+  // ---- STYLE « DESSIN » : visage minimal (yeux ronds coupés net par la paupière, sourcils fins, toute petite bouche qui s'ouvre en ovale)
+  function oeilD(cx, cy, s, e, look) {
+    const hw = 92, hh = 116, lid = cl(e.lid), inner = -s, yL = x => cy - hh + 2 * hh * lid * .98 + e.tilt * 60 * ((x - cx) / hw * inner), low = cy + hh - e.plisse * 62;
+    if (lid > .86) { g.strokeStyle = ENC; g.lineCap = 'round'; g.lineWidth = 17; g.beginPath(); g.moveTo(cx - hw, cy + 26); g.quadraticCurveTo(cx, cy + (e.smile > .3 ? -20 : 62), cx + hw, cy + 26); g.stroke(); return; }
+    g.save(); g.beginPath(); g.ellipse(cx, cy, hw, hh, 0, 0, 7); g.clip(); g.fillStyle = '#fbfaf6'; g.fillRect(cx - hw, cy - hh, hw * 2, hh * 2);
+    const ix = cx + look[0] * hw * .52 - s * 6, iy = cy + 12 + look[1] * hh * .42 + lid * 14, rx = 53, ry = 70;
+    g.fillStyle = IRIS[1]; g.beginPath(); g.ellipse(ix, iy, rx, ry, 0, 0, 7); g.fill(); g.fillStyle = IRIS[0]; g.beginPath(); g.ellipse(ix, iy + 24, rx * .74, ry * .56, 0, 0, 7); g.fill();
+    g.fillStyle = '#0c0a18'; g.beginPath(); g.ellipse(ix, iy - 4, rx * .6, ry * .62, 0, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.ellipse(ix + 20, iy - 26, 11, 15, 0, 0, 7); g.fill();
+    g.fillStyle = peau; g.beginPath(); g.moveTo(cx - hw - 9, cy - hh - 90); g.lineTo(cx - hw - 9, yL(cx - hw - 9)); g.lineTo(cx + hw + 9, yL(cx + hw + 9)); g.lineTo(cx + hw + 9, cy - hh - 90); g.fill(); if (e.plisse > .05) g.fillRect(cx - hw - 9, low, hw * 2 + 18, hh);
+    g.restore(); const ly = x => Math.sqrt(Math.max(0, 1 - ((x - cx) / hw) ** 2)) * hh;
+    const y0 = yL(cx), dy = Math.min(1, Math.abs((y0 - cy) / hh)), w = hw * Math.sqrt(1 - dy * dy * .82) + 7; g.strokeStyle = ENC; g.lineCap = 'round'; g.lineWidth = 19; g.beginPath(); g.moveTo(cx - w, yL(cx - w)); g.lineTo(cx + w, yL(cx + w)); g.stroke();
+    if (e.plisse > .05) { g.lineWidth = 7; g.strokeStyle = 'rgba(90,40,50,.6)'; g.beginPath(); g.moveTo(cx - hw * .62, low); g.lineTo(cx + hw * .62, low); g.stroke(); }
+  }
+  function sourcilD(cx, s, e, extra) {
+    const inner = -s, y = Y(rep.browY) - 34 - (e.browY * 1.5 + extra * 2.6), a = e.browAng, xi = cx + inner * 82, xo = cx - inner * 96, yi = y + a * 74, yo = y - a * 34 + 16, ym = Math.min(yi, yo) - 22 - extra * .7;
+    g.fillStyle = ENC; g.beginPath(); g.moveTo(xi, yi - 18); g.quadraticCurveTo(cx, ym - 21, xo, yo - 5); g.quadraticCurveTo(cx, ym + 24, xi, yi + 19); g.closePath(); g.fill();
+  }
+  function boucheD(e, parle) {
+    const cx = X(0) + e.asym * 16, cy = Y(rep.mouthY) - 14, op = cl(Math.max(e.open * (e.rond > .5 ? 1 : .8), parle)), w = 40 + e.smile * 12;
+    if (op < .1) { g.strokeStyle = '#3a1520'; g.lineCap = 'round'; g.lineWidth = 11; g.beginPath(); g.moveTo(cx - w, cy - e.smile * 7 + e.asym * 12); g.quadraticCurveTo(cx, cy + e.smile * 15, cx + w, cy - e.smile * 7 - e.asym * 14); g.stroke(); return; }
+    const rx = e.rond > .5 ? 24 + op * 16 : 36 + op * 14, ry = 9 + op * (e.rond > .5 ? 62 : 44); g.save(); g.translate(cx, cy + ry * .35); g.rotate(-e.asym * .16); g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, 7); g.fillStyle = '#2c0b14'; g.fill(); g.save(); g.clip();
+    if (op > .3) { g.fillStyle = '#b8434f'; g.beginPath(); g.ellipse(0, ry * .95, rx * .8, ry * .5, 0, 0, 7); g.fill(); } if (e.teeth > .8 && op > .5) { g.fillStyle = '#fbf8f0'; g.fillRect(-rx, -ry, rx * 2, ry * .5); } g.restore(); g.restore();
+  }
   // ---- API : seq = [[t, 'preset'], …] (fondu .2 s) ; parle 0..1 ; look [x,y] ; clign auto
   return {
     peau, tex,
@@ -182,6 +205,7 @@ export function visage(perso, rep = REP_ZEYRO, o = {}) {
       g.save(); g.scale(Wc / Hc, 1); g.fillStyle = gr; g.fillRect(0, 0, Hc, Hc); g.restore();
       g.fillStyle = peau; g.fillRect(Wc * .08, Hc * .08, Wc * .84, Hc * .84);
       if (joues > 0) { g.fillStyle = `rgba(235,120,110,${.25 * joues})`; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(X(s * rep.eyeX * 1.15), Y(rep.mouthY + .02), 70, 34, 0, 0, 7); g.fill(); } }
+      if (o.dessin) { const pq = parle < .12 ? 0 : parle < .4 ? .32 : parle < .7 ? .6 : .85; for (const s of [-1, 1]) { const cx = X(s * rep.eyeX * .98); oeilD(cx, Y(rep.eyeY), s, e, look); sourcilD(cx, s, e, s > 0 ? e.browR : 0); } boucheD(e, pq); tex.needsUpdate = true; return; }
       for (const s of [-1, 1]) { const cx = X(s * rep.eyeX); oeil(cx, Y(rep.eyeY), s, e, look); sourcil(cx, s, e, s > 0 ? e.browR : 0); }
       bouche(e, parle, t);
       tex.needsUpdate = true;
