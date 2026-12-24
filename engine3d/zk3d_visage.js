@@ -47,6 +47,14 @@ export function visage(perso, rep = REP_ZEYRO, o = {}) {
   if (o.sansBoucle) { mat.side = THREE.DoubleSide; const [bx0, bx1, by0, by1] = o.sansBoucle, cnt = new Map(), ok = new Map(), cs = new Map();
     for (let i = 0; i < n; i++) { const r = find(i), x = pos.getX(i), y = pos.getY(i); cnt.set(r, (cnt.get(r) || 0) + 1); const c = col(i), a = cs.get(r) || [0, 0, 0]; cs.set(r, [a[0] + c[0], a[1] + c[1], a[2] + c[2]]); const dans = x > bx0 && x < bx1 && y > by0 && y < by1; ok.set(r, (ok.get(r) ?? true) && dans); }
     for (let i = 0; i < n; i++) { const r = find(i); const m = cs.get(r), peauI = (m[0] + m[1] + m[2]) < 300 * cnt.get(r); if (ok.get(r) && cnt.get(r) < 120 && !peauI) { pos.setXYZ(i, bx0 - .02, (by0 + by1) / 2, 0); } } }
+  // attache de la boucle fondue dans le lobe droit : on retire ces triangles et on pose derrière le lobe gauche (propre) en miroir
+  let lobe = null;
+  if (o.sansBoucle) { const tri = f => [idx[f], idx[f + 1], idx[f + 2]], P = [], N = [], U = [];
+    for (let f = 0; f < idx.length; f += 3) { const T = tri(f); if (T.every(i => pos.getX(i) < -.088 && pos.getX(i) > -.175 && pos.getY(i) > .15 && pos.getY(i) < .235 && pos.getZ(i) > -.03 && pos.getZ(i) < .075) && T.every(i => { const c = col(i); return c[0] + c[1] + c[2] > 380; }))
+      for (const i of [T[0], T[2], T[1]]) { P.push(-pos.getX(i), pos.getY(i) - R0, pos.getZ(i)); N.push(-nor.getX(i), nor.getY(i), nor.getZ(i)); U.push(uv.getX(i), uv.getY(i)); } }
+    let ote = 0; for (let f = 0; f < idx.length; f += 3) { const T = tri(f); if (T.every(i => pos.getX(i) > .098 && pos.getX(i) < .136 && pos.getY(i) > .166 && pos.getY(i) < .207 && pos.getZ(i) > .004 && pos.getZ(i) < .056) || T.every(i => pos.getX(i) > .102 && pos.getX(i) < .134 && pos.getY(i) > .165 && pos.getY(i) < .1925 && pos.getZ(i) > -.021 && pos.getZ(i) < .056)) { idx[f + 1] = idx[f + 2] = idx[f]; ote++; } }
+    geo.index.needsUpdate = true; lobe = new THREE.BufferGeometry(); lobe.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); lobe.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); lobe.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
+    const m = new THREE.Mesh(lobe, mat.clone()); m.castShadow = false; perso.bones.head.add(m); console.log('DBG lobe', ote, 'triangles ôtés,', P.length / 9, 'copiés'); }
   geo.setAttribute('faceMask', new THREE.BufferAttribute(fm, 1));
   const med = k => skins.map(c => c[k]).sort((a, b) => a - b)[skins.length >> 1] | 0;
   const peau = o.peau || `rgb(${med(0)},${med(1)},${med(2)})`;
@@ -81,13 +89,14 @@ export function visage(perso, rep = REP_ZEYRO, o = {}) {
       for (let y = 0; y < GY; y++) for (let x = 0; x < GX; x++) { let a = 0, b = 0; for (let k = -3 * r; k <= 3 * r; k++) { const yy = y + k; if (yy < 0 || yy >= GY) continue; const v = tmp[yy * GX + x]; if (v < -.5) continue; a += w[k + 3 * r] * v; b += w[k + 3 * r]; } if (b > 0) out[y * GX + x] = a / b; }
       return out; };
     const zb = blur(dep, 3);
-    const yA = rep.eyeY - .036, yB = rep.browY + .036, xr = rep.x1 - .012;
+    const lis = (fx, fy) => { fx = Math.min(GX - 1.001, Math.max(0, fx)); fy = Math.min(GY - 1.001, Math.max(0, fy)); const i = Math.floor(fx), j = Math.floor(fy), u = fx - i, v = fy - j, k = j * GX + i, q = [zb[k], zb[k + 1], zb[k + GX], zb[k + GX + 1]]; if (Math.min(...q) < -.5) return Math.max(...q); return lerp(lerp(q[0], q[1], u), lerp(q[2], q[3], u), v); };   // interpolé (sinon : rayures)
+    const yA = rep.eyeY - .036, yB = rep.browY + .036, xr = rep.x1 - (o.large ? .003 : .012);
     const pts = [], uvs = [], al = [], ind = [], NX = 70, NY = 40;
     for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) {
-      const x = -xr + 2 * xr * i / NX, y = yA + (yB - yA) * j / NY, kx = Math.round(gx(x)), ky = Math.round(gy(y)), z = zb[Math.min(GY - 1, Math.max(0, ky)) * GX + Math.min(GX - 1, Math.max(0, kx))];
-      pts.push(x, y - R0, (z < -.5 ? 0 : z) + .0022); uvs.push((x - rep.x0) / (rep.x1 - rep.x0), (y - rep.y0) / (rep.y1 - rep.y0));
-      const ex = Math.min(1, (xr - Math.abs(x)) / .022), ey = Math.min(1, (y - yA) / .012, (yB - y) / .012), nz = Math.hypot(x / .03, (y - (rep.mouthY + rep.eyeY) / 2 - .008) / .028);
-      al.push(z < -.5 ? 0 : Math.max(0, Math.min(ex, ey, Math.min(1, (nz - 1) / .4))));
+      const x = -xr + 2 * xr * i / NX, y = yA + (yB - yA) * j / NY, z = lis(gx(x), gy(y));
+      pts.push(x, y - R0, (z < -.5 ? 0 : z) + .0022 + (o.large ? .004 * Math.max(0, Math.min(1, (Math.abs(x) - .07) / .025)) : 0)); uvs.push((x - rep.x0) / (rep.x1 - rep.x0), (y - rep.y0) / (rep.y1 - rep.y0));
+      const ex = Math.min(1, (xr - Math.abs(x)) / (o.large ? .011 : .022)), ey = Math.min(1, (y - yA) / .012, (yB - y) / .012), nz = Math.hypot(x / .03, (y - (rep.mouthY + rep.eyeY) / 2 - .008) / .028);
+      al.push(z < -.5 ? 0 : Math.max(0, Math.min(ex, ey, Math.min(1, (nz - 1) / .4))) * (o.large ? 1 - Math.min(1, Math.max(0, (Math.abs(x) - .085) / .012)) * Math.min(1, Math.max(0, (rep.eyeY + .018 - y) / .02)) : 1));
     }
     for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { const a = j * (NX + 1) + i; ind.push(a, a + 1, a + NX + 2, a, a + NX + 2, a + NX + 1); }
     const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); sg.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); sg.setAttribute('alpha', new THREE.Float32BufferAttribute(al, 1)); sg.setIndex(ind); sg.computeVertexNormals();

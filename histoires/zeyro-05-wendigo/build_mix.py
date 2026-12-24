@@ -42,7 +42,7 @@ dr = (np.sin(2 * np.pi * 55 * t_all) * .5 + np.sin(2 * np.pi * 82.4 * t_all + np
       + np.sin(2 * np.pi * 110.6 * t_all) * .12 + np.sin(2 * np.pi * 164.8 * t_all) * .05 * np.sin(t_all * .6)) * (.65 + .35 * np.sin(t_all * .21))
 # vent glacé (bruit filtré qui ondule)
 vent = bandnoise(N / SR, 250, 1400) * (.5 + .5 * np.sin(t_all * .37) * np.sin(t_all * .13 + 1))
-pts = [(0, .4), (A("N1"), .55), (A("TITRE"), .9), (A("N3"), .45), (A("Z1"), .35), (A("N4"), .6), (A("N6"), .75), (A("N7"), .85),
+pts = [(0, .0), (A("M1"), .0), (A("M1") + .1, .4), (A("N1"), .55), (A("TITRE"), .9), (A("N3"), .45), (A("Z1"), .35), (A("N4"), .6), (A("N7"), .85),
        (A("M1b"), .2), (A("Z2"), .3), (A("W1"), .7), (A("Z3"), .3), (A("W2"), .8), (A("Z5"), .5), (FIGHT - (.3) / VF, 1.0), (FIGHT, .0),
        (FEND, .0), (A("W3"), .35), (A("N10"), .55), (A("M2"), .4), (A("Z7"), .3), (MAISON - .2, .3), (MAISON, .0)]
 lvl = np.interp(t_all, [p[0] for p in pts], [p[1] for p in pts])
@@ -55,10 +55,9 @@ def corde(f, d=2.0, g=1.0):
 AM = [110.0, 123.5, 130.8, 146.8, 164.8, 174.6, 196.0, 220.0]          # la mineur
 def ligne(t0, notes, mul=1, gain=.12, d=1.4, pan=0):
     for dt, k in notes: add(music, t0 + dt, reverb(corde(AM[k] * mul, d), 1.8, .4), gain, pan)
-ligne(.1, [(0, 0), (1.2, 2), (2.4, 1)], .5, .14, 2.2)
+ligne(A("M1") + .1, [(0, 0), (1.2, 2), (2.4, 1)], .5, .14, 2.2)
 ligne(A("N1"), [(0, 4), (1.0, 5), (2.0, 4), (3.0, 2)], .5, .13, 1.6, -.2)
 ligne(A("N3"), [(0, 0), (1.4, 2), (2.8, 4)], .5, .12, 2.0, .2)
-ligne(A("N6"), [(0, 4), (.7, 5), (1.4, 6), (2.1, 7)], .5, .14, 1.2)
 ligne(A("N7"), [(0, 7), (.9, 6), (1.8, 5), (2.7, 4)], .5, .16, 1.3)
 ligne(A("W2"), [(0, 0), (.4, 1), (.8, 0), (1.2, 1), (1.6, 0)], .5, .2, .6)
 # montée avant le combat (Z5 → FIGHT) : tambours qui accélèrent
@@ -119,8 +118,12 @@ def frigo(d): t = tt(d); return (np.sin(2 * np.pi * 50 * t) * .5 + np.sin(2 * np
 for k in range(14):
     tk = .5 + k * (MAISON - 1) / 14 + R.random() * 1.5
     if tk < MAISON - .5: add(sfx, tk, branche(), .12 + R.random() * .1, R.uniform(-.8, .8))
-add(sfx, .02, hit(.9, 45), .5)
-for a, b in ((0, A("N2")), (A("N4"), A("N5"))):                         # le Wendigo rôde : pas rapides, secs
+add(sfx, A("M1"), hit(.9, 45), .6)
+# accroche : coup au ventre, puis uppercut (mêmes instants que la scène)
+add(sfx, 0, whoosh(.25, 500, 5000), .7); add(sfx, .28, punch(), 1.4); add(sfx, .28, hit(.8, 55), .9); add(sfx, .33, rugit(.5, 95), .4)
+add(sfx, 1.4, whoosh(.3, 300, 4000), .8); add(sfx, 1.69, punch(), 1.5); add(sfx, 1.69, hit(1.4, 40), 1.3); add(sfx, 1.74, os_(), .8); add(sfx, 1.8, rugit(.6, 110), .4)
+for k in range(12): add(music, k * .15, tom(72 if k % 2 == 0 else 98, .3), .5 if k % 4 == 0 else .28)
+for a, b in ((A("M1"), A("N2")), (A("N4"), A("N5"))):                         # le Wendigo rôde : pas rapides, secs
     for k in range(int((b - a) / .381)): add(sfx, a + .15 + k * .381, pasneige(), .45, .4 * (-1) ** k); add(sfx, a + .17 + k * .381, craque(), .2, .4 * (-1) ** k)
 add(sfx, A("N1") - .1, whoosh(1.0, 100, 600), .35)
 add(sfx, A("N2") - .2, rugit(1.6, 60), .35)
@@ -130,12 +133,11 @@ add(sfx, W("N3", "gps"), gps(), .5); add(sfx, W("Z1", "tout") , gps(), .45); add
 add(sfx, W("Z1", "putain"), soupir(), .55)
 add(sfx, W("N4", "trois"), hit(1.0, 48), .8); add(sfx, W("N4", "crane"), os_(), .5)
 add(sfx, A("N5"), whoosh(.6, 100, 900), .4); add(sfx, W("N5", "wendigo"), hit(1.4, 38), 1.0); add(sfx, W("N5", "wendigo"), rugit(1.8, 55), .45)
-add(sfx, A("N6") + .1, hit(.6, 70), .5); add(sfx, A("N7") + .1, hit(.6, 70), .5)
+add(sfx, A("N7") + .1, hit(.6, 70), .5)
 for k in range(int((A("M1b") - .25 - A("N7")) / .303)): add(sfx, A("N7") + .2 + k * .303, pasneige(), .5, -.3); add(sfx, A("N7") + .25 + k * .303, craque(), .25, -.3)   # pas lourds, à-coups
 add(sfx, A("M1b") - .3, souffle(1.6), .25)
 add(sfx, A("W1") + .15, soupir(), .45)                                   # Zeyro soupire
 add(sfx, W("Z2", "jamais"), blip(660), .2)
-add(sfx, A("N8") + .2, os_(), .25)                                       # craquement de cou (tête penchée)
 add(sfx, A("Z3") - .25, whoosh(.4, 200, 2000), .45)                      # il se retourne
 add(sfx, A("W2") - .1, riser(.3), .4); add(sfx, A("W2"), rugit(2.0, 65), .85); add(sfx, A("W2"), hit(1.0, 42), .7)
 add(sfx, W("Z5", "viens") - .2, soupir(), .45)

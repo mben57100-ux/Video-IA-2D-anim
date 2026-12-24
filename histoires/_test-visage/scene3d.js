@@ -10,7 +10,7 @@ export async function build({ canvas }) {
   W.scene.add(new THREE.HemisphereLight('#bcd0ff', '#504040', 1.4));
   const d = new THREE.DirectionalLight('#ffc890', 2.2); d.position.set(2, 3, 4); W.scene.add(d);
   const zey = await Z.zeyroGLB(W, '/modeles/zeyro_v3b.glb', ZEYRO3);
-  const vis = V.visage(zey, undefined, { sansBoucle: [.108, .142, .158, .2] });
+  const vis = V.visage(zey, undefined, { sansBoucle: [.102, .142, .158, .2] });
   const lib = await A.chargerAnims(['/modeles/anim/UAL1_Standard.glb', '/modeles/anim/UAL2_Standard.glb']);
   return { duration: L.length, render(t) { const n = L[Math.min(L.length - 1, Math.floor(t))]; zey.place(0, 0, 0); zey.update(1, {}); A.jouer(zey, lib, 'Idle_Loop', 1, { boucle: true });
     vis.draw(t, { seq: [[0, n]], parle: (t % 1) > .5 ? .5 : 0, look: [.3, 0] });

@@ -41,7 +41,7 @@ export async function build({ canvas, timeline: TL }) {
 
   const P = Z.persoLights(W, { key: '#ffc49a', keyI: .45, fill: '#ffb08a', fillI: .5, rimI: 2.6, rim2I: 1.4 });
   const zey = await Z.zeyroGLB(W, '/modeles/zeyro_v3b.glb', ZEYRO3);
-  const vis = V.visage(zey, undefined, { sansBoucle: [.108, .142, .158, .2] });
+  const vis = V.visage(zey, undefined, { large: true, sansBoucle: [.102, .142, .158, .2] });
   const wen = await Z.zeyroGLB(W, '/modeles/wendigo_cartoon.glb', Object.assign({}, WENDIGO_CARTOON, { hauteur: 2.5 }));
   const lib = await A.chargerAnims(['/modeles/anim/UAL1_Standard.glb', '/modeles/anim/UAL2_Standard.glb']);
   // matières mates façon dessin animé (moins « plastique »)
@@ -80,7 +80,7 @@ export async function build({ canvas, timeline: TL }) {
   const tA0 = A_('N7') - .01, WP = 1.75, WA0 = WP + VWw * acoups(A_('M1b') - .25 - tA0, hWw) * 1.0;
   // rôde : à chaque coupe il repart d'un peu plus loin (il va vite, sinon il sortirait du décor)
   const rode = (t, t0, x0, coupes) => { const c = coupes.filter(x => x <= t).pop() ?? t0, u = acoups(Math.max(0, t - t0), hWc); return [x0 + VWc * (u - acoups(Math.max(0, c - t0), hWc)), u * RWc]; };
-  const CI = [0, A_('N1'), W_('N1', 'tous'), W_('N1', 'voix')], C4 = [A_('N4'), W_('N4', 'trois')];
+  const CI = [A_('M1'), A_('N1'), W_('N1', 'tous'), W_('N1', 'voix')], C4 = [A_('N4'), W_('N4', 'trois')];
 
   // séquences de clips (temps d'animation a = aT(t))
   const seqZ = [[0, 'Idle_Loop'], [tW0, 'Walk_Loop'], [tW1, 'Idle_Loop'], [A_('N6'), 'Idle_Loop'], [A_('M1b') - .3, 'Idle_FoldArms_Loop', 0, { v: 1.6 }], [tTurn, 'Idle_Loop'],
@@ -166,8 +166,8 @@ export async function build({ canvas, timeline: TL }) {
 
     // ================= WENDIGO
     let wx = -2.2, wz = -4.7, wr = Math.PI / 2, aW = a, wl = 0;
-    if (t < A_('N2')) [wx, aW] = rode(t, 0, -3.2, CI);
-    else if (t < A_('N4')) [wx] = rode(A_('N2'), 0, -3.2, CI);
+    if (t < A_('N2')) [wx, aW] = rode(t, A_('M1'), -3.2, CI);
+    else if (t < A_('N4')) [wx] = rode(A_('N2'), A_('M1'), -3.2, CI);
     else if (t < A_('N5')) { [wx, aW] = rode(t, A_('N4'), -4.3, C4); wz = -4.4; }
     else if (t < tA0) { [wx] = rode(A_('N5'), A_('N4'), -4.3, C4); wz = -4.4; wr = Math.PI / 2 - (t > A_('N5') ? .9 * ease(k01(t, A_('N5'), A_('N5') + .22)) : 0); }
     if (t >= tA0) { const u = acoups(Math.max(0, Math.min(t, A_('M1b') - .25) - tA0), hWw); wx = lerp(.9, .12, cl(u / (A_('M1b') - .25 - tA0))); wz = WA0 - VWw * u; wr = Math.PI; aW = u * RWw;
@@ -287,7 +287,7 @@ export async function build({ canvas, timeline: TL }) {
     const hh = { shake };
     // ======================= PLANS (≈ 1,5 s chacun, toujours en mouvement) =======================
     const SH = [
-      [0, k => plan(t, [wh.x + 1.7 - k * .5, .8, lerp(-1.3, -2.1, k)], add(wh, 0, -.45, 0), 38, { ap: .003 }, L3(wh))],                                        // on s'avance entre les sapins vers la silhouette
+      [A_('M1'), k => plan(t, [wh.x + 1.7 - k * .5, .8, lerp(-1.3, -2.1, k)], add(wh, 0, -.45, 0), 38, { ap: .003 }, L3(wh))],                                        // on s'avance entre les sapins vers la silhouette
       [A_('N1'), k => plan(t, faceW(lerp(2.2, 1.4, k), .5, -.05), add(wh, 0, -.06, 0), 30, { ap: .008 }, L3(wh))],                                           // crâne, yeux rouges
       [W_('N1', 'tous'), k => plan(t, [wh.x + 2.0, .3, wh.z + 1.7], add(wh, 0, -.7, 0), 46, { ap: .003 }, L3(wh))],                       // ses pattes avancent par à-coups
       [W_('N1', 'voix'), k => plan(t, [wh.x + 1.6 - k * .3, .3, wh.z + 2.2], add(wh, 0, -.4, 0), 46, { ap: .002 }, L3(wh))],                                   // contre-plongée sur le ciel orange
@@ -305,7 +305,7 @@ export async function build({ canvas, timeline: TL }) {
       [A_('N5'), k => plan(t, faceW(lerp(1.8, 1.15, ease(k)), 0, -.05), L3(wh), 30, { ap: .009 }, L3(wh))],                                                   // « le Wendigo »
       [A_('N6'), k => plan(t, [zPos[0] + 1.5, 4.2 - k * .4, zPos[1] + 3.2], [zPos[0] - .8, .5, zPos[1] - 2.2], 40, { ap: .002 }, L3(zh))],                    // règle 1 : plongée, Zeyro seul
       [A_('N7'), k => plan(t, [wf.x - .7, G(wf.x, wf.z) + .14, wf.z - .9], [wf.x, .35, wf.z + .5], 52, { ap: .004 }, L3(wh))],                                // règle 2 : ses pattes dans la neige, derrière Zeyro
-      [A_('N7') + 1.55, k => plan(t, [1.0 - k * .2, .9, zh.z - 2.7], [.15, 1.45, (zPos[1] + wPos[1]) / 2], 40, { ap: .003, fp: L3(zh) }, L3(wh))],                      // profil : il se dresse dans son dos
+      [A_('N7') + .85, k => plan(t, [1.0 - k * .2, .9, zh.z - 2.7], [.15, 1.45, (zPos[1] + wPos[1]) / 2], 40, { ap: .003, fp: L3(zh) }, L3(wh))],                      // profil : il se dresse dans son dos
       [A_('M1b'), k => plan(t, face(lerp(2.1, 1.8, k), .55, .12), [(zh.x + wh.x) / 2, (zh.y + wh.y) / 2, (zh.z + wh.z) / 2], 32, { ap: .008, fp: L3(zh) }, L3(zh))],                             // le crâne à côté de son visage
       [A_('Z2'), k => plan(t, face(1.35, -.4), add(zh, 0, -.03, 0), 30, { ap: .009, fp: L3(zh) })],                                                          // il parle sans se retourner
       [W_('Z2', 'jamais'), k => plan(t, face(lerp(1.15, 1.05, k), .6, -.05), add(zh, 0, -.04, 0), 28, { ap: .01 })],
@@ -338,7 +338,7 @@ export async function build({ canvas, timeline: TL }) {
       [A_('W3') + 1.1, k => plan(t, [wh.x - .9, .35, wh.z + .9], L3(wh), 36, { ap: .006 }, L3(wh))],
       [A_('Z6'), k => plan(t, face(lerp(1.6, 1.35, k), .4), add(zh, 0, -.06, 0), 28, { ap: .009 })],                                                          // « Ça, c'était le dîner »
       [A_('N10'), k => plan(t, [zPos[0] - 1.0, 1.5, zPos[1] - 2.4], [zPos[0] + .15, .75, zPos[1] + .3], 44, { ap: .002 }, L3(zh))],                           // il repart, l'autre à genoux
-      [A_('N10') + 2.1, k => plan(t, [zPos[0] + 1.5, .45, zPos[1] + 1.2], [zPos[0], .72, zPos[1] - .25], 42, { ap: .003 }, L3(zh))],                              // on le suit, de dos
+      [A_('N10') + 1.35, k => plan(t, [zPos[0] + 1.5, .45, zPos[1] + 1.2], [zPos[0], .72, zPos[1] - .25], 42, { ap: .003 }, L3(zh))],                              // on le suit, de dos
       [A_('M2'), k => plan(t, faceW(lerp(1.5, 1.2, k), .3, -.08), add(wh, 0, -.06, 0), 32, { ap: .008 }, L3(wh))],                                             // il imite la mère
       [A_('Z7'), k => plan(t, face(1.5, -.4), add(zh, 0, -.06, 0), 28, { ap: .01 })],                                                                         // « Bien essayé » (sans se retourner)
       [W_('Z7', 'ma'), k => plan(t, [zPos[0] - .3, .55, zPos[1] - 2.4], [zPos[0], .75, zPos[1]], 34, { ap: .004 }, L3(zh))],                                   // il repart, de face
@@ -408,13 +408,14 @@ export async function build({ canvas, timeline: TL }) {
         <g transform="rotate(-4 540 1430)" text-anchor="middle" font-family="AN" paint-order="stroke" stroke="#000" stroke-width="24" stroke-linejoin="round"><text x="540" y="1345" font-size="160" fill="#fff">IL IMITE</text><text x="540" y="1545" font-size="205" fill="#ff2a2a">TA MÈRE…</text></g>
         <g transform="translate(540,1632)"><rect x="-290" y="-42" width="580" height="78" rx="39" fill="#ff7a12"/><text y="12" text-anchor="middle" ${MS} font-size="40" fill="#fff">ZEYRO vs LE WENDIGO</text></g>`;   // tout tient dans la zone visible du profil (y 240 → 1680)
     let g = '';
-    const fond = t < .5 ? 1 - t / .5 : 0; if (fond > 0) g += `<rect width="1080" height="1920" fill="#000" opacity="${fond}"/>`;
+    { const d = t - A_('M1'); if (d >= 0 && d < .1) g += `<rect width="1080" height="1920" fill="#fff" opacity="${.8 * (1 - d / .1)}"/>`;
+      if (d >= 0 && d < 1.5) g += `<g opacity="${cl(d * 12) * cl((1.5 - d) * 6)}"><rect x="250" y="250" width="580" height="104" rx="18" fill="#000" opacity=".75"/><text x="540" y="321" text-anchor="middle" ${MS} font-size="52" letter-spacing="4" fill="#fff">UN PEU PLUS TÔT…</text></g>`; }
     for (const i of I) { const d = t - i; if (d > 0 && d < .08) g += `<rect width="1080" height="1920" fill="#fff" opacity=".35"/>`; }
     if (t > A_('W1') && t < A_('W1') + .12) g += `<rect width="1080" height="1920" fill="#ff1010" opacity=".35"/>`;
     if (t >= A_('TITRE') && t < A_('N3')) g += ecranVS(t - A_('TITRE'));
     if (t >= W_('N3', 'gps') - .1 && t < A_('Z1') + 1.2) g += gps(t - W_('N3', 'gps') + .1);
     if (t >= A_('N5') && t < A_('N6')) g += titreNom(t - A_('N5'));
-    if (t >= A_('N6') && t < A_('M1b')) g += t < A_('N7') ? carteRegle(t - A_('N6'), 1, 'Si la forêt dit ton nom…', 'tu réponds pas.') : carteRegle(t - A_('N7'), 2, "S'il imite quelqu'un…", 'tu te retournes pas.');
+    if (t >= A_('N6') && t < A_('M1b')) g += t < A_('N7') ? carteRegle(t - A_('N6'), 1, 'Si la forêt dit ton nom…', 'tu réponds pas.') : carteRegle(t - A_('N7'), 1, "S'il imite quelqu'un…", 'tu te retournes pas.');
     if (t >= A_('N8') && t < A_('W2')) g += mangaSfx(t, t - A_('N8'), 'ゴゴゴ', { x: 930, y: 420, rot: 8 });
     if (t >= A_('N9') && t < A_('W3')) { const hpR = 1 - (t > I[0] ? .2 : 0) - (t > I[1] ? .2 : 0) - (t > I[2] ? .3 : 0) - (t > tCr ? .3 : 0);
       g += hudFight(t - A_('N9'), { left: 'Zeyro', right: 'Wendigo', hpL: 1, hpR: Math.max(0, hpR), timer: 3 });
@@ -429,5 +430,8 @@ export async function build({ canvas, timeline: TL }) {
     if (!titre && !carte) g += subtitlesComedy(t, chunks, 'bottom');
     return g;
   }
-  return { duration: DREEL, render: t => render(T2V(t)), hud: t => hud(T2V(t)) };
+  // accroche (2,35 s) : direct au ventre → sa réplique face caméra → uppercut ; le temps réel est renvoyé vers ces moments de l'épisode
+  const TE = CL.T0[1], ZJ = W_('Z5', 'j') - .04, accroche = t => t < .6 ? I[0] + (t - .28) * VF : t < 1.25 ? ZJ + t : I[2] + (t - 1.69) * VF;
+  const hudAccroche = t => { let g = ''; for (const i of [.28, 1.69]) { const d = t - i; if (d > 0 && d < .07) g += `<rect width="1080" height="1920" fill="#fff" opacity=".4"/>`; } return g + subtitlesComedy(t, chunks, 'bottom'); };
+  return { duration: DREEL, render: t => render(!MINI && t < TE ? accroche(t) : T2V(t)), hud: t => !MINI && t < TE ? hudAccroche(t) : hud(T2V(t)) };
 }
