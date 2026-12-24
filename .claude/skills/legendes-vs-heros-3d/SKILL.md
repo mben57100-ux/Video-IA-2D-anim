@@ -35,6 +35,7 @@ Règles d'écriture : narrateur 3e personne, présent ou passé simple de conte 
 ### UNE SEULE RÈGLE (demandé par l'utilisateur après l'ép. 5, resté à 300 vues) — prioritaire sur le tableau
 - **Jamais** de liste « Règle numéro 1, 2, 3 », de cartons de règles ni d'explication de la légende. Une phrase du narrateur suffit :
   **« Les grands-mères apprennent qu'une seule règle aux enfants : [la règle en moins de 8 mots]. »** (garder sa tournure orale, sans « n' »).
+- Le narrateur dit « Les grands-mères apprennent qu'une seule règle aux enfants », puis **la règle elle-même est dite par une vraie voix de grand-mère** (demandé par l'utilisateur), jamais par le narrateur. Essais : `histoires/zeyro-06-aicha-kandicha/essai_voix/`.
 - Plan suivant : Zeyro enfreint cette règle, blasé. Toute la comédie part de là, et la chute y revient.
 - Face-à-face Zeyro / monstre avant 10 s. Durée visée ≈ 1 min 05, toujours plus d'une minute.
 - La phrase est la signature de la série ; l'image et l'action d'ouverture changent à chaque épisode.
