@@ -14,23 +14,24 @@ def tam(a, b, pas, g=1.):
 # HOOK : sel, jambes qui gigotent, hurlement ; elle plonge ; éclair du kaméhaméha
 def grains(a, b, g):
     for x0 in rng.uniform(a, b, int((b - a) * 70)): pose(br(.02, 5000, 14000) * np.exp(-u(.02) * 260), x0, g * rng.uniform(.3, 1))
-h = -DEC; pose(boum(46, .8, 5), h, 1.2); nappe(h, h + 2.12, (26, 38, 39, 45), .16); [pose(boum(48, .4, 9), h + a, .9) for a in (.0, .22, .80, 1.02, 1.55, 1.75)]; [crac(h + a, .85) for a in (.38, .80, 1.22, 1.62)]; pose(souffle(1.0, 120, 700), h + 1.1, .7)
-for k in range(9): pose(br(.07, 2500, 9000) * np.exp(-u(.07) * 45), h + k * .2417, .5)
-for k in range(11): pose(boum(130, .09, 34), h + .1 + k * .185, .4)
-grains(h, h + 2.1, .4); dire(voix('h1'), h + .04, 1.05); pose(souffle(.8, 250, 2600), h + 2.1, 1.4); pose(voix(cri1, .15, 1.0, .1), h + 2.12, .7); crac(h + 2.12, .6); dire(voix('h4', 0, 1.55, .08), h + 2.14, 1.05)
+h = -DEC   # 0 : elle fonce sur nous, « T'ES MORT » ; 0.9 : il sale les jambes, « une seule issue »
+pose(boum(40, .9, 5), h + .30, 1.2); pose(souffle(.5, 250, 2600), h + .45, 1.0); pose(voix(cri1, .15, .55, .1), h + .62, .6); dire(voix('t1'), h, 1.3, 18); h2 = h + .9
+pose(boum(46, .8, 5), h2, 1.3); nappe(h2, h2 + 2.12, (26, 38, 39, 45), .16); [pose(boum(48, .4, 9), h2 + a, .9) for a in (.22, .80, 1.02, 1.55, 1.75)]; [crac(h2 + a, .7) for a in (.38, .80, 1.22, 1.62)]; dire(voix('t2'), h2 + .12, 1.1)
+for k in range(9): pose(br(.07, 2500, 9000) * np.exp(-u(.07) * 45), h2 + k * .2417, .4)
+grains(h2, h2 + 2.1, .35)
 pose(br(.7, 60, 5000) * np.minimum(1, (.7 - u(.7)) / .1), h + 3.0, 1.1); pose(boum(38, .7, 4), h + 3.0, 1.4); eclairs(h + 3.0, h + 3.65, 9, .6)
 # C1 : tête penchée, déchirure, elle s'arrache et fonce
 crac(9.12, .5); x = u(.55); pose(br(.55, 300, 3800) * (.3 + .7 * x / .55) * (rng.random(len(x)) < .6), 10.0, .5); pose(br(.4, 200, 5000) * np.exp(-u(.4) * 11), 10.53, 1.4); pose(boum(44, .9, 5), 10.53, 1.2); nappe(9.1, 10.5, (26, 38, 39), .14); pose(souffle(.6, 200, 2400), 10.95, 1.1); pose(voix(cri1, .15, .75, .06), 10.98, .5)
 # B : mamie, petits gongs, bougie
 nappe(3.0, 9.1, (50, 57, 62), .030); [pose(gong(m, 1.2), 3.05 + i * .52, .13) for i, m in enumerate((62, 65, 69, 74, 72, 69))]; dire(voix('n2'), 3.08); pose(souffle(.25, 600, 4000), 5.48, .5); dire(voix('g'), 5.75); pose(gong(50, 1.6) + gong(51, 1.6), 8.02, .35); pose(boum(60, .5, 8), 8.02, .9)
 # C : explication
-tam(9.1, 14.5, .17, .9); tam(15.55, 17.7, .15, 1.); dire(voix('n3'), 9.18); dire(voix('n4'), 13.38)
+tam(9.1, 14.5, .17, .9); tam(15.55, 17.7, .15, 1.); dire(voix('n3a'), 9.12); dire(voix('n3b'), 10.36); dire(voix('n3c'), 12.16); dire(voix('n4a'), 13.50); dire(voix('n4b'), 14.76); dire(voix('n4c'), 15.98); dire(voix('n4d'), 16.84)
 crac(11.66, .5); crac(12.0, .35); crac(12.55, 1.0); pose(boum(48, .5, 8), 12.55, .9); crac(12.95, .45); crac(13.12, .4); nappe(11.55, 13.35, (26, 38, 39), .12)   # les jambes : os qui craquent
 grains(13.5, 14.6, .5); eclairs(14.55, 15.4, 16, .5); pose(voix(cri2, .1, .8, .1), 14.62, .38); pose(boum(52, .6, 7), 14.66, 1.0)
 x = u(2.1); pose(br(2.1, 300, 6000) * np.minimum(1, x / .4) * (.5 + .5 * (rng.random(len(x)) < .5)), 15.65, .45); pose(voix(cri1, .1, 1.75, .3), 15.95, .42); pose(boum(40, 1.4, 3), 15.6, 1.1); nappe(15.55, 17.75, (50, 54, 57, 62), .05)
 # D–E : il marche, sale les jambes
 def tong(a, g=1.): pose(boum(85, .12, 30) * .5 + br(.12, 300, 2200) * np.exp(-u(.12) * 45), a, .5 * g); pose(br(.24, 700, 3800) * np.exp(-u(.24) * 10) * np.minimum(1, u(.24) / .09), a - .16, .18 * g)
-[tong(17.95 + k * .48) for k in range(3)]; [pose(gong(m), 17.85 + k * .55, .15) for k, m in enumerate((62, 67, 69, 74))]; dire(voix('z1'), 19.82)
+[tong(17.95 + k * .48) for k in range(3)]; [pose(gong(m), 17.85 + k * .55, .15) for k, m in enumerate((62, 67, 69, 74))]; dire(voix('n7'), 18.05); dire(voix('z1'), 19.82)
 for k in range(12): pose(br(.07, 2500, 9000) * np.exp(-u(.07) * 45), 22.05 + k * .2417, .40)
 grains(22.1, 25.2, .34)
 for a in (21.9, 22.5, 22.95, 23.35, 23.7, 24.2, 24.65): crac(a, .45)
@@ -41,7 +42,7 @@ for a in (30.92, 31.37): pose(boum(400, .05, 60), a, .35)
 pose(voix(cri1, .15, .75, .05), 31.78, .75); crac(31.75, .7)
 # FIN : aube, les jambes le suivent
 nappe(F, F + 7.7, (50, 57, 62, 66), .028); [pose(gong(m), F + .1 + k * .42, .15) for k, m in enumerate((62, 67, 69, 74, 72, 69))]; [tong(F + .25 + k * .55) for k in range(5)]; [pose(boum(130, .09, 34) + .3 * br(.09, 500, 3000) * np.exp(-u(.09) * 50), F + .1 + k * .3125, .28) for k in range(8)]
-dire(voix('n5'), F + .18); dire(voix('z4'), F + 3.10); [pose(boum(130, .09, 34) + .3 * br(.09, 500, 3000) * np.exp(-u(.09) * 50), F + 5.62 + k * .3125, .22) for k in range(7)]; [tong(F + 5.5 + k * .55, .8) for k in range(4)]; dire(voix('n6'), F + 5.62); pose(gong(74, .8) + gong(81, .8), F + 7.35, .16)
+dire(voix('n5'), F + .15); dire(voix('z4'), F + 3.10); [pose(boum(130, .09, 34) + .3 * br(.09, 500, 3000) * np.exp(-u(.09) * 50), F + 5.62 + k * .3125, .22) for k in range(7)]; [tong(F + 5.5 + k * .55, .8) for k in range(4)]; dire(voix('n6'), F + 5.62); pose(gong(74, .8) + gong(81, .8), F + 7.35, .16)
 # grillons
 te = t - DEC
 for f, v, p in ((4300, 17, 0), (4750, 21, .4)): M += .010 * np.sin(2 * np.pi * f * t) * np.clip(np.sin(2 * np.pi * v * t), 0, 1) ** 2 * (np.sin(2 * np.pi * (.8 * t + p)) > -.2) * ((te > 17.8) & (te < 27.3) | (te > F))
