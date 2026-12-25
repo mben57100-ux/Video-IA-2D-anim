@@ -4,7 +4,7 @@ import sys, re
 BAS, BASB = 1400, 1540
 # (n = narrateur, p = personnage ; début ; fin ; hauteur ; texte, *mot* = rouge, / = retour à la ligne)
 T = [('n', 0.45, 2.03, BAS, "Si tu l’entends/*siffler* au loin…"),
- ('n', 2.17, 3.95, BAS, "c’est qu’il est déjà/*derrière toi*."),
+ ('n', 2.17, 3.95, 1590, "c’est qu’il est déjà/*derrière toi*."),
  ('n', 5.15, 6.00, 340, "Au *Venezuela*,"),
  ('n', 6.15, 8.65, 340, "les grands-mères n’apprennent/qu’*une seule règle* aux enfants."),
  ('p', 8.85, 10.99, BASB, "S’il siffle tout *près*,/respire."),
@@ -53,7 +53,7 @@ T = [('n', 0.45, 2.03, BAS, "Si tu l’entends/*siffler* au loin…"),
  ('n', 83.92, 85.55, BASB, "dis-moi la légende/de *ton pays*."),
  ('n', 85.72, 86.80, BASB, "Il *arrive*.")]
 # accroche avec Zeyro : 4 s de plus après le cri, tout le reste est décalé d'autant
-T = [q if q[2] < 5 else (q[0], q[1] + 4, q[2] + 4, *q[3:]) for q in T] + [('p', 5.40, 6.15, BAS, "T’as *fini* ?"), ('p', 6.53, 8.50, BAS, "Frérot…/tu *pues* de la gueule.")]
+T = [q if q[2] < 5 else (q[0], q[1] + 4, q[2] + 4, *q[3:]) for q in T] + [('p', 5.40, 6.15, 1560, "T’as *fini* ?"), ('p', 6.53, 8.50, 1590, "Frérot…/tu *pues* de la gueule.")]
 h = lambda s: f'{int(s // 3600)}:{int(s // 60) % 60:02d}:{s % 60:05.2f}'
 FS, PAS = 84, 68   # taille, écart entre les deux lignes (serré)
 def ev(p, a, b, y, x):
