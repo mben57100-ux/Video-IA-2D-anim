@@ -36,16 +36,16 @@ pose(souffle(.2, 900, 5000), 9.62, .6); pose(voix('papi.mp3', 0, 2.6, .1), 9.90,
 # charge : grondement qui monte, battements, syllabes en écho
 def echo(v, g=.38, d=.17, k=4): m = int(d * R); o = np.zeros(len(v) + m * k); [o.__setitem__(slice(i * m, i * m + len(v)), o[i * m:i * m + len(v)] + v * g ** i) for i in range(k)]; return o
 x = u(6.0); mt = x / 6; f = 45 + 95 * mt ** 2; ph = 2 * np.pi * np.cumsum(f) / R; pose((np.sin(ph) + .5 * np.sin(2.01 * ph) + .3 * np.sin(5 * ph + 3 * np.sin(2 * np.pi * 7 * x))) * (.10 + .32 * mt) * np.minimum(1, x / .3), 14.0, 1.0); pose(br(6.0, 1800, 7000) * (.02 + .16 * mt ** 2) * (.6 + .4 * np.sin(2 * np.pi * 13 * x)), 14.0, 1.0)
-for a, i, j in ((14.75, .08, .50), (15.55, .92, 1.45), (16.40, 2.0, 2.45), (17.74, 2.92, 3.42)): pose(echo(voix('kame.mp3', i, j, .06)), a, .95); pose(boum(52, .6, 6), a, .85)
+for q, a in enumerate((14.66, 15.52, 16.40, 17.72)): pose(echo(voix(f'crie{q + 1}.mp3', 0, 1.25, .10), .30, .16, 4), a, 1.0 + .08 * q); pose(boum(52, .6, 6), a, .85)
 for k in range(14): a = 14.7 + 5.0 * (1 - (1 - k / 14) ** 1.5); pose(boum(66, .25, 14), a, .35)
 for a in (16.45, 16.65, 16.85, 17.2, 17.45): pose(boum(40, .9, 5), a, .8); pose(souffle(.6, 150, 1600), a - .05, .8)
 x = u(.7); pose(np.sin(2 * np.pi * 2900 * x) * np.exp(-x * 7) + .6 * np.sin(2 * np.pi * 4350 * x) * np.exp(-x * 9), 18.28, .16)      # éclat dans l'œil
 pose(voix('cri1.mp3', .2, .55, .1), 19.02, .30)
 # HA : coupure nette, puis le rayon
 cut = (t > 19.98) & (t < 20.13); M[cut] *= .05
-pose(echo(voix('ha.mp3', .1, .95, .15), .45, .15, 5), 19.62, 1.15)
+pose(echo(voix('crie5.mp3', 0, 3.5, .20), .28, .19, 4), 19.62, 1.45)
 L = 5.5; x = u(L); en = np.minimum(1, x / .04) * np.where(x < 5.0, 1, np.exp(-(x - 5.0) * 6)); ro = br(L, 60, 900) * 1.5 + br(L, 900, 6000) * .42 * (.7 + .3 * np.sin(2 * np.pi * 17 * x)); to = np.sign(np.sin(2 * np.pi * (72 * x + 2 * np.sin(2 * np.pi * 5 * x)))) * .20 + np.sin(2 * np.pi * (320 * x + 6 * np.sin(2 * np.pi * 9 * x))) * .12
-pose(np.tanh((ro + to) * 1.2) * en, 20.13, .62); pose(boum(38, 1.6, 2.6), 20.13, 1.5); pose(br(.5, 300, 7000) * np.exp(-u(.5) * 9), 20.13, 1.3)
+pose(np.tanh((ro + to) * 1.2) * en * np.where(x < 2.6, .55, np.minimum(1, .55 + (x - 2.6) * 1.5)), 20.13, .62); pose(boum(38, 1.6, 2.6), 20.13, 1.5); pose(br(.5, 300, 7000) * np.exp(-u(.5) * 9), 20.13, 1.3)
 for a in (20.6, 21.7, 22.5, 23.9): pose(boum(44, .8, 5), a, .9)
 pose(voix('cri2.mp3', .1, 1.5, .1), 22.62, .55); pose(voix('cri1.mp3', .1, 1.75, .3), 23.88, 1.0); pose(boum(36, 1.2, 3), 24.62, 1.3); pose(br(.4, 500, 8000) * np.exp(-u(.4) * 12), 24.62, 1.1)
 x = u(1.8); pose(boum(34, 1.8, 2.0) * 1.1 + br(1.8, 60, 1400) * np.exp(-x * 2.4), 25.97, 1.1)
@@ -65,7 +65,7 @@ rz = np.random.default_rng(3)
 def eclairs(a, b, n, g):
     for x0 in np.sort(rz.uniform(a, b, n)):
         d = rz.uniform(.05, .22); x = u(d); s = br(d, 1500, 11000) * (rng.random(len(x)) < .35 + .3 * np.sin(2 * np.pi * rz.uniform(40, 110) * x)) * np.exp(-x * rz.uniform(10, 26)) + .35 * np.sign(np.sin(2 * np.pi * rz.uniform(90, 180) * x)) * np.exp(-x * 22); pose(s, x0, g * rz.uniform(.5, 1.1))
-eclairs(14.0, 14.6, 5, .28); eclairs(14.6, 16.3, 22, .42); eclairs(16.4, 17.7, 24, .65); eclairs(17.7, 18.6, 10, .35); eclairs(19.5, 19.98, 12, .7); eclairs(20.13, 25.2, 60, .55); eclairs(25.3, 26.3, 8, .3)
+eclairs(14.0, 14.6, 5, .28); eclairs(14.6, 16.3, 22, .42); eclairs(16.4, 17.7, 24, .65); eclairs(17.7, 18.6, 10, .35); eclairs(19.5, 19.98, 12, .7); eclairs(20.13, 22.6, 24, .30); eclairs(22.6, 25.2, 34, .55); eclairs(25.3, 26.3, 8, .3)
 for a in (16.45, 20.13, 24.62): x = u(1.1); pose(br(1.1, 80, 5000) * np.exp(-x * 5) * (1 + .8 * np.sin(2 * np.pi * 23 * x)), a, .8)
 pose(souffle(.30, 300, 3500), 13.12, .8); pose(souffle(.48, 200, 2600), 13.44, .9); pose(boum(60, .35, 11), 13.92, .8); pose(souffle(.2, 500, 6000), 19.62, 1.3); pose(boum(52, .5, 8), 19.76, 1.2)
 pose(voix('fini.mp3', 0, 1.0), 5.55, 1.0)
