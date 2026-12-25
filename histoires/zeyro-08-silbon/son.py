@@ -29,7 +29,8 @@ def monstre(f): s = voix(f); return s
 nappe(0, 4.0, (26, 33, 38), .10); tonnerre(.02, .7); siffle(.02, .55, .20, loin=.75, tenue=.75); dire(voix('s1'), .5, 1.15, 16)
 for a, g in ((2.90, .5), (3.38, .45), (3.82, .8)): poseT(boum(46, .5, 8), a, g); poseT(br(.05, 900, 5000) * np.exp(-u(.05) * 60), a, .5 * g)      # il se rapproche dans le noir
 poseT(br(.95, 250, 1800) * (u(.95) / .95) ** 5, 3.20, .32); crac(3.42, .3)
-x = u(1.0); cri = voix('cri1', .15, 1.15, .22); aigu = np.sin(2 * np.pi * np.cumsum(1500 + 500 * np.sin(2 * np.pi * 31 * x) + 260 * np.sin(2 * np.pi * 73 * x)) / R) * np.minimum(1, x / .01) * np.exp(-x * 2.2); cri[:len(aigu)] += .34 * aigu[:len(cri)]; poseT(boum(34, 1.1, 3), 4.15, 1.6); poseT(br(.5, 60, 9000) * np.exp(-u(.5) * 9), 4.15, 1.1); poseT(rev(cri, 1.0, .25), 4.15, 1.15)
+x = u(1.0); cri = voix('cri1', .15, 1.15, .22); aigu = np.sin(2 * np.pi * np.cumsum(1500 + 500 * np.sin(2 * np.pi * 31 * x) + 260 * np.sin(2 * np.pi * 73 * x)) / R) * np.minimum(1, x / .01) * np.exp(-x * 2.2); cri[:len(aigu)] += .34 * aigu[:len(cri)]; 
+if not os.environ.get('SANSCRI'): poseT(boum(34, 1.1, 3), 4.15, 1.6); poseT(br(.5, 60, 9000) * np.exp(-u(.5) * 9), 4.15, 1.1); poseT(rev(cri, 1.0, .25), 4.15, 1.15)
 # --- MAMIE
 nappe(4.0, 11.4, (50, 57, 62), .028); [pose(gong(m, 1.2), 4.05 + i * .5, .12) for i, m in enumerate((62, 65, 69, 74, 72, 69))]; dire(voix('s2'), 4.05); pose(souffle(.25, 600, 4000), 7.08, .45); dire(voix('s3'), 7.35, 1.05); pose(boum(58, .6, 7), 10.97, 1.0); pose(gong(50, 1.6), 10.97, .3)
 # --- LA LÉGENDE

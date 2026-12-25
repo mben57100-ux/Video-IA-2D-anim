@@ -52,6 +52,8 @@ T = [('n', 0.45, 2.03, BAS, "Si tu l’entends/*siffler* au loin…"),
  ('n', 81.60, 83.60, BASB, "Alors si tu entends/*siffler* au loin…"),
  ('n', 83.92, 85.55, BASB, "dis-moi la légende/de *ton pays*."),
  ('n', 85.72, 86.80, BASB, "Il *arrive*.")]
+# accroche avec Zeyro : 4 s de plus après le cri, tout le reste est décalé d'autant
+T = [q if q[2] < 5 else (q[0], q[1] + 4, q[2] + 4, *q[3:]) for q in T] + [('p', 5.40, 6.15, BAS, "T’as *fini* ?"), ('p', 6.53, 8.50, BAS, "Frérot…/tu *pues* de la gueule.")]
 h = lambda s: f'{int(s // 3600)}:{int(s // 60) % 60:02d}:{s % 60:05.2f}'
 FS, PAS = 84, 68   # taille, écart entre les deux lignes (serré)
 def ev(p, a, b, y, x):
