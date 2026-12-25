@@ -32,7 +32,7 @@ for k in range(26):
     pose(boum(70 if k % 4 == 0 else 105, .3, 12), a, .55 if k % 4 == 0 else .26); pose(gong((50, 51, 57, 56)[k % 4], .5), a, .13); pose(br(.05, 3000, 9000) * np.exp(-u(.05) * 70), a, .16)
 M *= np.where(t < 4.66, 1, np.exp(-np.maximum(0, t - 4.66) * 60))
 # monstre
-c1, c2 = voix('cri1.mp3', .15), voix('cri2.mp3', .1); pose(c1[:int(1.25 * R)] * np.minimum(1, (1.25 - u(1.25)[:len(c1[:int(1.25 * R)])]) / .2), .06, .75); pose(c2[:int(.60 * R)] * np.minimum(1, (.60 - u(.60)) / .03), 4.10, .62)
+c1, c2 = voix('cri1.mp3', .15), voix('cri2.mp3', .1); pose(c2[:int(.60 * R)] * np.minimum(1, (.60 - u(.60)) / .03), 4.10, .62)
 pose(souffle(.75, 250, 2200), 1.38, 1.5); pose(boum(48, .6, 5), .98, .7)
 for a in (2.82, 3.34, 3.86): pose(souffle(.24, 1500, 8000), a - .13, 1.1); pose(sum(np.sin(2 * np.pi * f * u(.18)) for f in (3100, 4270, 5530)) * np.exp(-u(.18) * 32), a, .06)
 for a in (1.12, 1.33, 1.95, 2.2): pose(souffle(.16, 120, 900), a, .8)
@@ -50,18 +50,25 @@ pose(souffle(.2, 900, 5000), 9.62, .6); dire(voix('papi.mp3', 0, 2.6, .1), 9.90)
 # charge : grondement qui monte, battements, syllabes en écho
 def echo(v, g=.38, d=.17, k=4): m = int(d * R); o = np.zeros(len(v) + m * k); [o.__setitem__(slice(i * m, i * m + len(v)), o[i * m:i * m + len(v)] + v * g ** i) for i in range(k)]; return o
 x = u(6.0); mt = x / 6; f = 45 + 95 * mt ** 2; ph = 2 * np.pi * np.cumsum(f) / R; pose((np.sin(ph) + .5 * np.sin(2.01 * ph) + .3 * np.sin(5 * ph + 3 * np.sin(2 * np.pi * 7 * x))) * (.10 + .32 * mt) * np.minimum(1, x / .3), 14.0, 1.0); pose(br(6.0, 1800, 7000) * (.02 + .16 * mt ** 2) * (.6 + .4 * np.sin(2 * np.pi * 13 * x)), 14.0, 1.0)
-for q, a in enumerate((14.66, 15.52, 16.40, 17.72)): dire(echo(voix(f'crie{q + 1}.mp3', 0, 1.25, .10), .30, .16, 4), a, 1.15 + .08 * q, 9); pose(boum(52, .6, 6), a, .85)
+for a in (14.66, 15.52, 16.40, 17.72): pose(boum(52, .6, 6), a, .85)
+# UN SEUL cri du Ka au HAAA : chaque syllabe est tenue jusqu'à la suivante (étirée sans changer la hauteur), fondus croisés, réverbe diffuse (pas d'écho qui répète)
+def tenue(f, a, b, d): v = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(a), '-t', str(b - a), '-i', f, '-ac', '1', '-ar', str(R), '-af', f'rubberband=tempo={(b - a) / d:.4f}:formant=preserved:pitchq=quality:transients=smooth', '-f', 's16le', '-'], capture_output=True).stdout, np.int16) / 32768; v = v[:int(d * R)]; return np.tanh(v / np.abs(v).max() * 1.3)
+KM = np.zeros(int(9.6 * R)); FX_ = .09
+for f, a, b, p, q, g0, g1 in (('crie1', 0, 1.12, 14.66, 15.52, 1.12, 1.18), ('crie2', .05, 1.02, 15.52, 16.40, 1.18, 1.22), ('crie3', .04, .88, 16.40, 17.72, 1.20, 1.24), ('crie4', 0, .92, 17.72, 19.64, 1.15, 1.32), ('crie5', 0, 3.5, 19.64, 23.05, 1.35, 1.35)):
+    v = tenue(f + '.mp3', a, b, q - p + FX_); e = np.linspace(g0, g1, len(v)); m = int(FX_ * R); e[:m // 3] *= np.linspace(0, 1, m // 3); e[-m:] *= np.linspace(1, 0, m); i = int((p - 14.66) * R); KM[i:i + len(v)] += v * e
+ri = rng.standard_normal(int(.7 * R)) * np.exp(-u(.7) * 7); ri /= np.sqrt((ri ** 2).sum()); n2 = len(KM) + len(ri); KM = KM + .20 * np.fft.irfft(np.fft.rfft(KM, n2) * np.fft.rfft(ri, n2), n2)[:len(KM)]
+dire(KM, 14.66, 1.20, 9)
 for k in range(14): a = 14.7 + 5.0 * (1 - (1 - k / 14) ** 1.5); pose(boum(66, .25, 14), a, .35)
 for a in (16.45, 16.65, 16.85, 17.2, 17.45): pose(boum(40, .9, 5), a, .8); pose(souffle(.6, 150, 1600), a - .05, .8)
 x = u(.7); pose(np.sin(2 * np.pi * 2900 * x) * np.exp(-x * 7) + .6 * np.sin(2 * np.pi * 4350 * x) * np.exp(-x * 9), 18.28, .16)      # éclat dans l'œil
-pose(voix('cri1.mp3', .2, .55, .1), 19.02, .30)
+pose((lambda x: np.sin(2 * np.pi * np.cumsum(700 + 900 * (x / .30) ** 2) / R) * np.sin(np.pi * x / .30) ** 2)(u(.30)), 19.02, .5)   # goutte de sueur : elle est sans voix
 # HA : coupure nette, puis le rayon
 cut = (t > 19.98) & (t < 20.13); M[cut] *= .05
-dire(echo(voix('crie5.mp3', 0, 3.5, .20), .28, .19, 4), 19.62, 1.55, 7)
 L = 5.5; x = u(L); en = np.minimum(1, x / .04) * np.where(x < 5.0, 1, np.exp(-(x - 5.0) * 6)); ro = br(L, 60, 900) * 1.5 + br(L, 900, 6000) * .42 * (.7 + .3 * np.sin(2 * np.pi * 17 * x)); to = np.sign(np.sin(2 * np.pi * (72 * x + 2 * np.sin(2 * np.pi * 5 * x)))) * .20 + np.sin(2 * np.pi * (320 * x + 6 * np.sin(2 * np.pi * 9 * x))) * .12
 pose(np.tanh((ro + to) * 1.2) * en * np.where(x < 2.6, .55, np.minimum(1, .55 + (x - 2.6) * 1.5)), 20.13, .62); pose(boum(38, 1.6, 2.6), 20.13, 1.5); pose(br(.5, 300, 7000) * np.exp(-u(.5) * 9), 20.13, 1.3)
 for a in (20.6, 21.7, 22.5, 23.9): pose(boum(44, .8, 5), a, .9)
-pose(voix('cri2.mp3', .1, 1.5, .1), 22.62, .55); pose(voix('cri1.mp3', .1, 1.75, .3), 23.88, 1.0); pose(boum(36, 1.2, 3), 24.62, 1.3); pose(br(.4, 500, 8000) * np.exp(-u(.4) * 12), 24.62, 1.1)
+pose(voix('cri1.mp3', .1, 1.85, .3), 23.05, 1.0)   # un seul hurlement
+pose(boum(36, 1.2, 3), 24.62, 1.3); pose(br(.4, 500, 8000) * np.exp(-u(.4) * 12), 24.62, 1.1)
 x = u(1.8); pose(boum(34, 1.8, 2.0) * 1.1 + br(1.8, 60, 1400) * np.exp(-x * 2.4), 25.97, 1.1)
 # il repart : tongs, petits gongs paresseux, puis elle retombe du ciel
 for k in range(7): a = X + 8.45 + k * .55; pose(boum(85, .12, 30) * .5 + br(.12, 300, 2200) * np.exp(-u(.12) * 45), a, .5); pose(br(.24, 700, 3800) * np.exp(-u(.24) * 10) * np.minimum(1, u(.24) / .09), a - .16, .18)

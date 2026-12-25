@@ -7,13 +7,13 @@ T = [('n', 0, 2.40, BAS, "Il n’y a qu’une *seule issue*/pour survivre."),
  ('n', 3.06, 3.86, 1540, "Aux *Philippines*,"), ('n', 3.90, 5.45, 1540, "seules les *grands-mères*/la connaissent."),
  ('p', 5.75, 7.92, BAS, "Si tu trouves des *jambes*/toutes seules…"), ('p', 8.01, 9.05, BAS, "mets du *sel* !"),
  ('n', 9.12, 10.32, BAS, "C’est la *Manananggal*."), ('n', 10.38, 12.18, BAS, "Elle s’arrache en deux/pour venir te *bouffer*…"), ('n', 12.22, 13.60, BAS, "et elle laisse ses *jambes*/derrière elle."),
- ('n', 13.64, 14.82, BAS, "Un peu de *sel* dessus…"), ('n', 14.86, 15.96, BAS, "et elle peut plus/se *recoller*."), ('n', 16.0, 17.08, BAS, "Et au lever du *soleil*…"), ('n', 17.12, 17.86, BAS, "elle *crame*."),
- ('n', 17.95, 18.95, BAS, "Sauf que *Zeyro*…"), ('n', 19.0, 19.74, BAS, "il s’en *fout*."),
+ ('n', 13.64, 14.82, BAS, "Un peu de *sel* dessus…"), ('n', 14.86, 15.96, BAS, "et elle peut plus/se *recoller*."), ('n', 16.0, 17.08, BAS, "Et au lever du *soleil*…"), ('n', 17.12, 17.86, BAS, "elle *brûle*."),
+ ('n', 17.90, 18.64, BAS, "Sauf que *Zeyro*…"), ('n', 18.68, 19.80, BAS, "il s’en *fout* complètement."),
  ('p', 19.82, 21.18, BAS, "C’est à *qui*, ça ?"), ('p', 28.15, 30.02, BAS, "Rends-moi/*mes jambes* !"), ('p', 30.06, 31.80, BAS, "Fallait pas les/laisser *traîner*."),
  ('n', .15 + 63.6, 1.02 + 63.6, 1530, "Depuis,"), ('n', 1.06 + 63.6, 2.62 + 63.6, 1530, "ses jambes le suivent/*partout*."), ('p', 3.10 + 63.6, 3.75 + 63.6, 1530, "*Non*."), ('p', 3.90 + 63.6, 5.45 + 63.6, 1530, "Allez, rentrez/*chez vous*."), ('n', 5.54 + 63.6, 6.70 + 63.6, 1530, "La prochaine *légende*,"), ('n', 6.78 + 63.6, 7.75 + 63.6, 1530, "c’est ton *pays* ?")]
 T = [(p, a + (DEC if a > 3 else 0), b + (DEC if b > 3.8 else 0), y, x) for p, a, b, y, x in T]
 T += [('p', a + B, b + B, y, x) for a, b, y, x in ((5.55, 6.60, BAS, "T’as *fini* ?"), (9.90, 10.95, BAS, "Mon *grand-père*,"), (11.08, 12.44, HAUT, "c’est *Tortue Géniale*."), (12.50, 13.10, BAS, "Tiens."), (13.18, 14.60, BAS, "Mange ton/*Kaméhaméha*."),
- (14.66, 15.46, BAS, "{\\fs96}*Kaaa…*"), (15.52, 16.34, BAS, "{\\fs96}*mééé…*"), (16.40, 17.60, BAS, "{\\fs96}*haaa…*"), (17.72, 18.58, BAS, "{\\fs96}*mééé…*"), (19.64, 22.45, BAS, "{\\fs108}*HAAAAAA !!*"), (28.40, 29.05, BAS, "Allez…"), (29.13, 30.40, BAS, "va te *coucher*."))]
+ (14.66, 15.46, BAS, "{\\fs96}*Kaaa…*"), (15.52, 16.34, BAS, "{\\fs96}*mééé…*"), (16.40, 17.60, BAS, "{\\fs96}*haaa…*"), (17.72, 19.60, BAS, "{\\fs96}*mééé…*"), (19.64, 22.45, BAS, "{\\fs108}*HAAAAAA !!*"), (28.40, 29.05, BAS, "Allez…"), (29.13, 30.40, BAS, "va te *coucher*."))]
 h = lambda s: f'{int(s // 3600)}:{int(s // 60) % 60:02d}:{s % 60:05.2f}'
 FS, PAS = 84, 68   # taille, écart entre les deux lignes (serré)
 def ev(p, a, b, y, x):
