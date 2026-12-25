@@ -31,7 +31,7 @@ dire(voix('s4'), 11.45); [pose(boum(62, .16, 22) + .5 * br(.16, 200, 1800) * np.
 [os_(14.8 + k * .11, .35, 620 + 110 * (k * 7 % 5)) for k in range(7)]; crac(15.35, .6); crac(15.8, .5); nappe(14.75, 17.5, (26, 32, 38, 39), .10)
 dire(voix('s5'), 17.55); [os_(17.8 + k * .45, .35, 640 + 90 * (k * 3 % 4)) for k in range(7)]; [os_(20.98 + k * .28, .55, 700 + 60 * k) for k in range(5)]; nappe(20.9, 23.6, (26, 38, 39, 45), .13); pose(boum(44, .9, 5), 22.42, 1.0); crac(22.55, .5)
 # --- LA MAUVAISE PORTE
-dire(voix('s6'), 23.65); x = u(.95); pose((.5 + .5 * np.sin(2 * np.pi * np.cumsum(7 + 16 * x) / R)) ** 6 * br(.95, 500, 2600) * np.sin(np.pi * x / .95), 25.35, .9)      # la porte grince
+dire(voix('s6'), 23.65); x = u(.95); pose((.5 + .5 * np.sin(2 * np.pi * np.cumsum(7 + 16 * x) / R)) ** 6 * br(.95, 500, 2600) * np.sin(np.pi * x / .95), 25.18, .9)      # la porte grince
 nappe(27.05, 30.4, (26, 38, 39), .09); dire(monstre('s7'), 27.08, 1.05, 9); [os_(27.2 + a, .5, 760 + 60 * i) for i, a in enumerate((.45, 1.75, 2.62))]; [os_(29.6 + k * .24, .28, 260) for k in range(4)]
 [pose(br(.07, 1500, 6000) * np.sin(np.pi * u(.07) / .07), 30.5 + k * .157, .28) for k in range(10)]; dire(voix('s8'), 30.85, 1.05); pose(boum(50, .5, 7), 32.28, .7); dire(voix('s9'), 32.30, 1.05); goutte(32.72); goutte(33.25, .3); goutte(34.7, .3)
 # --- IL CASSE LE CADRE
