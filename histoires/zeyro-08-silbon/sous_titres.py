@@ -12,9 +12,9 @@ T = [('n', .50, 2.05, BAS, "Si tu l’entends/*siffler* au loin…"), ('n', 2.25
  ('p', 27.08, 28.35, BAS, "Deux cent *quatre*…"), ('p', 28.42, 29.60, BAS, "deux cent *cinq*…"), ('p', 29.68, 30.42, BAS, "deux cent…"),
  ('p', 30.85, 32.05, BAS, "C’est *ça*/que tu cherches ?"), ('p', 32.30, 34.10, BAS, "Vas-y, compte *moins fort*,/frérot."), ('p', 34.20, 34.98, BAS, "J’essaie de *dormir*."),
  ('n', 35.20, 35.65, BAS, "Et là…"), ('n', 35.70, 38.10, BAS, "il a fait la *seule chose*/à ne pas faire."), ('p', 39.45, 40.75, BAS, "C’était mon *papi*, ça."),
- ('n', 41.20, 42.15, BAS, "Il crie *pas*."), ('n', 42.20, 43.35, BAS, "Il s’énerve *pas*."), ('n', 43.42, 44.72, BAS, "Son corps bouge/*tout seul*…"), ('n', 44.76, 46.42, BAS, "avant même/qu’il y pense."),
- ('p', 46.72, 47.22, BAS, "{\\fs100}*Ultra…*"), ('p', 47.26, 48.50, BAS, "{\\fs100}*Ultra… Instinct.*"), ('p', 53.0, 53.92, BAS, "Trop *lent*."),
- ('n', 54.0, 54.92, BAS, "*Cent* coups."), ('n', 54.98, 55.98, BAS, "*Zéro* touche."), ('n', 56.08, 58.05, BAS, "Et il a même pas sorti/les *mains* de ses poches."), ('p', 58.20, 59.38, BAS, "Allez… à *moi*."),
+ ('n', 41.20, 42.20, BAS, "Il crie *pas*."), ('n', 42.32, 43.50, BAS, "Il s’énerve *pas*."), ('n', 43.66, 44.95, BAS, "Son corps bouge/*tout seul*…"), ('n', 45.05, 46.35, BAS, "avant même/qu’il y pense."),
+ ('p', 46.55, 47.20, BAS, "{\\fs100}*Ultra…*"), ('p', 47.24, 49.55, BAS, "{\\fs112}*INSTINCT !!!*"), ('p', 52.62, 53.92, BAS, "Trop *lent*."),
+ ('n', 54.0, 54.78, BAS, "*Cent* coups."), ('n', 54.84, 55.72, BAS, "*Zéro* touche."), ('n', 55.80, 58.02, BAS, "Et il a même pas sorti/les *mains* de ses poches."), ('p', 58.12, 59.38, BAS, "Allez… à *moi*."),
  ('p', 62.05, 62.72, BAS, "Tiens."), ('p', 62.82, 64.20, BAS, "Fallait juste l’*enterrer*,/ton père."), ('n', 64.36, 66.15, BASB, "*Deux cents ans*/qu’il comptait."), ('n', 66.30, 67.78, BASB, "Et personne lui avait/jamais dit…"), ('n', 67.82, 68.95, BASB, "qu’il pouvait *s’arrêter*."), ('p', 68.98, 69.35, BASB, "*Merci…*"),
  ('p', 69.45, 70.10, BASB, "Et mon *cadre* ?"), ('p', 70.42, 71.35, BASB, "Qui me le *rembourse* ?"),
  ('n', 71.55, 73.45, BASB, "Alors si tu entends/*siffler* au loin…"), ('n', 73.72, 75.40, BASB, "dis-moi la légende/de *ton pays*."), ('n', 75.60, 76.40, BASB, "Il *arrive*.")]

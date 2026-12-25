@@ -92,7 +92,7 @@ from concurrent.futures import ThreadPoolExecutor
 P = dict(zip(E, ThreadPoolExecutor(4).map(rend, E))); X = np.zeros((n, 2))
 for k, x in P.items(): a = np.abs(x).max(1); X += x * (G[k] * .16 / (np.sqrt(np.mean(x[a > .02] ** 2)) + 1e-9) * .35 if (a > .02).any() else 0)
 t = np.arange(n) / R
-for a, b in ((45.87, 45.92), (46.75, 47.22), (59.40, 60.04)): X *= np.where((t > a) & (t < b), .06, 1)[:, None]      # silences nets
+for a, b in ((45.87, 45.92), (46.52, 47.20), (59.40, 60.04)): X *= np.where((t > a) & (t < b), .06, 1)[:, None]      # silences nets
 # niveau : régulier d'une scène à l'autre, puis baissé sous les voix
 niv = np.interp(t, [0, 3.9, 4.1, 11.3, 11.5, 20, 23.5, 23.7, 34.9, 35.1, 37.2, 38.2, 40.9, 45.8, 47.2, 48.5, 48.6, 52.3, 52.5, 53.9, 54, 56.3, 56.5, 59.4, 60, 61.6, 61.8, 69.2, 69.4, 76.4], [.09, .09, .062, .062, .075, .095, .095, .075, .078, .09, .09, .05, .07, .13, .10, .11, .15, .15, .10, .11, .14, .14, .09, .12, .15, .12, .075, .085, .078, .075])
 def rms(x, s): m = int(s * R); c = np.cumsum(np.r_[0, (x ** 2).mean(1)]); i = np.arange(n); a, b = np.maximum(0, i - m // 2), np.minimum(n, i + m // 2); return np.sqrt((c[b] - c[a]) / (b - a) + 1e-10)
