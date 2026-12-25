@@ -11,10 +11,9 @@ def N(i, at, d, notes, v=90):
 def B(at, notes, v=100, k='bat'): N(k, at, .12, notes, v)
 KICK, SN, HH, HO, CR, RI, T1, T2, T3, RIM = 36, 38, 42, 46, 49, 51, 48, 45, 41, 37
 BB, C_, AM, DM = (46, 53, 58, 62), (48, 55, 60, 64), (45, 52, 57, 60), (50, 57, 62, 65)      # la « royal road » : Si♭, Do, La m, Ré m
-# 1. ACCROCHE : rien sous « T'ES MORT ! », puis impact, cordes qui grincent, tambours
-N('hit', .92, .5, (38, 50), 118); N('trem', .92, 2.05, (50, 51, 57, 63), 78); N('celli', .92, 2.05, (26, 38), 100)
-for k, a in enumerate((.95, 1.32, 1.69, 2.06, 2.43, 2.62, 2.80)): N('taiko', a, .3, 38 if k % 2 == 0 else 45, 92 + 5 * k)
-for k, m in enumerate((57, 58, 62, 63, 65, 68, 69, 74, 75, 77, 80, 81)): N('cordes', 1.0 + k * .165, .16, m, 60 + 5 * k)
+# 1. ACCROCHE : tension sous « une seule issue », coup au moment du choc
+N('trem', 0, .58, (50, 57), 70); N('celli', 0, .58, (26, 38), 90); N('hit', .60, .5, (38, 50), 112); N('celli', .62, 2.35, (26, 38), 88); N('trem', .95, 2.0, (62, 63), 62); [N('pizz', a, .25, m, 100) for a, m in ((.95, 81), (1.50, 86), (1.90, 88))]
+for k, a in enumerate((1.7, 2.06, 2.43, 2.62, 2.80)): N('taiko', a, .3, 38 if k % 2 == 0 else 45, 92 + 5 * k)
 N('cuivre', 3.0, .55, (50, 57, 62), 115); N('hit', 3.0, .5, 50, 110); B(3.0, (KICK, CR), 115)
 # 2. MAMIE 3.7 → 9.8 : koto mystérieux
 for k, m in enumerate((50, 57, 62, 63, 67, 69, 70, 74, 70, 69, 63, 62, 57, 62, 63, 69, 67)): N('koto', 3.72 + k * .36, .9, m, 84 if k % 4 == 0 else 66)
