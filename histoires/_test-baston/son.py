@@ -18,7 +18,10 @@ def mixe(M, V, K):
 def limite(x, c=.89): e = np.abs(x); q = 220; P = np.pad(e, (0, -len(e) % q)).reshape(-1, q).max(1); P = np.maximum(P, np.maximum(np.r_[P[1:], 0], np.r_[0, P[:-1]])); G = np.minimum(1, c / np.maximum(P, 1e-6)); G = np.minimum(G, np.minimum(np.r_[G[1:], 1], np.r_[1, G[:-1]])); return np.clip(x * np.interp(np.arange(len(x)), np.arange(len(G)) * q + q / 2, G), -c, c)
 def br(d, a, b): return bp(rng.standard_normal(int(d * R)), a, b)
 def voix(f, a=0, b=99, fin=.04):
-    v = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-ac', '1', '-ar', str(R), '-f', 's16le', '-'], capture_output=True).stdout, np.int16) / 32768; v = v[int(a * R):int(b * R)].copy(); v /= np.abs(v).max(); m = int(fin * R); v[-m:] *= np.linspace(1, 0, m); v[:200] *= np.linspace(0, 1, 200); return np.tanh(v * 1.3)
+    v = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-ac', '1', '-ar', str(R), '-f', 's16le', '-'], capture_output=True).stdout, np.int16) / 32768; v = v[int(a * R):int(b * R)].copy(); v /= np.abs(v).max(); m = int(fin * R); v[-m:] *= np.linspace(1, 0, m); v[:200] *= np.linspace(0, 1, 200)
+    if 'cri1' in f or 'cri2' in f:   # cri d'horreur : une octave en dessous + un râle modulé + un filet suraigu
+        i = np.arange(len(v)); lent = lambda k: np.interp(i * k, i, v, right=0); w = .55 * v + .95 * lent(.52) + .55 * lent(.74) * np.sign(np.sin(2 * np.pi * 38 * i / R)) + .30 * np.interp((i * 1.6) % max(1, len(v) - 1), i, v); w[-m:] *= np.linspace(1, 0, m); v = np.tanh(w / np.abs(w).max() * 2.6)
+    return np.tanh(v * 1.3)
 def boum(f, d, q=8): x = u(d); return np.sin(2 * np.pi * (f * x + f * .06 * (1 - np.exp(-x * 30)))) * np.exp(-x * q)
 def souffle(d, a, b): x = u(d); return br(d, a, b)[:len(x)] * np.sin(np.pi * x / d) ** 2
 def gong(m, d=1.): x = u(d); f = 440 * 2 ** ((m - 69) / 12); return sum(a * np.sin(2 * np.pi * f * r * x) * np.exp(-x * q) for r, a, q in ((1, .6, 3.5), (2.01, .28, 6), (2.9, .22, 9), (4.2, .12, 14)))
