@@ -1,12 +1,14 @@
 # Épisode 8. Musique originale façon anime, calée sur le montage (temps en secondes de la vidéo finale).
 # python3 musique.py sons.wav bus.npy sortie.wav   (sons.wav, bus.npy : sorties de son.py)
 # Il faut : fluidsynth + fluid-soundfont-gm (FluidR3, licence MIT), pip install mido
-import sys, subprocess, tempfile, wave, numpy as np, mido
-R = 44100; FIN = 76.4; SF = '/usr/share/sounds/sf2/FluidR3_GM.sf2'; rng = np.random.default_rng(4)
-INS = dict(harpe=(46, 50), cuatro=(24, 80), piano=(0, 60), koto=(107, 40), shami=(106, 88), flute=(77, 64), trem=(44, 50), cordes=(48, 76), celli=(42, 40), pizz=(45, 80), choeur=(52, 64), cor=(60, 50), cuivre=(61, 74), gtrG=(30, 14), gtrD=(30, 114), lead=(29, 64), basse=(34, 64), hit=(55, 64), taiko=(116, 64), rhodes=(4, 58), sub=(38, 64))   # programme, panoramique
-G = dict(harpe=1., cuatro=1.05, piano=1.05, koto=1., shami=1.05, flute=1., trem=.8, cordes=.8, celli=1., pizz=.9, choeur=.75, cor=.9, cuivre=.95, gtrG=.62, gtrD=.62, lead=.72, basse=.95, hit=.75, taiko=1.1, rhodes=.9, sub=.8, bat=1.0, orch=.9)
+import sys, json, subprocess, tempfile, wave, numpy as np, mido
+R = 44100; FIN = 87.0; SF = '/usr/share/sounds/sf2/FluidR3_GM.sf2'; rng = np.random.default_rng(4)
+INS = dict(bois=(115, 72), vibra=(11, 56), harpe=(46, 50), cuatro=(24, 80), piano=(0, 60), koto=(107, 40), shami=(106, 88), flute=(77, 64), trem=(44, 50), cordes=(48, 76), celli=(42, 40), pizz=(45, 80), choeur=(52, 64), cor=(60, 50), cuivre=(61, 74), gtrG=(30, 14), gtrD=(30, 114), lead=(29, 64), basse=(34, 64), hit=(55, 64), taiko=(116, 64), rhodes=(4, 58), sub=(38, 64))   # programme, panoramique
+G = dict(bois=.8, vibra=.95, harpe=1., cuatro=1.05, piano=1.05, koto=1., shami=1.05, flute=1., trem=.8, cordes=.8, celli=1., pizz=.9, choeur=.75, cor=.9, cuivre=.95, gtrG=.62, gtrD=.62, lead=.72, basse=.95, hit=.75, taiko=1.1, rhodes=.9, sub=.8, bat=1.0, orch=.9)
 E = {k: [] for k in [*INS, 'bat', 'orch']}
+TPS = np.array(json.load(open('temps.json')), float); vers = lambda a: float(np.interp(a, TPS[:, 0], TPS[:, 1])); BRUT = 0      # BRUT = 1 : temps de la vidéo directement
 def N(i, at, d, notes, v=90):
+    if not BRUT: d = min(max(d, vers(at + d) - vers(at)), d * 1.8); at = vers(at)
     for m in (notes if hasattr(notes, '__iter__') else [notes]): E[i].append((max(0, at + (0 if d < .03 else rng.uniform(-.004, .004))), d, int(m), int(np.clip(v + rng.integers(-5, 6), 1, 127))))
 def B(at, notes, v=100, k='bat'): N(k, at, .12, notes, v)
 KICK, SN, HH, HO, CR, RI, T1, T2, T3, RIM = 36, 38, 42, 46, 49, 51, 48, 45, 41, 37
@@ -29,26 +31,34 @@ def pose_(a, b, bt, v=1., mel=1):
             if a + q * bt < b - .1: N('cuatro', a + q * bt, bt * .9, m, 100 * v)
 # 1. ACCROCHE
 N('celli', 0, 2.25, (26, 38), 86); N('trem', .1, 2.1, (50, 51), 66); N('hit', 2.32, .5, (38, 50), 114); N('trem', 2.35, .95, (62, 63), 74); N('celli', 2.35, .95, (26, 38), 92); N('hit', 3.31, .6, (38, 50), 122); N('cuivre', 3.31, .5, (50, 51, 57), 112); B(3.31, CR, 112, 'orch')
-# 2. MAMIE : harpe des llanos, mystérieuse
-for k, m in enumerate((50, 57, 62, 65, 69, 65, 48, 55, 60, 64, 67, 64, 46, 53, 58, 62, 65, 62, 45, 52, 57, 61, 64)): N('harpe', 4.02 + k * .30, 1.0, m, 86 if k % 6 == 0 else 66)
-N('celli', 4.0, 7.2, (38, 45), 54); N('flute', 7.1, .9, 69, 56); N('trem', 9.4, 1.6, (57, 62), 54); N('taiko', 10.97, .5, 38, 108)
-def osti(a, b, pas, L, g0, g1):
-    n = int((b - a) / pas)
-    for k in range(n): v = g0 + (g1 - g0) * k / n; m = L[k // 16 % len(L)][k % 8]; N('pizz', a + k * pas, pas * .9, m, v); N('celli', a + k * pas, pas * .85, m - 12, v * .9)
-RE = (50, 50, 57, 50, 62, 50, 57, 53); SI = (46, 46, 53, 46, 58, 46, 53, 50); DO = (48, 48, 55, 48, 60, 48, 55, 52)
-# 3. LA LÉGENDE : il marche, il compte ; ça monte, puis tout se tend
-osti(11.4, 17.4, .2, (RE, SI), 66, 90); N('choeur', 11.4, 3.2, (50, 57), 60); N('choeur', 14.7, 2.7, (46, 53, 58), 70); N('flute', 14.6, 1.2, 62, 62)
-for k in range(8): N('taiko', 11.4 + k * .8, .4, 38, 78 + 3 * k)
-osti(17.5, 22.3, .17, (SI, DO), 76, 112); N('choeur', 17.5, 2.6, (46, 53, 62), 74); N('choeur', 20.2, 2.1, (48, 55, 63), 86); N('trem', 20.9, 1.4, (68, 69), 78)
-for k in range(12): N('taiko', 17.5 + k * .4, .3, 38 if k % 2 == 0 else 45, 76 + 3 * k)
-N('hit', 22.42, .6, (38, 50), 118); N('trem', 22.45, 1.0, (62, 63, 68), 78)
-# 4. LA MAUVAISE PORTE : pizzicati qui se moquent, suspense, puis la boucle posée
-for k, m in enumerate((50, 0, 53, 57, 0, 56, 53, 0, 50, 0, 53, 57, 60, 62)):
-    if m: N('pizz', 23.7 + k * .235, .2, (m, m + 12), 92)
-N('celli', 27.05, 3.2, (26, 27, 38), 70); N('trem', 27.1, 3.1, (62, 63), 60); [N('taiko', 27.4 + k * .5, .3, 38, 60 + 5 * k) for k in range(6)]
-pose_(30.45, 34.9, .52)
+# 2-4. AVANT LE COMBAT : une petite musique d'anime qui ne s'arrête pas (koto, flûte, pizzicati, tambourins), même air partout, de plus en plus habillé
+BRUT = 1; q0 = 5.15; bt = .5625
+AIR = [(0, 74, 1), (1, 77, .5), (1.5, 76, .5), (2, 74, 1), (3, 69, 1), (4, 70, 1), (5, 74, .5), (5.5, 72, .5), (6, 70, 1), (7, 65, 1), (8, 67, 1), (9, 72, .5), (9.5, 70, .5), (10, 69, 1), (11, 67, 1), (12, 69, 1), (13, 72, .5), (13.5, 76, .5), (14, 74, 1.8)]
+ACC = [(38, (57, 62, 65)), (46, (58, 62, 65)), (48, (55, 60, 64)), (45, (57, 60, 64))]
+def air(a, b, inst, v, oct=0, perc=0, basse=0, acc=None, piz=0):
+    k0 = int(round((a - q0) / bt)); k = k0
+    while q0 + k * bt < b - .08:
+        x = q0 + k * bt; q = k % 16; bas, ac = ACC[q // 4]; w = k % 4
+        for m0, m, d in AIR:
+            if int(m0) == q and x + (m0 - q) * bt < b - .08:
+                for i, vi in inst: N(i, x + (m0 - q) * bt, d * bt * .95, m + oct, v * vi)
+        if acc and w in (1, 3): N(acc, x, bt * .8, ac, v * .62)
+        if piz: [N('pizz', x + h * bt, bt * .3, (bas + 12, bas + 19, bas + 24, bas + 19)[(w * 2 + int(h * 2)) % 4], v * .72) for h in (0, .5)]
+        if basse and w in (0, 2): N('basse', x, bt * 1.6, bas if w == 0 else bas + 7, v * basse)
+        if perc >= 1: B(x + .5 * bt, HH, 40 * perc ** .5); (w % 2 == 0) and N('bois', x, .1, 76 if w == 0 else 72, 50)
+        if perc >= 2: (w == 0) and N('taiko', x, .4, 38, 84); (w == 2) and N('taiko', x + .5 * bt, .3, 45, 66)
+        if perc >= 3: (w == 0 or w == 2) and B(x, KICK, 96); (w % 2 == 1) and B(x, (SN, 39), 74); B(x, HH, 58); (w == 2) and B(x + .75 * bt, KICK, 70)
+        k += 1
+air(5.15, 13.1, [('koto', 1.)], 84, perc=0, piz=0); N('harpe', 5.15, 1.4, (50, 57, 62, 65), 74); N('harpe', 9.65, 1.4, (48, 55, 60), 66); N('celli', 5.15, 7.7, (38, 45), 44); N('taiko', 12.42, .5, 38, 104)
+air(13.1, 19.65, [('koto', 1.), ('flute', .72)], 88, perc=1, piz=1, basse=.9); N('choeur', 13.15, 6.3, (50, 57, 62), 52)
+air(19.65, 24.6, [('koto', 1.), ('shami', .8), ('flute', .75)], 94, perc=2, piz=1, basse=1.); N('choeur', 19.7, 4.8, (53, 58, 62), 66); N('trem', 23.3, 1.3, (68, 69), 74)
+N('hit', 24.67, .6, (38, 50), 112); N('trem', 24.7, 1.4, (62, 63, 68), 72); N('celli', 24.7, 1.45, (26, 38), 84)
+air(26.25, 30.2, [('pizz', 1.), ('vibra', .7)], 92, oct=0, perc=1, basse=.9, acc='koto')
+air(30.2, 33.4, [('koto', .7)], 72, oct=-12, perc=0, piz=1); N('trem', 30.25, 3.1, (62, 63), 50); [N('taiko', 30.4 + k * bt, .3, 38, 58 + 6 * k) for k in range(5)]
+air(33.45, 38.25, [('koto', 1.), ('vibra', .75)], 94, perc=3, basse=1.05, acc='rhodes')
+BRUT = 0
 # 5. IL CASSE LE CADRE
-N('trem', 35.0, 2.05, (50, 56, 62, 68), 92); N('celli', 35.0, 2.05, (26, 38), 104); N('hit', 35.76, .5, (38, 50), 118); [N('taiko', 35.8 + k * .16, .2, 38, 80 + 5 * k) for k in range(8)]; N('hit', 37.13, .9, (38, 50), 126); B(37.13, (KICK, CR), 118)
+N('trem', 35.0, 2.05, (50, 56, 62, 68), 92); N('celli', 35.0, 2.05, (26, 38), 104); N('hit', 35.76, .5, (38, 50), 118); [N('taiko', 35.8 + k * .165, .2, 38, 80 + 5 * k) for k in range(8)]; N('hit', 37.13, .9, (38, 50), 126); B(37.13, (KICK, CR), 118)
 for k, (m, d) in enumerate(((74, .5), (72, .5), (69, .5), (65, 1.1))): N('piano', 38.5 + k * .5, d, m, 70)
 N('cordes', 39.0, 1.9, (50, 57, 62), 46)
 # 6. LA TRANSFORMATION : chœur, tambours, tout s'arrête sur l'œil
@@ -71,13 +81,16 @@ def rock(T0, n0, n1, v=1.):
 rock(48.55, 0, 11); N('hit', 52.35, .4, (38, 50), 118); N('cuatro', 52.7, .2, (57, 62, 65), 88); N('cuatro', 53.1, .2, (57, 62, 65), 80); N('basse', 52.7, .3, 38, 96); [B(53.35 + k * .075, (SN, SN, T1, T1, T2, T2, T3, T3)[k], 90 + 4 * k) for k in range(8)]
 rock(53.95, 4, 11); N('hit', 56.37, .5, (38, 50), 120); N('trem', 56.4, 1.7, (62, 63, 68), 84); N('celli', 56.4, 1.7, (26, 38), 90)
 for k in range(12): N('cordes', 58.45 + k * .078, .07, 69 + k, 88 + 3 * k); B(58.45 + k * .078, SN, 50 + 5 * k, 'orch')
-N('hit', 60.05, 1.3, (38, 50), 122); B(60.05, (KICK, CR), 122); [N(g, 60.05, 1.5, (38, 45, 50), 112) for g in ('gtrG', 'gtrD')]; N('choeur', 60.05, 1.5, (62, 69, 74), 104); N('cordes', 60.05, 1.5, (62, 69, 74, 86), 104); N('cuivre', 60.05, 1.3, (50, 57, 62), 108)
+BRUT = 1; x0 = 65.97; N('hit', x0, 1.3, (38, 50), 122); B(x0, (KICK, CR), 122); [N(g, x0, 1.5, (38, 45, 50), 112) for g in ('gtrG', 'gtrD')]; N('choeur', x0, 1.5, (62, 69, 74), 104); N('cordes', x0, 1.5, (62, 69, 74, 86), 104); N('cuivre', x0, 1.3, (50, 57, 62), 108)
+# « va dormir… trou de balle » : presque rien, puis deux notes qui se moquent
+N('celli', 67.7, 1.4, (38, 45), 48); N('koto', 69.12, .5, 74, 84); N('koto', 70.42, .14, 69, 92); N('koto', 70.56, .14, 65, 92); N('koto', 70.70, .5, 62, 98)
 # 8. LE PÈRE : piano et cordes
+L8 = (79.1 - 70.95) / 4; r8 = L8 / 1.86
 for i, c in enumerate(((46, 53, 58, 62), (48, 55, 60, 64), (45, 52, 57, 60), (50, 57, 62, 65))):
-    a = 61.8 + i * 1.86; [N('piano', a + k * .232, .9, c[(0, 1, 2, 3, 2, 3, 1, 2)[k]] + (12 if k > 3 else 0), 66 + 3 * i) for k in range(8)]; N('cordes', a, 1.86, [m + 12 for m in c[1:]], 48 + 9 * i); N('celli', a, 1.86, c[0] - 12, 56 + 6 * i)
-for q, m, d in ((0, 77, 1.4), (1.6, 76, .3), (1.86, 79, 1.4), (3.4, 77, .3), (3.72, 76, 1.0), (4.75, 72, .8), (5.58, 74, 1.8)): N('flute', 61.8 + q, d, m, 82)
-# 9. CHUTE : la boucle posée revient
-pose_(69.30, 74.7, .52); [N('cuatro', 74.75 + k * .11, .3 if k < 2 else 1.2, m, 104) for k, m in enumerate((69, 72, 74))]; N('basse', 74.97, .7, 38, 100); N('celli', 75.2, 1.15, (26, 38), 74); N('trem', 75.2, 1.15, (62, 63), 66)
+    a = 70.95 + i * L8; [N('piano', a + k * .232 * r8, .9, c[(0, 1, 2, 3, 2, 3, 1, 2)[k]] + (12 if k > 3 else 0), 66 + 3 * i) for k in range(8)]; N('cordes', a, L8, [m + 12 for m in c[1:]], 48 + 9 * i); N('celli', a, L8, c[0] - 12, 56 + 6 * i)
+for q, m, d in ((0, 77, 1.4), (1.6, 76, .3), (1.86, 79, 1.4), (3.4, 77, .3), (3.72, 76, 1.0), (4.75, 72, .8), (5.58, 74, 1.6)): N('flute', 70.95 + q * r8, d * r8, m, 82)
+# 9. CHUTE : le petit air d'avant revient
+q0 = 79.2; air(79.2, 85.3, [('koto', 1.), ('vibra', .75)], 92, perc=3, basse=1.05, acc='rhodes'); [N('koto', 85.42 + k * .12, .3 if k < 2 else 1.1, m, 104) for k, m in enumerate((69, 72, 74))]; N('basse', 85.66, .8, 38, 100); N('celli', 85.8, 1.15, (26, 38), 74); N('trem', 85.8, 1.15, (62, 63), 66)
 # ---- rendu piste par piste
 d = tempfile.mkdtemp(); n = int(FIN * R)
 def rend(k):
@@ -92,12 +105,12 @@ from concurrent.futures import ThreadPoolExecutor
 P = dict(zip(E, ThreadPoolExecutor(4).map(rend, E))); X = np.zeros((n, 2))
 for k, x in P.items(): a = np.abs(x).max(1); X += x * (G[k] * .16 / (np.sqrt(np.mean(x[a > .02] ** 2)) + 1e-9) * .35 if (a > .02).any() else 0)
 t = np.arange(n) / R
-for a, b in ((45.87, 45.92), (46.52, 47.20), (59.40, 60.04)): X *= np.where((t > a) & (t < b), .06, 1)[:, None]      # silences nets
+for a, b in ((4.02, 4.14), (50.68, 50.75), (51.33, 52.42), (65.04, 65.95)): X *= np.where((t > a) & (t < b), .06, 1)[:, None]      # silences nets
 # niveau : régulier d'une scène à l'autre, puis baissé sous les voix
-niv = np.interp(t, [0, 3.9, 4.1, 11.3, 11.5, 20, 23.5, 23.7, 34.9, 35.1, 37.2, 38.2, 40.9, 45.8, 47.2, 48.5, 48.6, 52.3, 52.5, 53.9, 54, 56.3, 56.5, 59.4, 60, 61.6, 61.8, 69.2, 69.4, 76.4], [.09, .09, .062, .062, .075, .095, .095, .075, .078, .09, .09, .05, .07, .13, .10, .11, .15, .15, .10, .11, .14, .14, .09, .12, .15, .12, .075, .085, .078, .075])
+niv = np.interp(t, [vers(v) for v in (0, 3.9, 4.1, 11.3, 11.5, 20, 23.5, 23.7, 34.9, 35.1, 37.2, 38.2, 40.9, 45.8, 47.2, 48.5, 48.6, 52.3, 52.5, 53.9, 54, 56.3, 56.5, 59.4, 60, 61.6, 61.8, 69.2, 69.4, 76.4)], [.09, .09, .088, .088, .098, .108, .105, .098, .105, .09, .09, .05, .07, .13, .10, .11, .15, .15, .10, .11, .14, .14, .09, .12, .15, .12, .075, .085, .095, .085])
 def rms(x, s): m = int(s * R); c = np.cumsum(np.r_[0, (x ** 2).mean(1)]); i = np.arange(n); a, b = np.maximum(0, i - m // 2), np.minimum(n, i + m // 2); return np.sqrt((c[b] - c[a]) / (b - a) + 1e-10)
 X *= (niv / np.maximum(rms(X, 2.4), .012))[:, None]; X = np.tanh(X * 1.6) / 1.6
-Q = np.load(sys.argv[2]); K = np.repeat(Q[2], 4)[:n]; K = np.pad(K, (0, n - len(K)), constant_values=99); par = K < 90; cib = .17 * 10 ** (-np.where(K < 10, 9, 15.5) / 20); g = np.where(par, np.minimum(1, cib / np.maximum(rms(X, .25), 1e-4)), 1.); q = 441; g = g[::q]; w = 10; pd = np.r_[np.ones(w), g, np.ones(w)]; g = np.array([pd[i:i + 2 * w + 1].min() for i in range(len(g))]); y = 1.; o = []
+Q = np.load(sys.argv[2]); K = np.repeat(Q[2], 4)[:n]; K = np.pad(K, (0, n - len(K)), constant_values=99); par = K < 90; cib = .17 * 10 ** (-np.where(K < 10, 9, np.where(t < 44, 12.5, 15.)) / 20); g = np.where(par, np.minimum(1, cib / np.maximum(rms(X, .25), 1e-4)), 1.); q = 441; g = g[::q]; w = 10; pd = np.r_[np.ones(w), g, np.ones(w)]; g = np.array([pd[i:i + 2 * w + 1].min() for i in range(len(g))]); y = 1.; o = []
 for v in g: y += (v - y) * (.4 if v < y else .06); o.append(y)
 X *= np.interp(np.arange(n), np.arange(len(o)) * q, o)[:, None]
 w = wave.open(sys.argv[1]); s = np.frombuffer(w.readframes(w.getnframes()), np.int16) / 32768; s = np.pad(s, (0, max(0, n - len(s))))[:n]; Y = s[:, None] * .97 + X; Y[-4000:] *= np.linspace(1, 0, 4000)[:, None]
@@ -105,4 +118,4 @@ def ecrit(f, y): w = wave.open(f, 'wb'); w.setnchannels(2); w.setsampwidth(2); w
 ecrit(sys.argv[3], Y)
 if len(sys.argv) > 4: ecrit(sys.argv[4], X)
 v = np.repeat(Q[1], 4)[:n]; v = np.pad(v, (0, n - len(v))); r0, r1 = rms(np.stack([v, v], 1), .3), rms(X, .3)
-for a in range(0, 76, 5): z = (t >= a) & (t < a + 5); p = z & par & (r0 > .05); print(a, 'musique %.3f' % np.sqrt(np.mean(X[z] ** 2)), 'écart voix/musique %.1f dB' % np.median(20 * np.log10(r0[p] / r1[p])) if p.any() else '')
+for a in range(0, 87, 5): z = (t >= a) & (t < a + 5); p = z & par & (r0 > .05); print(a, 'musique %.3f' % np.sqrt(np.mean(X[z] ** 2)), 'écart voix/musique %.1f dB' % np.median(20 * np.log10(r0[p] / r1[p])) if p.any() else '')
