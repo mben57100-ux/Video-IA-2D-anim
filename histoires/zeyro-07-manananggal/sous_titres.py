@@ -10,7 +10,7 @@ T = [('n', .04, "ce@0-.22 mec@.22-.42 a@.42-.58 salé@.58-.9 | les@.9-1.06 jambe
  ('z', 19.82 + DEC, "c'est@0-.48 à@.48-.64 qui,@.64-.84 ça_?@.84-1.5"), ('z', 25.58 + DEC, "il@0-.24 manque@.24-.4 | la@.4-.58 sauce.@.58-1.1"),
  ('m', 28.15 + DEC, "rends-moi@0-.7 | mes@.75-1.0 jambes_!@1.0-1.86"), ('z', 30.06 + DEC, "fallait@0-.48 pas@.48-.58 les@.58-.7 | laisser@.7-.92 traîner.@.92-1.7"),
  ('z', 5.55 + B, "t'as@0-.26 fini_?@.26-1.0"), ('z', 9.90 + B, "mon@0-.26 grand-père,@.26-1.0 | c'est@1.18-1.58 | TORTUE@1.58-1.94 GÉNIALE.@1.94-2.55"), ('z', 12.50 + B, "tiens.@0-.5 | mange@.68-1.06 ton@1.06-1.24 | KAMÉHAMÉHA.@1.24-2.1"),
- ('K', 14.66 + B, "KA…@0-.80"), ('K', 15.52 + B, "MÉ…@0-.82"), ('K', 16.40 + B, "HA…@0-1.0"), ('K', 17.72 + B, "MÉ…@0-.86"), ('H', 19.62 + B, "HAAAAAA_!!@0-2.9"),
+ ('K', 14.66 + B, "KA…@0-.80"), ('K', 15.52 + B, "MÉ…@0-.82"), ('K', 16.40 + B, "HA…@0-1.0"), ('K', 17.72 + B, "MÉ…@0-.86"), ('H', 19.62 + B, "HAAAAAA!!@0-2.9"),
  ('z', 28.40 + B, "allez…@0-.6"), ('z', 29.13 + B, "va@0-.32 te@.32-.44 coucher.@.44-1.2"),
  ('n', .18 + F, "depuis,@0-.54 | les@.88-1.12 jambes@1.12-1.48 | le@1.48-1.56 suivent@1.56-1.9 partout.@1.9-2.4"), ('z', 3.10 + F, "non.@0-.5 | allez,@.8-1.2 | rentrez@1.42-1.72 chez@1.72-1.86 vous.@1.86-2.3"),
  ('n', 5.62 + F, "la@0-.16 prochaine@.16-.34 légende,@.34-.95 | c'est@1.16-1.3 ton@1.3-1.4 pays_?@1.4-2.1")]
@@ -23,10 +23,10 @@ for p, d, s in T:
         W = [(w if p in 'KH' else w.upper(), *tm(x)) for w, x in g]; fin = W[-1][2] + .12
         if gi + 1 < len(gr): fin = min(fin + .15, tm(gr[gi + 1][0][1])[0])
         if p in 'KH':
-            a = W[0][1]; dur = int((W[0][2] - a) * 1000); fs = {'K': 230, 'H': 215}[p]; k = 0
+            a = W[0][1]; dur = int((W[0][2] - a) * 1000); fs = {'K': 230, 'H': 168}[p]; k = 0
             while a + k * .0667 < W[0][2]:
                 q = k * .0667; e = 1.0 + .45 * max(0, 1 - q / .16) + (.22 * q / (dur / 1000)); r = ((k * 7) % 5 - 2) * (1.0 if p == 'K' else 1.6); dx, dy = ((k * 5) % 7 - 3) * (3 if p == 'K' else 6), ((k * 3) % 7 - 3) * (3 if p == 'K' else 6)
-                ev(a + q, min(a + q + .0667, W[0][2]), f'{{\\pos({540 + dx},{1430 + dy})\\fs{fs}\\fscx{100 * e:.0f}\\fscy{100 * e:.0f}\\frz{r}\\bord16\\3c&HE07A10&\\shad0\\blur2}}{W[0][0]}'); k += 1
+                ev(a + q, min(a + q + .0667, W[0][2]), f'{{\\q2\\pos({540 + dx},{1430 + dy})\\fs{fs}\\fscx{100 * e:.0f}\\fscy{100 * e:.0f}\\frz{r}\\bord16\\3c&HE07A10&\\shad0\\blur2}}{W[0][0]}'); k += 1
             continue
         for i, (w, a, b) in enumerate(W):
             z = W[i + 1][1] if i + 1 < len(W) else fin; a = max(a, W[0][1]); tx = ' '.join((f'{{\\c&H{C[p][1]}&\\fscx108\\fscy108}}' if j == i else f'{{\\c&H{C[p][0]}&\\fscx100\\fscy100}}') + v[0] for j, v in enumerate(W)); pop = '\\t(0,70,\\fs126)\\t(70,130,\\fs112)' if i == 0 else ''
