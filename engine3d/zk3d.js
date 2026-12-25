@@ -13,6 +13,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { Pass, FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 export { THREE };
 
@@ -40,6 +41,13 @@ const FinalShader = {
       c = mix(c, flashCol, flash);
       gl_FragColor = vec4(c, 1.); }`,
 };
+// ombres de contact (occlusion ambiante) : 14 échantillons demi-définition, flou qui respecte les bords, teinte violette
+class ContactPass extends Pass { constructor(cam, w, h, o) { super(); this.cam = cam; this.rt = new THREE.WebGLRenderTarget(w / 2, h / 2, { depthBuffer: false }); const vs = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }', u = { tD: { value: null }, iP: { value: new THREE.Matrix4() }, px: { value: new THREE.Vector2(2 / w, 2 / h) }, P0: { value: new THREE.Vector2() }, R: { value: o.rayon ?? .20 } }, z = `uniform sampler2D tD; uniform mat4 iP; varying vec2 vUv; vec3 pos(vec2 q) { vec4 c = iP * vec4(vec3(q, texture2D(tD, q).x) * 2. - 1., 1.); return c.xyz / c.w; }`;
+    this.a = new THREE.ShaderMaterial({ uniforms: u, vertexShader: vs, fragmentShader: z + `uniform vec2 px, P0; uniform float R; void main() { vec3 p = pos(vUv); if (-p.z > 12.) { gl_FragColor = vec4(1.); return; } vec3 r = pos(vUv + vec2(px.x, 0.)), l = pos(vUv - vec2(px.x, 0.)), t = pos(vUv + vec2(0., px.y)), b = pos(vUv - vec2(0., px.y)); vec3 dx = abs(r.z - p.z) < abs(l.z - p.z) ? r - p : p - l, dy = abs(t.z - p.z) < abs(b.z - p.z) ? t - p : p - b, n = normalize(cross(dx, dy));
+      vec2 f = mod(gl_FragCoord.xy, 4.); float a0 = (f.x + f.y * 4.) * 2.399, oc = 0.; for (int i = 0; i < 14; i++) { float k = (float(i) + .5) / 14., a = a0 + float(i) * 2.399, ra = R * sqrt(k) * (.75 + .5 * fract((f.x * 5. + f.y * 3.) / 16.)); vec2 q = vUv + vec2(cos(a), sin(a)) * ra * P0 / -p.z; vec3 v = pos(q) - p; float d = length(v); oc += max(0., dot(n, v) / (d + 1e-4) - .10) * smoothstep(R * 1.6, R * .5, d); } gl_FragColor = vec4(vec3(1. - oc / 14.), 1.); }` });
+    this.b = new THREE.ShaderMaterial({ uniforms: { tA: { value: null }, tC: { value: null }, tD: u.tD, iP: u.iP, px: u.px, F: { value: o.force ?? 1.5 }, teinte: { value: new THREE.Color(o.teinte || '#2a1650') } }, vertexShader: vs, fragmentShader: z + `uniform sampler2D tA, tC; uniform vec2 px; uniform float F; uniform vec3 teinte; void main() { vec4 c = texture2D(tC, vUv); float z0 = pos(vUv).z, s = 0., w = 0.; for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++) { vec2 q = vUv + (vec2(float(i), float(j)) - 1.5) * px; float k = step(abs(pos(q).z - z0), .10) + .001; s += texture2D(tA, q).x * k; w += k; } float a = clamp(1. - (1. - s / w) * F, .0, 1.), lu = smoothstep(.75, 1.15, max(c.r, max(c.g, c.b))); a = mix(a, 1., lu); gl_FragColor = vec4(c.rgb * mix(teinte * .9 + .08, vec3(1.), a), c.a); }` });
+    this.q = new FullScreenQuad(this.a); }
+  render(r, wb, rb) { const c = this.cam, u = this.a.uniforms; u.tD.value = rb.depthTexture; u.iP.value.copy(c.projectionMatrixInverse); u.P0.value.set(c.projectionMatrix.elements[0] / 2, c.projectionMatrix.elements[5] / 2); this.b.uniforms.tC.value = rb.texture; this.b.uniforms.tA.value = this.rt.texture; r.setRenderTarget(this.rt); this.q.material = this.a; this.q.render(r); r.setRenderTarget(this.renderToScreen ? null : wb); this.q.material = this.b; this.q.render(r); } }
 export function makeWorld(o = {}) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, canvas: o.canvas });
   const LR = typeof location !== 'undefined' && new URLSearchParams(location.search).get('lr') ? .5 : 1; renderer.setSize(W, H); renderer.setPixelRatio(LR);
@@ -50,15 +58,16 @@ export function makeWorld(o = {}) {
   scene.background = new THREE.Color(o.sky || '#120a1c');
   scene.fog = new THREE.FogExp2(o.fog || '#1c1026', o.fogDensity ?? .035);
   const camera = new THREE.PerspectiveCamera(o.fov || 35, W / H, .03, 400);
-  const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(W * LR, H * LR, { type: THREE.HalfFloatType, samples: 4 })); composer.setPixelRatio(LR); composer.setSize(W, H);   // samples : bords lissés
+  const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(W * LR, H * LR, { type: THREE.HalfFloatType, samples: 4, ...(o.ao ? { depthTexture: new THREE.DepthTexture(W * LR, H * LR, THREE.UnsignedIntType) } : {}) })); composer.setPixelRatio(LR); composer.setSize(W, H);   // samples : bords lissés
   composer.addPass(new RenderPass(scene, camera));
+  const ao = o.ao ? new ContactPass(camera, W * LR, H * LR, o.ao) : null; if (ao) composer.addPass(ao);
   const dof = new BokehPass(scene, camera, { focus: 3, aperture: .004, maxblur: .012 }); dof.enabled = false; composer.addPass(dof);
   const bloom = new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), o.bloom ?? .9, .55, .72); composer.addPass(bloom);
   composer.addPass(new OutputPass());
   const fin = new ShaderPass(FinalShader); composer.addPass(fin);
   const updaters = [];
   return {
-    renderer, scene, camera, bloom, fin, updaters, dof,
+    renderer, scene, camera, bloom, fin, updaters, dof, ao,
     // flou d'arrière-plan : distance de mise au point (m), ouverture
     focus(d, ap = .006, mx = .014) { dof.enabled = d > 0; dof.uniforms.focus.value = d; dof.uniforms.aperture.value = ap; dof.uniforms.maxblur.value = mx; },
     onUpdate(f) { updaters.push(f); },
