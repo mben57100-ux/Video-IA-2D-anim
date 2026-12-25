@@ -12,8 +12,12 @@ T = [('n', .04, 2.10, BAS, "Ce mec a *salé* les jambes/d’un monstre !"), ('n'
  ('n', .18 + 63.6, .84 + 63.6, 1530, "Depuis,"), ('n', 1.06 + 63.6, 2.75 + 63.6, 1530, "les jambes le suivent/*partout*."), ('p', 3.10 + 63.6, 3.75 + 63.6, 1530, "*Non*."), ('p', 3.90 + 63.6, 5.45 + 63.6, 1530, "Allez, rentrez/*chez vous*."), ('n', 5.62 + 63.6, 6.70 + 63.6, 1530, "La prochaine *légende*,"), ('n', 6.78 + 63.6, 7.75 + 63.6, 1530, "c’est ton *pays* ?")]
 T = [(p, a + (DEC if a > 3 else 0), b + (DEC if b > 3.8 else 0), y, x) for p, a, b, y, x in T]
 T += [('p', a + B, b + B, y, x) for a, b, y, x in ((5.55, 6.60, BAS, "T’as *fini* ?"), (9.90, 10.95, BAS, "Mon *grand-père*,"), (11.08, 12.44, HAUT, "c’est *Tortue Géniale*."), (12.50, 13.10, BAS, "Tiens."), (13.18, 14.60, BAS, "Mange ton/*Kaméhaméha*."),
- (14.66, 15.46, BAS, "{\\fs140}*Kaaa…*"), (15.52, 16.34, BAS, "{\\fs140}*mééé…*"), (16.40, 17.60, BAS, "{\\fs140}*haaa…*"), (17.72, 18.58, BAS, "{\\fs140}*mééé…*"), (19.64, 22.45, BAS, "{\\fs160}*HAAAAAA !!*"), (28.40, 29.05, BAS, "Allez…"), (29.13, 30.40, BAS, "va te *coucher*."))]
+ (14.66, 15.46, BAS, "{\\fs96}*Kaaa…*"), (15.52, 16.34, BAS, "{\\fs96}*mééé…*"), (16.40, 17.60, BAS, "{\\fs96}*haaa…*"), (17.72, 18.58, BAS, "{\\fs96}*mééé…*"), (19.64, 22.45, BAS, "{\\fs108}*HAAAAAA !!*"), (28.40, 29.05, BAS, "Allez…"), (29.13, 30.40, BAS, "va te *coucher*."))]
 h = lambda s: f'{int(s // 3600)}:{int(s // 60) % 60:02d}:{s % 60:05.2f}'
-out = [f'Dialogue: 0,{h(a)},{h(b)},{"N" if p == "n" else "P"},,0,0,0,,{{\\pos(540,{y})}}' + re.sub(r'\*(.+?)\*', r'{\\c&H4B2DFF&}\1{\\c&HFFFFFF&}', x).replace(' !', '\\h!').replace(' ?', '\\h?').replace('/', '\\N') for p, a, b, y, x in sorted(T, key=lambda q: q[1])]
-st = lambda n, f: f'Style: {n},{f},114,&H00FFFFFF,&H00FFFFFF,&H000A0508,&H000A0508,0,0,0,0,100,100,-1,0,1,8,4,5,40,60,0,1'
+FS, PAS = 84, 68   # taille, écart entre les deux lignes (serré)
+def ev(p, a, b, y, x):
+    L = x.split('/'); r = lambda v: re.sub(r'\*(.+?)\*', r'{\\c&H4B2DFF&}\1{\\c&HFFFFFF&}', v).replace(' !', '\\h!').replace(' ?', '\\h?')
+    return [f'Dialogue: 0,{h(a)},{h(b)},{"N" if p == "n" else "P"},,0,0,0,,{{\\pos(540,{y + (i - (len(L) - 1) / 2) * PAS:.0f})}}' + r(v) for i, v in enumerate(L)]
+out = [e for q in sorted(T, key=lambda q: q[1]) for e in ev(*q)]
+st = lambda n, f: f'Style: {n},{f},{FS},&H00FFFFFF,&H00FFFFFF,&H000A0508,&H000A0508,0,0,0,0,100,100,-1,0,1,5,3,5,40,60,0,1'
 open(sys.argv[1], 'w').write('[Script Info]\nScriptType: v4.00+\nPlayResX: 1080\nPlayResY: 1920\nWrapStyle: 2\nScaledBorderAndShadow: yes\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n' + st('N', 'SousTitreItal') + '\n' + st('P', 'SousTitre') + '\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n' + '\n'.join(out) + '\n')
