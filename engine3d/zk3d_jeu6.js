@@ -5,8 +5,16 @@
 // =====================================================================
 const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), mel = (a, b, k) => a + (b - a) * k;
 //            paupières      inclin.  bas    sourcils g [haut, ang]   d [haut, ang]   bouche : large haut  tourne  dx     dy    sourire asym   regard        tête [rx, ry, rz]
-const E = (lg, ld, tilt, bas, sg, sd, w, h, rot, mx, my, sou, asy, look, tete, plus = {}) => ({ lg, ld, tilt, bas, sgy: sg[0], sga: sg[1], sdy: sd[0], sda: sd[1], w, h, rot, mx, my, sou, asy, lx: look[0], ly: look[1], rx: tete[0], ry: tete[1], rz: tete[2], rire: 0, ...plus });
+const E = (lg, ld, tilt, bas, sg, sd, w, h, rot, mx, my, sou, asy, look, tete, plus = {}) => ({ lg, ld, tilt, bas, sgy: sg[0], sga: sg[1], sdy: sd[0], sda: sd[1], w, h, rot, mx, my, sou, asy, lx: look[0], ly: look[1], rx: tete[0], ry: tete[1], rz: tete[2], rire: 0, arc: 1, ...plus });
+// JE-M'EN-FOUS : sourcils plats posés bas sur les yeux (arc ≈ 0), paupières lourdes, bouche molle
+const F = (l, look, tete, o = {}) => E(l, l, .02, .12, [-.0185, .17], [-.0185, .17], o.w ?? .0110, .0018, o.rot ?? 0, o.mx ?? .002, 0, o.sou ?? -.06, o.asy ?? 0, look, tete, { arc: .12 });
 export const JEU = {
+  jmenfous: F(.58, [0, -.45], [0, 0, 0]),
+  mou:      F(.68, [.10, -.70], [.05, .03, .06], { w: .0092, sou: -.12 }),
+  vague:    F(.60, [.75, -.40], [-.02, .10, .04], { mx: .005, rot: .06 }),
+  bof:      F(.62, [-.55, -.45], [0, -.08, -.05], { mx: -.006, rot: -.10, sou: -.15, asy: -.4 }),
+  baille:   F(.98, [0, 0], [-.10, 0, .08], { w: .0080, sou: 0 }),
+  rictus:   F(.60, [0, -.45], [-.04, .03, .08], { w: .0120, mx: .006, rot: .06, sou: .45, asy: .9 }),
   blase:    E(.44, .44, .00, 0,   [0, .10], [0, .10],        .0125, .0018, 0, 0, 0, 0, 0,              [0, 0], [0, 0, 0]),
   ennui:    E(.56, .56, -.06, 0,  [.004, -.10], [.004, -.10], .0095, .0018, 0, .003, 0, -.25, 0,        [.25, -.35], [.07, .05, .07]),
   ciel:     E(.30, .30, -.04, 0,  [.009, -.05], [.009, -.05], .0110, .0018, .06, .004, .001, -.35, .3,   [.35, 1.35], [-.13, .06, .05]),
@@ -32,7 +40,7 @@ export function etat6(t, v = {}) { const [e, x, B] = base(t, v, .15, back); e.lg
   // micro-regards par paliers
   const p = Math.floor(t / .62); e.lx += (v.look?.[0] || 0) + .07 * bruit(p); e.ly += (v.look?.[1] || 0) + .05 * bruit(p + 40);
   // syllabes : la bouche saute d'une forme à l'autre (≈ 45 ms de passage), sourcils qui accentuent
-  if (v.mots) { let j = -1; while (j + 1 < v.mots.length && t >= v.mots[j + 1][0]) j++; const M = z => z < 0 || z >= v.mots.length || !SONS[v.mots[z][1]] ? [e.w, e.h, e.rot, 0] : SONS[v.mots[z][1]]; if (j >= 0 && (SONS[v.mots[j][1]] || t - v.mots[j][0] < .06)) { const a = M(j - 1), b = M(j), k = doux((t - v.mots[j][0]) / .05), s = e.mx < 0 ? -1 : 1; e.w = mel(a[0], b[0], k); e.h = mel(a[1], b[1], k); e.rot = mel(a[2], b[2], k) * s; e.mx += mel(a[3], b[3], k) * s; e.sou *= .45; const acc = cl(e.h / .012) * .0022; e.sgy += acc; e.sdy += acc; } }
+  if (v.mots) { let j = -1; while (j + 1 < v.mots.length && t >= v.mots[j + 1][0]) j++; const M = z => z < 0 || z >= v.mots.length || !SONS[v.mots[z][1]] ? [e.w, e.h, e.rot, 0] : SONS[v.mots[z][1]]; if (j >= 0 && (SONS[v.mots[j][1]] || t - v.mots[j][0] < .06)) { const a = M(j - 1), b = M(j), k = doux((t - v.mots[j][0]) / .05), s = e.mx < 0 ? -1 : 1; e.w = mel(a[0], b[0], k); e.h = mel(a[1], b[1], k); e.rot = mel(a[2], b[2], k) * s; e.mx += mel(a[3], b[3], k) * s; e.sou *= .45; const acc = cl(e.h / .012) * .0022 * e.arc; e.sgy += acc; e.sdy += acc; } }
   if (v.mache) { const m = Math.sin(t * 19), n2 = Math.sin(t * 9.5); e.mx += .0045 * n2; e.my += -.0022 * Math.abs(m); e.rot += .16 * n2; e.w *= .92 + .10 * m; e.sou += .15 * n2; e.sgy += .0012 * m; e.sdy += .0012 * m; }
   return e; }
 export function pose6(t, v = {}) { const [e] = base(t, v, .30, back), a = [e.rx, e.ry, e.rz]; if (v.mots) for (const [q, s] of v.mots) { const x = t - q; if (x > 0 && x < .26 && 'aAor'.includes(s)) a[0] += (s === 'A' ? .050 : .026) * Math.sin(Math.PI * x / .26); } if (v.mache) { a[0] += .020 * Math.sin(t * 19); a[2] += .016 * Math.sin(t * 9.5); } return a; }
