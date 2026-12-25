@@ -4,7 +4,7 @@ import sys, re
 BAS, BASB = 1400, 1540
 # (n = narrateur, p = personnage ; début ; fin ; hauteur ; texte, *mot* = rouge, / = retour à la ligne)
 T = [('n', .50, 2.05, BAS, "Si tu l’entends/*siffler* au loin…"), ('n', 2.25, 3.95, BAS, "c’est qu’il est déjà/*derrière toi*."),
- ('n', 4.05, 4.92, BASB, "Au *Venezuela*,"), ('n', 4.96, 7.25, BASB, "les grands-mères n’apprennent/qu’*une seule règle* aux enfants."),
+ ('n', 4.05, 4.92, 340, "Au *Venezuela*,"), ('n', 4.96, 7.25, 340, "les grands-mères n’apprennent/qu’*une seule règle* aux enfants."),
  ('p', 7.35, 9.35, BASB, "S’il siffle tout *près*,/respire."), ('p', 9.50, 10.90, BASB, "S’il siffle au *loin*…"), ('p', 10.95, 11.38, BASB, "*cours*."),
  ('n', 11.45, 12.40, BAS, "*El Silbón*."), ('n', 12.45, 14.55, BAS, "Il a *tué*/son propre père."), ('n', 14.78, 17.42, BAS, "Et depuis, il porte ses *os*/dans un sac."),
  ('n', 17.55, 19.95, BAS, "La nuit, il s’assoit/devant une *porte*…"), ('n', 20.0, 20.92, BAS, "et il les *compte*."), ('n', 21.05, 22.38, BAS, "S’il arrive au *dernier*,"), ('n', 22.45, 23.58, BAS, "quelqu’un *meurt*/dans la maison."),
