@@ -55,7 +55,7 @@ pose(voix('inspi'), 62.2, .3); hurle('criC', 63.1, .72, 1.2, .3); x = u(1.5); po
 dire(rev(voix('z7'), .9, .18), 67.5, 1.35, 14); montee(67.75, .75, .45, 200, 1700); pose(br(.03, 1500, 9000), 68.50, 1.3); pose(boum(42, .8, 6) + .9 * br(.8, 60, 7000) * np.exp(-u(.8) * 12), 68.55, 2.4); pose(boum(56, .6, 7) + .5 * gong(38, .6), 68.99, 1.6); pose(br(.35, 300, 6000) * (u(.35) / .35) ** 3, 69.02, .7)
 crac(69.38, 1.); cogne(69.40, 36, 1.9); verre_(69.40, 1.2, 50); verre_(69.65, .6, 30); fouet(69.65, .8, .5); hurle('criB', 69.5, .30)
 [crac(70.0 + k * .05, .9) for k in range(5)]; cogne(70.02, 52, 1.6); cogne(70.32, 38, 2.0); [pose(boum(rng.uniform(60, 130), .2, 20) + .7 * br(.2, 150, 2500) * np.exp(-u(.2) * 24), 70.4 + rng.exponential(.45), rng.uniform(.3, .8)) for _ in range(22)]; x = u(1.2); pose(br(1.2, 200, 3500)[:len(x)] * (x / 1.2) ** 1.5 * (np.sin(2 * np.pi * 13 * x) > -.3), 70.45, .35); cogne(71.6, 40, 1.6)
-ambiance(69.4, 87.0, lambda d: pluie(d, .04)); dire(rev(voix('n8'), .8, .15), 72.1, 1.15); [pose(boum(130, .15, 25), a, .3) for a in (73.0, 73.6)]
+ambiance(69.4, 87.0, lambda d: pluie(d, .04)); dire(rev(voix('n8'), .8, .10), 72.1, 1.4, 15); [pose(boum(130, .15, 25), a, .3) for a in (73.0, 73.6)]
 # --- MONTE
 pose(voix('ral'), 74.0, .22); os_(74.75, .5); dire(voix('z8'), 74.7, 1.1); pose(voix('ral2'), 76.6, .2)
 ambiance(78.1, 87.0, lambda d: moteur(d, 36, .11)); dire(voix('f3z'), 78.2, 1.1)
