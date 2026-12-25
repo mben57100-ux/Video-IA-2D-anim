@@ -1,0 +1,61 @@
+# Son de la baston (synthèse + voix) : python3 son.py sortie.wav
+import sys, subprocess, numpy as np, wave
+R = 44100; D = 31.2; n = int(R * D); t = np.arange(n) / R; rng = np.random.default_rng(8); M = np.zeros(n); u = lambda d: np.arange(int(d * R)) / R
+def bp(x, a, b): f = np.fft.rfftfreq(len(x) * 2, 1 / R) + 1e-3; return np.fft.irfft(np.fft.rfft(x, len(x) * 2) / np.sqrt((1 + (a / f) ** 4) * (1 + (f / b) ** 4)))[:len(x)]
+def pose(s, at, g=1.):
+    i = int(at * R); s = s[max(0, -i):]; i = max(0, i); m = min(len(s), n - i)
+    if m > 0: M[i:i + m] += s[:m] * g
+def br(d, a, b): return bp(rng.standard_normal(int(d * R)), a, b)
+def voix(f, a=0, b=99, fin=.04):
+    v = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-ac', '1', '-ar', str(R), '-f', 's16le', '-'], capture_output=True).stdout, np.int16) / 32768; v = v[int(a * R):int(b * R)].copy(); v /= np.abs(v).max(); m = int(fin * R); v[-m:] *= np.linspace(1, 0, m); v[:200] *= np.linspace(0, 1, 200); return np.tanh(v * 1.3)
+def boum(f, d, q=8): x = u(d); return np.sin(2 * np.pi * (f * x + f * .06 * (1 - np.exp(-x * 30)))) * np.exp(-x * q)
+def souffle(d, a, b): x = u(d); return br(d, a, b)[:len(x)] * np.sin(np.pi * x / d) ** 2
+def gong(m, d=1.): x = u(d); f = 440 * 2 ** ((m - 69) / 12); return sum(a * np.sin(2 * np.pi * f * r * x) * np.exp(-x * q) for r, a, q in ((1, .6, 3.5), (2.01, .28, 6), (2.9, .22, 9), (4.2, .12, 14)))
+# musique : tambours et gongs rapides, coupés net quand il attrape le poignet
+for k in range(26):
+    a = 1.0 + k * .14
+    if a > 4.62: break
+    pose(boum(70 if k % 4 == 0 else 105, .3, 12), a, .55 if k % 4 == 0 else .26); pose(gong((50, 51, 57, 56)[k % 4], .5), a, .13); pose(br(.05, 3000, 9000) * np.exp(-u(.05) * 70), a, .16)
+M *= np.where(t < 4.66, 1, np.exp(-np.maximum(0, t - 4.66) * 60))
+# monstre
+c1, c2 = voix('cri1.mp3', .15), voix('cri2.mp3', .1); pose(c1[:int(1.25 * R)] * np.minimum(1, (1.25 - u(1.25)[:len(c1[:int(1.25 * R)])]) / .2), .06, .75); pose(c2[:int(.60 * R)] * np.minimum(1, (.60 - u(.60)) / .03), 4.10, .62)
+pose(souffle(.75, 250, 2200), 1.38, 1.5); pose(boum(48, .6, 5), .98, .7)
+for a in (2.82, 3.34, 3.86): pose(souffle(.24, 1500, 8000), a - .13, 1.1); pose(sum(np.sin(2 * np.pi * f * u(.18)) for f in (3100, 4270, 5530)) * np.exp(-u(.18) * 32), a, .06)
+for a in (1.12, 1.33, 1.95, 2.2): pose(souffle(.16, 120, 900), a, .8)
+# poignet attrapé, bras qui tire
+pose(br(.09, 500, 4500) * np.exp(-u(.09) * 50), 4.67, 1.1); pose(boum(95, .2, 18), 4.67, .9)
+for a in (4.88, 5.80): pose(br(.13, 300, 1600) * np.exp(-u(.13) * 22), a, .28)
+# LA baffe : claquement sec + grave, puis envol et crash
+pose(souffle(.26, 700, 5000), 6.57, .9); x = u(.5); pose(br(.5, 700, 7500) * np.exp(-x * 26) + .5 * np.roll(br(.5, 900, 5000) * np.exp(-x * 40), 700), 6.795, 2.3); pose(boum(58, .8, 6), 6.795, 1.3)
+x = u(.62); pose(np.sin(2 * np.pi * (1500 * x - 900 * x ** 2)) * np.sin(np.pi * x / .62) * .5 + souffle(.62, 300, 3000), 6.98, .30)
+for a, g in ((7.62, 1.0), (7.92, .5), (8.1, .28)): x = u(.6); pose(boum(50, .7, 7), a, 1.2 * g); pose(br(.6, 120, 2500) * np.exp(-x * 11), a, 1.0 * g)
+X = 18.8   # décalage de la fin
+# elle se relève en hurlant ; photo du papi
+pose(voix('cri2.mp3', .1, 1.0, .2), 8.80, .62); pose(souffle(.5, 200, 1800), 8.38, .8)
+pose(souffle(.2, 900, 5000), 9.62, .6); pose(voix('papi.mp3', 0, 2.6, .1), 9.90, 1.0); pose(gong(74, 1.2) + gong(78, 1.2) + gong(81, 1.2), 11.02, .22); pose(voix('mange.mp3', 0, 2.2, .1), 12.50, 1.0)
+# charge : grondement qui monte, battements, syllabes en écho
+def echo(v, g=.38, d=.17, k=4): m = int(d * R); o = np.zeros(len(v) + m * k); [o.__setitem__(slice(i * m, i * m + len(v)), o[i * m:i * m + len(v)] + v * g ** i) for i in range(k)]; return o
+x = u(6.0); mt = x / 6; f = 45 + 95 * mt ** 2; ph = 2 * np.pi * np.cumsum(f) / R; pose((np.sin(ph) + .5 * np.sin(2.01 * ph) + .3 * np.sin(5 * ph + 3 * np.sin(2 * np.pi * 7 * x))) * (.10 + .32 * mt) * np.minimum(1, x / .3), 14.0, 1.0); pose(br(6.0, 1800, 7000) * (.02 + .16 * mt ** 2) * (.6 + .4 * np.sin(2 * np.pi * 13 * x)), 14.0, 1.0)
+for a, i, j in ((14.75, .08, .50), (15.55, .92, 1.45), (16.40, 2.0, 2.45), (17.74, 2.92, 3.42)): pose(echo(voix('kame.mp3', i, j, .06)), a, .95); pose(boum(52, .6, 6), a, .85)
+for k in range(14): a = 14.7 + 5.0 * (1 - (1 - k / 14) ** 1.5); pose(boum(66, .25, 14), a, .35)
+for a in (16.45, 16.65, 16.85, 17.2, 17.45): pose(boum(40, .9, 5), a, .8); pose(souffle(.6, 150, 1600), a - .05, .8)
+x = u(.7); pose(np.sin(2 * np.pi * 2900 * x) * np.exp(-x * 7) + .6 * np.sin(2 * np.pi * 4350 * x) * np.exp(-x * 9), 18.28, .16)      # éclat dans l'œil
+pose(voix('cri1.mp3', .2, .55, .1), 19.02, .30)
+# HA : coupure nette, puis le rayon
+cut = (t > 19.98) & (t < 20.13); M[cut] *= .05
+pose(echo(voix('ha.mp3', .1, .95, .15), .45, .15, 5), 19.62, 1.15)
+L = 5.5; x = u(L); en = np.minimum(1, x / .04) * np.where(x < 5.0, 1, np.exp(-(x - 5.0) * 6)); ro = br(L, 60, 900) * 1.5 + br(L, 900, 6000) * .42 * (.7 + .3 * np.sin(2 * np.pi * 17 * x)); to = np.sign(np.sin(2 * np.pi * (72 * x + 2 * np.sin(2 * np.pi * 5 * x)))) * .20 + np.sin(2 * np.pi * (320 * x + 6 * np.sin(2 * np.pi * 9 * x))) * .12
+pose(np.tanh((ro + to) * 1.2) * en, 20.13, .62); pose(boum(38, 1.6, 2.6), 20.13, 1.5); pose(br(.5, 300, 7000) * np.exp(-u(.5) * 9), 20.13, 1.3)
+for a in (20.6, 21.7, 22.5, 23.9): pose(boum(44, .8, 5), a, .9)
+pose(voix('cri2.mp3', .1, 1.5, .1), 22.62, .55); pose(voix('cri1.mp3', .1, 1.75, .3), 23.88, 1.0); pose(boum(36, 1.2, 3), 24.62, 1.3); pose(br(.4, 500, 8000) * np.exp(-u(.4) * 12), 24.62, 1.1)
+x = u(1.8); pose(boum(34, 1.8, 2.0) * 1.1 + br(1.8, 60, 1400) * np.exp(-x * 2.4), 25.97, 1.1)
+# il repart : tongs, petits gongs paresseux, puis elle retombe du ciel
+for k in range(7): a = X + 8.45 + k * .55; pose(boum(85, .12, 30) * .5 + br(.12, 300, 2200) * np.exp(-u(.12) * 45), a, .5); pose(br(.24, 700, 3800) * np.exp(-u(.24) * 10) * np.minimum(1, u(.24) / .09), a - .16, .18)
+for k, m in enumerate((62, 67, 69, 74, 69)): pose(gong(m), X + 8.45 + k * .55, .16)
+pose(voix('coucher.mp3', 0, .62, .1), X + 9.60, .95); pose(voix('coucher.mp3', 1.68, 2.75, .1), X + 10.33, 1.0)
+x = u(.75); pose(np.sin(2 * np.pi * (1500 * x - 700 * x ** 2)) * (x / .75) ** 2, X + 10.63, .16)
+for a, g in ((11.38, 1.), (11.55, .4)): x = u(.6); pose(boum(50, .7, 7), X + a, 1.2 * g); pose(br(.6, 120, 2500) * np.exp(-x * 11), X + a, 1.0 * g)
+pose(gong(74, .6) + gong(81, .6), X + 11.95, .18)
+for f, v, p in ((4300, 17, 0), (4750, 21, .4)): M += .012 * np.sin(2 * np.pi * f * t) * np.clip(np.sin(2 * np.pi * v * t), 0, 1) ** 2 * (np.sin(2 * np.pi * (.8 * t + p)) > -.2) * ((t > 4.9) & (t < 6.5) | (t > 9.6) & (t < 14) | (t > 27.4))
+pose(voix('fini.mp3', 0, 1.0), 5.55, 1.0)
+M = np.tanh(M * 1.05); M[-3000:] *= np.linspace(1, 0, 3000); w = wave.open(sys.argv[1], 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(R); w.writeframes((M / np.abs(M).max() * .89 * 32767).astype(np.int16).tobytes())
