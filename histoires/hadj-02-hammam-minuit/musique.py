@@ -84,6 +84,14 @@ N('hit', 64.0, 1.0, (26, 38, 50), 126); B(64.0, (KICK, CR), 122); rock(64.0, 0, 
 fete(66.92, 72.8, [('cuatro', 1.), ('pizz', .8), ('flute', .6)], 90, -12, .9, .7); [N('pizz', 72.92 + k * .24, .2, m, 100) for k, m in enumerate((74, 70, 69, 66, 63, 62))]; N('hit', 74.86, .13, (26, 38, 50), 124)
 # ---- rendu piste par piste
 d = tempfile.mkdtemp(); n = int(FIN * R)
+# le corps à corps (temps vidéo directs)
+BRUT = 1
+N('hit', 56.72, .6, (26, 38, 50), 124); rock(56.95, 0, 4, 1., 0); N('trem', 57.1, .85, (74, 75, 80), 104); N('hit', 58.35, .8, (26, 38, 50), 127); B(58.35, (KICK, CR), 124); N('celli', 58.4, 1.0, (26, 27), 92)
+[N('pizz', 59.44 + k * .30, .2, m, 98) for k, m in enumerate((62, 57, 58, 54))]; N('trem', 60.6, .84, (62, 69, 74), 100); [N('taiko', 60.65 + .115 * k, .2, 38, 64 + 8 * k) for k in range(7)]; N('choeur', 60.7, .74, (50, 57, 62), 98)
+rock(61.45, 0, 15, 1.06); [N('cuivre', a, .30, (50, 57, 62, 66), 112) for a in (62.35, 63.15)]; N('hit', 63.15, .5, (26, 38, 50), 126)
+N('hit', 66.65, .9, (26, 38, 50), 127); N('trem', 66.7, .45, (62, 63, 69), 100); N('hit', 67.18, .9, (26, 38, 50), 127); B(67.18, (KICK, CR), 126); N('choeur', 67.36, .86, (62, 66, 69, 74), 112); N('cor', 67.36, .86, (38, 45, 50), 112); N('zorna', 67.4, .78, 86, 100)
+BRUT = 0
+
 def rend(k):
     if not E[k]: return np.zeros((n, 2))
     ch = 9 if k in ('bat', 'orch') else 0; pr, pan = INS.get(k, (16 if k == 'bat' else 48, 64)); ev = []
@@ -96,7 +104,7 @@ from concurrent.futures import ThreadPoolExecutor
 P = dict(zip(E, ThreadPoolExecutor(4).map(rend, E))); X = np.zeros((n, 2))
 for k, x in P.items(): a = np.abs(x).max(1); X += x * (G[k] * .16 / (np.sqrt(np.mean(x[a > .02] ** 2)) + 1e-9) * .35 if (a > .02).any() else 0)
 t = np.arange(n) / R
-for a, b in ((13.18, 13.25), (20.66, 20.74), (24.08, 24.14), (37.86, 37.94), (62.95, 63.20), (63.46, 63.98)): a, b = vers(a), vers(a) + b - a; X *= np.where((t > a) & (t < b), .06, 1)[:, None]      # silences nets
+for a, b in ((13.18, 13.25), (20.66, 20.74), (24.08, 24.14), (37.86, 37.94), (62.95, 63.20), (63.46, 64.70), (55.06, 55.15)): a, b = (66.55, 66.64) if a == 55.06 else (vers(a), vers(a) + b - a); X *= np.where((t > a) & (t < b), .06, 1)[:, None]      # silences nets
 # niveau : régulier d'une scène à l'autre, puis baissé sous les voix
 NIV = [(0, .11), (5.1, .11), (5.3, .08), (9.2, .08), (9.4, .10), (13.1, .10), (13.3, .085), (15, .085), (15.2, .08), (19.4, .085), (20.7, .15), (21.8, .11), (22, .08), (24, .09), (24.3, .11), (28, .12), (29.5, .14), (36.4, .14), (36.6, .12), (38, .14), (42.3, .14), (44.4, .13), (44.6, .08), (46.7, .10), (47.7, .13), (49.2, .10), (52.3, .10), (52.5, .07), (54.4, .09), (55.6, .13), (59, .14), (63.3, .14), (64, .14), (66.7, .12), (67, .09), (75, .095)]
 niv = np.interp(t, [vers(a) for a, _ in NIV], [b for _, b in NIV])

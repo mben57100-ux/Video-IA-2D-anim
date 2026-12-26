@@ -3,8 +3,9 @@ import sys
 from montage import vers, FIN
 D9 = FIN; src = open('../_test-baston/son.py').read(); exec(src[:src.index('# musique')].replace('D = 31.2', f'D = {D9}')); exec(src[src.index('def crac('):src.index('crac(.13')]); rz = np.random.default_rng(3); exec(src[src.index('def eclairs('):src.index('eclairs(14.0')])
 POSE, DIRE = pose, dire   # à partir d'ici, tous les temps sont en « temps scène » (voir montage.py)
-def pose(s, at, g=1.): POSE(s, vers(at), g)
-def dire(s, at, g=1., e=13.): DIRE(s, vers(at), g, e)
+BRUT = 0                 # 1 : temps vidéo directs (corps à corps, page de BD)
+def pose(s, at, g=1.): POSE(s, at if BRUT else vers(at), g)
+def dire(s, at, g=1., e=13.): DIRE(s, at if BRUT else vers(at), g, e)
 BASE = voix; voix = lambda f, a=0, b=99, fin=.04: BASE('voix/' + f + '.wav', a, b, fin)
 def rev(s, d=1.6, g=.35, lo=300, hi=6000): x = u(d); h = bp(rng.standard_normal(len(x)), lo, hi) * np.exp(-x * 4.2 / d); L = len(s) + len(h); w = np.fft.irfft(np.fft.rfft(s, 2 * L) * np.fft.rfft(h, 2 * L))[:L]; w *= g * np.abs(s).max() / np.abs(w).max(); w[:len(s)] += s; return w
 def nappe(a, b, notes, g): d = b - a; x = u(d); e = np.minimum(1, x / .5) * np.minimum(1, (d - x) / .15); pose(sum(np.sin(2 * np.pi * 440 * 2 ** ((m - 69) / 12) * x + .8 * np.sin(2 * np.pi * (.21 + .07 * i) * x)) for i, m in enumerate(notes)) * e, a, g)
@@ -70,7 +71,7 @@ def goutter(a, b, g=.14, e=.6):
 salle = lambda d: br(d, 80, 700)[:int(d * R)] * .06
 N_ = lambda n, at, g=1.18, e=14: dire(voix('n%d' % n), at, g, e)
 # --- ACCROCHE : le massage
-ambiance(0, 5.2, salle); goutter(0, 5.2); N_(1, .10); [(pose(br(.14, 200, 2400) * np.sin(np.pi * u(.14) / .14) ** 2, a, .5), os_(a + .04, .22)) for a in np.arange(.15, 3.0, .29)]; pose(voix('r3', .3, 1.6, .3), 1.6, .13); pschit(.02, 1.2, .16)
+ambiance(0, 5.2, salle); goutter(0, 5.2); N_(1, .06); [(pose(br(.14, 200, 2400) * np.sin(np.pi * u(.14) / .14) ** 2, a, .5), os_(a + .04, .22)) for a in np.arange(.15, 3.0, .29)]; pose(voix('r3', .3, 1.6, .3), 1.6, .13); pschit(.02, 1.2, .16)
 H(1, 3.16); [os_(a, .35) for a in (3.2, 3.62, 4.05, 4.5, 4.85)]
 # --- LA RUE, LA SALLE
 ambiance(5.2, 7.4, vent); N_(2, 5.3); pas(5.3, 9.2, .5, .26); [tch(a, .4) for a in (5.4, 6.4, 7.6, 8.6)]; pose(voix('r3', .1, .6, .3), 6.6, .07); pschit(7.4, 1.6, .18); ambiance(7.4, 17.3, salle); goutter(7.4, 17.3, .13); nappe(7.3, 9.3, (50, 57, 62), .05)
@@ -99,17 +100,35 @@ ambiance(42.4, 66.9, feu); montee(42.0, .5, .3); cogne(42.70, 32, 2.6); debris(4
 H(9, 44.58, 1.28, 15); pose(voix('r3', .2, 1.0, .3), 45.4, .10)
 pose(rev(voix('b2', 0, .8, .2), .8, .2), 46.8, .55); N_(8, 46.85, 1.3); bullet(46.9, .7, .4); plouf(47.65, 1.5); coule(47.5, 52.3, .20); pschit(47.68, 2.2, .5)
 H(10, 49.25, 1.42, 16); [goutte(a, .16) for a in np.arange(49.4, 52.2, .21)]
-goutter(52.4, 56.6, .30, .28); pose(boum(60, .5, 8), 52.42, .7); N_(9, 52.5, 1.25); [battement(a, .7) for a in (53.1, 53.8)]
+goutter(52.4, 56.6, .30, .28); pose(boum(60, .5, 8), 52.42, .7); N_(9, 52.45, 1.25); [battement(a, .7) for a in (53.1, 53.8)]
 H(11, 54.55, 1.3, 15); montee(55.1, 1.5, .45, 50, 800); aura_(55.2, 59.1, .11); eclairs(55.6, 56.7, 10, .2); cogne(55.6, 38, 1.4)
 N_(10, 56.78, 1.28); fouet(57.0, .8); pschit(57.1, 1.8, .40); eclairs(57.1, 59.0, 12, .18); pose(gong(62, .8), 57.12, .22)
+# --- LE CORPS A CORPS (temps vidéo)
+BRUT = 1; ambiance(56.7, 87.3 - 11, feu)
+def choc(a, g=1., f=46): pose(br(.02, 1800, 12000), a - .012, g * .9); frappe(a, f, 2.0 * g); pose(boum(f * .62, .9, 5), a, 1.3 * g); os_(a + .02, .55 * g); pose(br(.16, 300, 3000) * np.exp(-u(.16) * 22), a + .01, 1.1 * g)
+dire(voix('na'), 56.60, 1.32, 14); pose(rev(voix('bc', 0, .95, .15), .8, .2), 57.35, .55); [cogne(a, 40, 1.0) for a in (56.78, 57.0)]; fouet(57.12, 1.3, .5); bullet(57.10, .70, .55); fouet(57.72, .8, .4)
+pose(rev(voix('bc', 0, .6, .1), .6, .2), 57.98, .75); fouet(58.30, 1.4, .42); choc(58.35, 1.25, 40); pose(gong(43, .8), 58.36, .35); sable(58.42, .75, .9); [tch(a, .3) for a in (58.62, 58.78, 58.92)]; debris(58.5, 7, .3)
+goutter(59.2, 60.6, .22, .3); dire(voix('ha'), 59.42, 1.35, 15); pose(br(.18, 900, 6000) * np.sin(np.pi * u(.18) / .18) ** 2, 59.62, .25); montee(60.55, .80, .55, 60, 1200); aura_(60.8, 67.9, .13); cogne(61.30, 36, 1.7); eclairs(60.9, 61.5, 8, .22)
+dire(voix('nc'), 61.42, 1.34, 14); fouet(61.62, 1.2, .4); galop(61.65, 62.25); fouet(62.28, 1.2, .3); choc(62.35, 1.0, 62); os_(62.38, .9); pose(rev(voix('ba', 0, .9, .1), .6, .15), 62.42, .8)
+fouet(63.08, 1.4, .34); choc(63.15, 1.45, 36); pose(gong(38, .9), 63.16, .45); pschit(63.18, .9, .45); [pose(br(.05, 2500, 9000), 63.2 + rng.random() * .3, .25) for _ in range(5)]; bullet(63.22, .5, .4)
+dire(voix('nd'), 64.02, 1.36, 14); pose(rev(voix('bb', .1, 2.4, .2), .5, .12), 64.15, .50)
+for j in range(20):
+    a = 64.05 + (j + .42) / 9
+    if a < 66.28: choc(a, .50 + .12 * (j % 3), 62 + 9 * (j % 4)); fouet(a - .01, .35, .12)
+[(tch(a, .9), pose(boum(90, .2, 16), a, 1.)) for a in (65.33, 65.46, 65.59)]
+fouet(66.60, 1.6, .42); choc(66.65, 1.7, 30); pose(gong(33, 1.), 66.66, .6); bullet(66.72, .42, .5); cogne(67.18, 28, 2.8); debris(67.2, 18, .7); pschit(67.2, 1.2, .35); eclairs(67.2, 68.1, 8, .16)
+dire(voix('hb', 0, .95, .06), 67.34, 1.42, 15); pose(gong(57, .9), 67.42, .30); pose(voix('r1', .1, 1.0, .3), 68.25, .12)
+# la page de BD : chaque case claque, puis la pleine page
+[(pose(br(.03, 1500, 10000), 75.0 + x, 1.1 * q), pose(boum(62 - 6 * k, .35, 9), 75.0 + x, 1.3 * q), cogne(75.0 + x, 48 - 4 * k, .7 * q)) for k, (x, q) in enumerate(((.02, .8), (.24, 1.2), (.46, .9), (.62, .9)))]; pose(gong(38, .7), 75.24, .5); montee(75.55, .40, .4, 200, 3000); frappe(75.95, 28, 2.6); pose(boum(26, 1., 3), 75.95, 1.6); pose(gong(45, 1.), 75.96, .5)
+BRUT = 0
 # --- LA CLAQUETTE
 H(12, 59.15, 1.32, 14); aura_(59.1, 63.4, .14); cogne(59.7, 36, 1.3); montee(59.6, 1.0, .5, 60, 900); eclairs(59.2, 60.5, 10, .2); pose(gong(45, .9), 59.9, .2)
 dire(rev(voix('h13'), 1.1, .20), 60.68, 1.5, 11); [cogne(60.75 + .3 * k, 44 - 3 * k, .8 + .1 * k) for k in range(6)]; montee(60.8, 1.8, .6, 80, 2400); eclairs(60.6, 63.3, 22, .22); fouet(63.05, 1.1, .5)
-pose(br(.03, 1500, 9000), 63.21, 1.3); pose(br(.10, 900, 9000) * np.exp(-u(.10) * 34), 63.22, 2.2); frappe(63.22, 32, 3.0); plouf(63.22, 1.3); pose(boum(26, 1.4, 2.6), 63.22, 2.); pose(gong(38, .9), 63.23, .6); pose(boum(56, .5, 7) + .5 * gong(38, .5), 63.52, 1.4)
-cogne(64.0, 34, 2.0); fouet(64.2, 1., .4); pose(rev(voix('r1', .1, 1.1, .3), 1., .3), 64.05, .5); debris(64.3, 16, .6); N_(11, 64.1, 1.3, 13); cogne(64.72, 46, 2.2); pose(gong(50, .9), 64.73, .45); pschit(64.75, 1.4, .35); debris(64.8, 8, .4)
+pose(br(.03, 1500, 9000), 63.21, 1.3); pose(br(.10, 900, 9000) * np.exp(-u(.10) * 34), 63.22, 2.2); frappe(63.22, 32, 3.0); plouf(63.22, 1.3); pose(boum(26, 1.4, 2.6), 63.22, 2.); pose(gong(38, .9), 63.23, .6)
+cogne(64.0, 34, 2.0); fouet(64.2, 1., .4); pose(rev(voix('r1', .1, 1.1, .3), 1., .3), 64.05, .5); debris(64.3, 16, .6); N_(11, 64.08, 1.3, 13); cogne(64.72, 46, 2.2); pose(gong(50, .9), 64.73, .45); pschit(64.75, 1.4, .35); debris(64.8, 8, .4)
 # --- LA NOTE
 ambiance(66.9, 75, lambda d: salle(d) * .8); H(14, 66.96); fouet(68.2, .4); ding(68.42, .22); [pose(boum(240, .04, 60), a, .22) for a in np.arange(69.15, 69.8, .085)]
-[pose(br(.26, 500, 5000) * np.sin(np.pi * u(.26) / .26) ** 2, a, .16) for a in np.arange(69.85, 72.8, .45)]; [pose(br(.13, 700, 6500) * np.sin(np.pi * u(.13) / .13) ** 2, a, .22) for a in np.arange(73.2, 74.85, .21)]; pas(69.9, 72.8, .5); [tch(a, .4) for a in (70.1, 71.1, 72.1)]; N_(12, 69.92, 1.25); H(15, 72.95, 1.32, 15); cogne(74.88, 40, 1.2)
+[pose(br(.26, 500, 5000) * np.sin(np.pi * u(.26) / .26) ** 2, a, .16) for a in np.arange(69.85, 72.8, .45)]; [pose(br(.13, 700, 6500) * np.sin(np.pi * u(.13) / .13) ** 2, a, .22) for a in np.arange(73.2, 74.85, .21)]; pas(69.9, 72.8, .5); [tch(a, .4) for a in (70.1, 71.1, 72.1)]; N_(12, 69.86, 1.25); H(15, 72.95, 1.32, 15); cogne(74.88, 40, 1.2)
 M = np.tanh(M * 1.05); B = mixe(M, V, K); X = limite((B + V) * 1.35); X[-3000:] *= np.linspace(1, 0, 3000)
 if len(sys.argv) > 2: np.save(sys.argv[2], np.stack([B, V, K])[:, ::4].astype(np.float32))
 w = wave.open(sys.argv[1], 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(R); w.writeframes((X * 32767).astype(np.int16).tobytes())
