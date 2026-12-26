@@ -1,0 +1,3 @@
+# L'Hadj, ép. 03 : Le match des jnouns (79 s)
+Trois heures du matin, ça joue au foot en bas de chez lui. Le Hadj descend en claquettes et tombe sur onze jnouns et leur star, Jnouninho, numéro 10 (parodie de monstre, aucun visage réel). Passements de jambes, virgule, roulette, jongles, samba, petit pont… et le thé cassé. Vitesse de la foudre, petit pont rendu, gardien géant, extension du territoire « Stade du 5 juillet », tir de la claquette, mur explosé, pelouse à tondre. Textes et temps exacts : `sous_titres.py`.
+Fabrication : `son.py` → `musique.py` (batucada, derbouka, rock) → `sous_titres.py`, scène `scene3d.js`, `miniature.js`. Footballeurs, ballon et gestes : `engine3d/zk3d_foot.js` ; stade : `engine3d/zk3d_stade.js`.
