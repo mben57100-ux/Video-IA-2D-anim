@@ -31,7 +31,7 @@ export function peinture(W, o = {}) {
         vec3 dl = uLampe - vPm; float d2 = dot(dl, dl), nl = dot(N, normalize(dl)) + (br - .5) * .2; col += al * uLampeC * uLampeI * uLa * (.10 + .90 * smoothstep(-.05, .38, nl)) / (.35 + d2 * 1.1);
         col += al * vec3(1., .60, .34) * uEc * smoothstep(.50, .56, dot(N, normalize(dl * vec3(1., .55, 1.) + vec3(0., 0., .25))) + (br - .5) * .05) * mix(.45, 1., k);
         float fr = 1. - max(0., dot(N, Vv)); col += uLuneC * uR * smoothstep(.52, .80, fr + (br - .5) * .12) * smoothstep(-.35, .35, dot(N, uLune)) * (.25 + al * .9);
-        col += uLu * (al + .02) * vec3(1.1, 1.3, 2.2) * smoothstep(.25, .95, N.y * .8 + N.z * .35) * .9; col *= 1. + (br - .5) * uT; col *= 1. - uAo * smoothstep(.32, 0., vPm.y); col += uEm;
+        col += uLu * (al + .02) * vec3(1.1, 1.3, 2.2) * smoothstep(.25, .95, N.y * .8 + N.z * .35) * .9; col *= 1. + (br - .5) * uT; col *= 1. - uAo * smoothstep(.32, 0., vPm.y); col += uEm + totalEmissiveRadiance;
         float ds = max(0., length(cameraPosition - vPm) - uBrumeZ); col = mix(uBrume, col, exp(-ds * uBrumeD));
         outgoingLight = col; }
       #include <opaque_fragment>`); };

@@ -55,8 +55,9 @@ class ContactPass extends Pass { constructor(cam, w, h, o) { super(); this.cam =
     this.q = new FullScreenQuad(this.a); }
   render(r, wb, rb) { const c = this.cam, u = this.a.uniforms; u.tD.value = rb.depthTexture; u.iP.value.copy(c.projectionMatrixInverse); u.P0.value.set(c.projectionMatrix.elements[0] / 2, c.projectionMatrix.elements[5] / 2); this.b.uniforms.tC.value = rb.texture; this.b.uniforms.tA.value = this.rt.texture; r.setRenderTarget(this.rt); this.q.material = this.a; this.q.render(r); r.setRenderTarget(this.renderToScreen ? null : wb); this.q.material = this.b; this.q.render(r); } }
 export function makeWorld(o = {}) {
-  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, canvas: o.canvas });
-  const LR = typeof location !== 'undefined' && new URLSearchParams(location.search).get('lr') ? .5 : 1; renderer.setSize(W, H); renderer.setPixelRatio(LR);
+  const QP = new URLSearchParams(typeof location !== 'undefined' ? location.search : ''), MS = QP.has('ms') ? +QP.get('ms') : 4;   // ms : échantillons par pixel (0 en 4K suffit presque)
+  const renderer = new THREE.WebGLRenderer({ antialias: !QP.has('ms'), preserveDrawingBuffer: true, canvas: o.canvas });
+  const LR = typeof location !== 'undefined' && new URLSearchParams(location.search).get('lr') ? .5 : +(typeof location !== 'undefined' && new URLSearchParams(location.search).get('ss') || 1); renderer.setSize(W, H); renderer.setPixelRatio(LR);
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = o.exposure ?? 1.35;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -64,7 +65,7 @@ export function makeWorld(o = {}) {
   scene.background = new THREE.Color(o.sky || '#120a1c');
   scene.fog = new THREE.FogExp2(o.fog || '#1c1026', o.fogDensity ?? .035);
   const camera = new THREE.PerspectiveCamera(o.fov || 35, W / H, .03, 400);
-  const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(W * LR, H * LR, { type: THREE.HalfFloatType, samples: 4, ...(o.ao ? { depthTexture: new THREE.DepthTexture(W * LR, H * LR, THREE.UnsignedIntType) } : {}) })); composer.setPixelRatio(LR); composer.setSize(W, H);   // samples : bords lissés
+  const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(W * LR, H * LR, { type: THREE.HalfFloatType, samples: MS, ...(o.ao ? { depthTexture: new THREE.DepthTexture(W * LR, H * LR, THREE.UnsignedIntType) } : {}) })); composer.setPixelRatio(LR); composer.setSize(W, H);   // samples : bords lissés
   composer.addPass(new RenderPass(scene, camera));
   const ao = o.ao ? new ContactPass(camera, W * LR, H * LR, o.ao) : null; if (ao) composer.addPass(ao);
   const dof = new BokehPass(scene, camera, { focus: 3, aperture: .004, maxblur: .012 }); dof.enabled = false; composer.addPass(dof);

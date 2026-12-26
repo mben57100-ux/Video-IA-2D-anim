@@ -7,7 +7,7 @@ const MIME = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.html': 'te
 const server = http.createServer((q, r) => { const p = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!p.startsWith(ROOT) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': MIME[path.extname(p)] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); });
 const ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
 async function openPage(browser, port) {
-  const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
+  const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: +(process.env.DSF || 1) });
   page.on('pageerror', e => console.log('pageerror', e.message)); page.on('console', m => { if (m.text().startsWith('DBG')) console.log(m.text()); });
   await page.goto(`http://127.0.0.1:${port}/engine3d/page3d.html?story=${story}${process.env.LR ? '&lr=1' : ''}${process.env.Q ? '&' + process.env.Q : ''}`);
   await page.waitForFunction(() => window.ready, null, { timeout: 120000 });

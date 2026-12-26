@@ -1,7 +1,8 @@
-# Montage de la version 3 : (début, fin) de chaque morceau en temps « scène » ; la vidéo finale les met bout à bout.
+# Montage de la version 4 : (début, fin) de chaque morceau en temps « scène » ; la vidéo finale les met bout à bout.
 # Les plans du combat sont écrits à partir de 100 s dans scene3d.js, puis insérés ici.
-I = 1517 / 30   # coupes tombant pile sur une image
-EDL = [(0, 39.0), (160, 161.4), (40.4, I), (100, 111.4), (I, 67.4), (120, 131.3), (69.4, 72.0), (140, 145.1), (150, 152.0), (74.6, 87.2)]
+I, A1, A2 = 1517 / 30, 3161 / 30, 3659 / 30   # coupes tombant pile sur une image
+EDL = [(0, 39.0), (160, 161.4), (40.4, I), (100, 104.0), (170, 171.0), (104.0, A1), (171.0, 173.1), (A1, 111.4), (165, 167.7), (I, 67.4),
+       (120, A2), (174, 176.8), (A2, 133.4), (69.4, 72.0), (140, 145.1), (150, 152.0), (74.6, 87.2)]
 DEB = []; _x = 0.
 for a, b in EDL: DEB.append(_x); _x = round(_x + b - a, 4)
 FIN = _x

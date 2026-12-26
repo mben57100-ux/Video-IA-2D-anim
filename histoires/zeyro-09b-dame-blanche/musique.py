@@ -1,4 +1,4 @@
-# Épisode 9, version 3. Musique originale façon anime, calée sur le montage (temps en secondes de la vidéo finale).
+# Épisode 9, version 4. Musique originale façon anime, calée sur le montage (temps en secondes de la vidéo finale).
 # python3 musique.py sons.wav bus.npy sortie.wav   (sons.wav, bus.npy : sorties de son.py)
 # Il faut : fluidsynth + fluid-soundfont-gm (FluidR3, licence MIT), pip install mido
 from montage import vers as VERS, FIN
@@ -91,6 +91,12 @@ for k in range(20):
 N('trem', 100.05, 5.2, (62, 68, 69), 74); N('hit', 102.90, .4, (38, 50), 112); N('hit', 104.08, .4, (38, 50), 108); N('hit', 105.51, .9, (26, 38, 50), 127); B(105.51, (KICK, CR), 122)
 N('choeur', 107.2, 1.05, (50, 56, 57), 88); N('celli', 107.2, 1.05, (26, 38), 92); N('trem', 107.2, 1.0, (74, 75, 80), 78); [N('piano', a, .6, m, 66) for a, m in ((108.45, 81), (109.0, 80), (109.55, 77), (110.1, 74))]; N('celli', 108.35, 2.2, (26, 38), 70); [N('taiko', 110.55 + k * .10, .2, 38, 60 + 7 * k) for k in range(8)]; N('trem', 110.5, .85, (62, 69, 74), 96)
 rock(120.0, 0, 11, 1.); [N('hit', a, .3, (38, 50), 114) for a in (120.20, 120.92, 121.97, 122.19, 122.41, 122.61, 122.81, 123.33)]; N('hit', 124.33, .8, (26, 38, 50), 124); B(124.33, (KICK, CR), 122); N('cordes', 124.35, .55, (74, 81, 86), 108); [B(123.97 + k * .06, SN, 60 + 8 * k, 'orch') for k in range(6)]
+for z0, z1 in ((170.0, 171.0), (171.0, 173.1)):
+    for k in range(int((z1 - z0) / .135)): a = z0 + k * .135; N('shami', a, .11, (62, 62, 65, 62, 68, 62, 69, 63)[k % 8], 104); N('celli', a, .12, (38, 38, 41, 38, 44, 38, 45, 39)[k % 8], 98); B(a, KICK if k % 2 == 0 else HH, 104 if k % 2 == 0 else 58); (k % 4 == 2) and B(a, (SN, 39), 86)
+N('trem', 171.0, 1.15, (62, 69, 74), 92); N('hit', 172.2, .5, (26, 38, 50), 120); N('trem', 172.65, .45, (68, 69, 74), 100)
+[(N('piano', a, .5, m, 72), N('basse', a, .45, 26, 96), B(a, RIM, 70)) for a, m in ((165.18, 74), (165.71, 77), (166.24, 76), (166.77, 81), (167.30, 80))]; N('celli', 165.0, 2.6, (26, 38), 78); [N('taiko', 167.0 + k * .11, .2, 38, 64 + 9 * k) for k in range(6)]
+rock(174.0, 3, 11, 1.); N('hit', 174.985, .5, (26, 38, 50), 126); B(174.985, CR, 120); N('hit', 176.285, .5, (26, 38, 50), 126); B(176.285, CR, 120); N('cordes', 175.3, .8, (74, 81, 86), 96)
+[N('vibra', 131.93 + k * .045, .9, 98 - 2 * k, 82 - 3 * k) for k in range(16)]; N('choeur', 131.95, 1.4, (50, 57, 62, 65), 92)
 for i, (a, b, m) in enumerate(((124.95, 126.1, 50), (126.1, 127.35, 53), (127.35, 128.35, 55), (128.35, 129.2, 57), (129.2, 129.94, 58))):
     d = b - a; N('choeur', a, d, (m, m + 7, m + 12), 100 + 4 * i); N('cor', a, d, (m, m + 7), 102); N('cuivre', a, d, (m, m + 7, m + 12), 96 + 5 * i); N('trem', a, d, (m + 12, m + 19), 104); N('basse', a, d, m - 12, 108); N('taiko', a, .5, 38, 118); N('hit', a, .4, (38, 50), 108); B(a, (KICK, CR), 114)
     for k in range(int(d / .10)): N('cordes', a + k * .10, .09, m + 12 + (0, 7, 12, 15)[k % 4], 100); (i > 1) and B(a + k * .10, SN, 60 + 4 * k, 'orch')
@@ -112,13 +118,13 @@ from concurrent.futures import ThreadPoolExecutor
 P = dict(zip(E, ThreadPoolExecutor(4).map(rend, E))); X = np.zeros((n, 2))
 for k, x in P.items(): a = np.abs(x).max(1); X += x * (G[k] * .16 / (np.sqrt(np.mean(x[a > .02] ** 2)) + 1e-9) * .35 if (a > .02).any() else 0)
 t = np.arange(n) / R
-for a, b in ((4.16, 4.24), (8.02, 9.98), (55.86, 55.94), (105.44, 105.50), (130.40, 131.28), (86.98, 87.2)): a, b = vers(a), vers(a) + b - a; X *= np.where((t > a) & (t < b), .06, 1)[:, None]      # silences nets
+for a, b in ((4.16, 4.24), (8.02, 9.98), (55.86, 55.94), (105.44, 105.50), (130.40, 131.28), (131.86, 131.93), (86.98, 87.2)): a, b = vers(a), vers(a) + b - a; X *= np.where((t > a) & (t < b), .06, 1)[:, None]      # silences nets
 # niveau : régulier d'une scène à l'autre, puis baissé sous les voix
-NIV = [(0, 0.1), (4.2, 0.11), (5.7, 0.085), (7.9, 0.09), (10, 0.085), (15.3, 0.11), (18.4, 0.1), (23, 0.11), (23.2, 0.095), (30.4, 0.1), (32.9, 0.13), (34.2, 0.08), (37.3, 0.09), (40.4, 0.085), (44.4, 0.09), (46.2, 0.1), (50.5, 0.095), (100, 0.13), (105.4, 0.14), (105.6, 0.13), (107.1, 0.1), (108.2, 0.11), (108.4, 0.075), (110.4, 0.085), (111.35, 0.12), (50.8, 0.12), (54.2, 0.13), (55.9, 0.1), (58.5, 0.14), (64.8, 0.135), (66.3, 0.1), (67.35, 0.12), (120, 0.145), (123.9, 0.145), (125, 0.13), (128.4, 0.14), (130.3, 0.14), (131.29, 0.12), (69.4, 0.14), (71.95, 0.14), (140, 0.145), (142.3, 0.12), (142.5, 0.13), (145, 0.09), (150, 0.08), (151.9, 0.09), (74.8, 0.095), (83.8, 0.095), (86.4, 0.11), (87.19, 0.11)]
+NIV = [(0, 0.1), (4.2, 0.11), (5.7, 0.085), (7.9, 0.09), (10, 0.085), (15.3, 0.11), (18.4, 0.1), (23, 0.11), (23.2, 0.095), (30.4, 0.1), (32.9, 0.13), (34.2, 0.08), (37.3, 0.09), (40.4, 0.085), (44.4, 0.09), (46.2, 0.1), (50.5, 0.095), (100, 0.13), (105.4, 0.14), (105.6, 0.13), (107.1, 0.1), (108.2, 0.11), (108.4, 0.075), (110.4, 0.085), (111.35, 0.12), (165, 0.10), (167.6, 0.12), (170, 0.13), (173, 0.14), (174, 0.145), (176.7, 0.145), (131.9, 0.11), (133.3, 0.12), (50.8, 0.12), (54.2, 0.13), (55.9, 0.1), (58.5, 0.14), (64.8, 0.135), (66.3, 0.1), (67.35, 0.12), (120, 0.145), (123.9, 0.145), (125, 0.13), (128.4, 0.14), (130.3, 0.14), (131.29, 0.12), (69.4, 0.14), (71.95, 0.14), (140, 0.145), (142.3, 0.12), (142.5, 0.13), (145, 0.09), (150, 0.08), (151.9, 0.09), (74.8, 0.095), (83.8, 0.095), (86.4, 0.11), (87.19, 0.11)]
 niv = np.interp(t, [vers(a) for a, _ in NIV], [b for _, b in NIV])
 def rms(x, s): m = int(s * R); c = np.cumsum(np.r_[0, (x ** 2).mean(1)]); i = np.arange(n); a, b = np.maximum(0, i - m // 2), np.minimum(n, i + m // 2); return np.sqrt((c[b] - c[a]) / (b - a) + 1e-10)
 X *= (niv / np.maximum(rms(X, 2.4), .012))[:, None]; X = np.tanh(X * 1.6) / 1.6
-Q = np.load(sys.argv[2]); K = np.repeat(Q[2], 4)[:n]; K = np.pad(K, (0, n - len(K)), constant_values=99); par = K < 90; cib = .17 * 10 ** (-np.where(K < 10, 9, 13.5) / 20); g = np.where(par, np.minimum(1, cib / np.maximum(rms(X, .25), 1e-4)), 1.); q = 441; g = g[::q]; w = 10; pd = np.r_[np.ones(w), g, np.ones(w)]; g = np.array([pd[i:i + 2 * w + 1].min() for i in range(len(g))]); y = 1.; o = []
+Q = np.load(sys.argv[2]); K = np.repeat(Q[2], 4)[:n]; K = np.pad(K, (0, n - len(K)), constant_values=99); par = K < 90; cib = .17 * 10 ** (-np.where(K < 10, 12, 17) / 20); g = np.where(par, np.minimum(1, cib / np.maximum(rms(X, .25), 1e-4)), 1.); q = 441; g = g[::q]; w = 10; pd = np.r_[np.ones(w), g, np.ones(w)]; g = np.array([pd[i:i + 2 * w + 1].min() for i in range(len(g))]); y = 1.; o = []
 for v in g: y += (v - y) * (.4 if v < y else .06); o.append(y)
 X *= np.interp(np.arange(n), np.arange(len(o)) * q, o)[:, None]
 w = wave.open(sys.argv[1]); s = np.frombuffer(w.readframes(w.getnframes()), np.int16) / 32768; s = np.pad(s, (0, max(0, n - len(s))))[:n]; Y = s[:, None] * .97 + X; Y[-4000:] *= np.linspace(1, 0, 4000)[:, None]

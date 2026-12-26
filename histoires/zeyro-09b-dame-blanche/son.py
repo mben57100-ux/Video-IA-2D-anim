@@ -1,4 +1,4 @@
-# Son de l'épisode 9, version 3 (synthèse + voix), temps en secondes de la vidéo : python3 son.py sortie.wav bus.npy
+# Son de l'épisode 9, version 4 (synthèse + voix), temps en secondes de la vidéo : python3 son.py sortie.wav bus.npy
 import sys
 from montage import vers, FIN
 D9 = FIN; src = open('../_test-baston/son.py').read(); exec(src[:src.index('# musique')].replace('D = 31.2', f'D = {D9}')); exec(src[src.index('def crac('):src.index('crac(.13')]); rz = np.random.default_rng(3); exec(src[src.index('def eclairs('):src.index('eclairs(14.0')])
@@ -13,6 +13,7 @@ def goutte(a, g=.5): x = u(.30); pose(np.sin(2 * np.pi * np.cumsum(700 + 900 * (
 def verre_(a, g=1., n0=22):
     pose(br(.35, 2500, 13000) * np.exp(-u(.35) * 14), a, g)
     for i in range(n0): f = rng.uniform(2600, 7800); x = u(.22); pose(np.sin(2 * np.pi * f * x) * np.exp(-x * rng.uniform(18, 45)), a + rng.exponential(.14), g * rng.uniform(.08, .28))
+verre_note = lambda: sum(np.sin(2 * np.pi * f * u(1.2)) * np.exp(-u(1.2) * q) for f, q in ((2093, 3), (2637, 4), (3136, 4), (4186, 6), (5274, 7)))
 def montee(a, d, g, f0=90, f1=900): x = u(d); m = x / d; pose(np.sin(2 * np.pi * np.cumsum(f0 + (f1 - f0) * m ** 2) / R) * m * .35 + br(d, 300, 7000) * m ** 3 * .5, a, g)
 def ambiance(a, b, f):      # f(durée) : son continu, fondu aux deux bouts
     d = b - a; x = u(d); s = f(d); e = np.minimum(1, x / .04) * np.minimum(1, (d - x) / .04); pose(s[:len(x)] * e, a)
@@ -26,7 +27,7 @@ def cogne(a, f=42, g=1.4): pose(boum(f, 1., 4), a, g); pose(br(.4, 60, 5000) * n
 def battement(a, g=.8): pose(boum(48, .25, 14), a, g); pose(boum(44, .25, 14), a + .22, g * .7)
 def tele_(a, g=.8): x = u(.16); pose(np.sin(2 * np.pi * np.cumsum(2600 - 2200 * x / .16) / R) * np.exp(-x * 16) * .45 + br(.16, 1500, 9000)[:len(x)] * np.exp(-x * 30), a, g); pose(boum(70, .2, 18), a, g * .8)
 def hurle(n, a, g, d=.8, r=.2): pose(rev(voix(n), d, r), a, g)
-for c in (1.62, 5.62, 10.0, 12.6, 18.35, 19.85, 25.6, 28.4, 31.95, 37.25, 42.2, 48.5, 52.9, 61.3, 100.0, 101.1, 101.75, 102.7, 103.35, 104.0, 107.2, 108.3, 120.75, 121.35, 121.95, 123.15, 123.95, 124.95, 127.35, 128.35, 129.2, 140.0, 141.3, 160.0, 40.35, 78.1, 80.7): fouet(c)
+for c in (1.62, 5.62, 10.0, 12.6, 18.35, 19.85, 25.6, 28.4, 31.95, 37.25, 42.2, 48.5, 52.9, 61.3, 100.0, 101.1, 170.0, 171.0, 172.2, 165.0, 166.1, 174.0, 175.2, 101.75, 102.7, 103.35, 104.0, 107.2, 108.3, 120.75, 121.35, 121.95, 123.15, 123.95, 124.95, 127.35, 128.35, 129.2, 140.0, 141.3, 160.0, 40.35, 78.1, 80.7): fouet(c)
 # --- ACCROCHE : elle est déjà là
 ambiance(0, 8.05, dedans); essuie(.2, 3.2); nappe(0, 4.2, (26, 33, 38, 39), .10); pose(voix('chant'), .1, .10); dire(voix('a1'), .12, 1.12, 15); battement(1.7); battement(2.35)
 tonnerre(2.96, .9); pose(boum(40, 1., 4), 2.98, 1.3); pose(gong(87, .9), 2.99, .20); pose(voix('ral2'), 3.0, .25); pose(voix('inspi', 0, .62), 3.62, .8)
@@ -61,23 +62,34 @@ def frappe(a, f=52, g=1.7): pose(br(.02, 1500, 9000), a, g * .5); pose(boum(f, .
 def galop(a, b): [(pose(boum(rng.uniform(80, 120), .12, 28), k, .6), pose(br(.09, 400, 3500) * np.exp(-u(.09) * 40), k, .35)) for k in np.arange(a, b, .118)]
 def dragon_(a, d, g=.8): x = u(d); m = x / d; w = 2 * np.pi * np.cumsum(62 + 46 * np.sin(np.pi * m) + 7 * np.sin(2 * np.pi * 17 * x)) / R; e = np.minimum(1, x / .06) * np.minimum(1, (d - x) / (.35 * d)); pose(np.tanh((np.sin(w) + .8 * np.sin(2.02 * w) + .6 * np.sin(3.1 * w + 2 * np.sin(w / 2)) + .55 * br(d, 180, 2600)[:len(x)] * (.6 + .4 * np.sin(w / 2))) * 1.4) * e, a, g)
 ambiance(100, 111.38, lambda d: pluie(d, .06)); nappe(100.0, 105.3, (26, 33, 39), .08); galop(100.05, 101.9); pose(voix('ral2'), 100.05, .30); tonnerre(100.15, .6); dire(voix('n9'), 100.08, 1.2, 13); fouet(101.62, .7, .4); hurle('criB', 101.45, .45, .6); tonnerre(101.35, .5)
-griffe_(102.18, .8); montee(101.75, .4, .15); pose(boum(46, .6, 6), 102.15, .6); cogne(102.90, 46, 1.9); [pose(boum(rng.uniform(60, 130), .2, 20) + .7 * br(.2, 150, 2500) * np.exp(-u(.2) * 24), 102.95 + rng.exponential(.18), .5) for _ in range(9)]
+griffe_(102.18, .8); dire(voix('z11'), 102.24, 1.2, 15); montee(101.75, .4, .15); pose(boum(46, .6, 6), 102.15, .6); cogne(102.90, 46, 1.9); [pose(boum(rng.uniform(60, 130), .2, 20) + .7 * br(.2, 150, 2500) * np.exp(-u(.2) * 24), 102.95 + rng.exponential(.18), .5) for _ in range(9)]
 griffe_(103.50, .8); griffe_(103.83, .9); pose(voix('ral'), 103.4, .3); frappe(104.08, 62, 1.5); eclairs(104.1, 104.7, 6, .2); dire(voix('z9'), 104.45, 1.2, 15)
 griffe_(105.46, .8); frappe(105.51, 40, 2.6); pose(gong(38, .8), 105.52, .6); verre_(105.53, .15, 6); fouet(105.95, .8, .5); dire(voix('n10'), 106.02, 1.25, 11); [cogne(a, 60 - 8 * i, .6 + .35 * i) for i, a in enumerate((106.30, 106.42))]; [pose(boum(rng.uniform(60, 130), .2, 20) + .7 * br(.2, 150, 2500) * np.exp(-u(.2) * 24), 106.45 + rng.exponential(.2), .5) for _ in range(8)]
-nappe(107.2, 108.25, (38, 39, 45), .12); pose(voix('rire', 0, 1.05, .15), 107.22, .60); tonnerre(107.35, .7); [os_(a, .35) for a in (107.5, 107.85)]
-pose(br(1.2, 200, 1800) * np.exp(-u(1.2) * 2.5), 108.3, .3); os_(109.05, 1.); os_(109.42, .9); dire(voix('z10'), 108.92, 1.15, 15); montee(110.6, .78, .4); battement(110.3); battement(110.85)
+nappe(107.2, 108.25, (38, 39, 45), .12); pose(voix('rire', 0, 1.05, .15), 107.22, .22); dire(rev(voix('a9'), .8, .22), 107.22, 1.2, 13); tonnerre(107.35, .7); [os_(a, .35) for a in (107.5, 107.85)]
+pose(br(1.2, 200, 1800) * np.exp(-u(1.2) * 2.5), 108.3, .3); os_(109.20, 1.); os_(109.55, .9); dire(voix('z10'), 108.92, 1.15, 15); battement(110.3); battement(110.85)
+# --- les mouvements du futur : esquives, lancer de marteau, retombée
+def laser(a, g=.4, f0=3200, f1=300, d=.22): x = u(d); m = x / d; w = 2 * np.pi * np.cumsum(f1 + (f0 - f1) * (1 - m) ** 2) / R; pose((np.sin(w) + .4 * np.sin(2.01 * w)) * np.sin(np.pi * m ** .6) ** 2 * .5 + br(d, 2500, 12000)[:len(x)] * np.exp(-x * 20) * .4, a, g)
+def bullet(a, d, g=.5): x = u(d); m = x / d; pose(np.sin(2 * np.pi * np.cumsum(170 - 120 * np.sin(np.pi * m)) / R) * np.sin(np.pi * m) * .9 + br(d, 80, 600)[:len(x)] * np.sin(np.pi * m) ** 2 * .7, a, g)
+ambiance(170, 170.98, lambda d: pluie(d, .05)); nappe(170.0, 173.0, (26, 33, 39), .08); [(griffe_(170.05 + i * .166, .75), laser(170.06 + i * .166, .22, 2600 + 300 * i, 500, .14)) for i in range(6)]; dire(voix('z12'), 170.30, 1.25, 15); bullet(101.9, .7, .4)
+ambiance(171, 173.08, lambda d: pluie(d, .05)); os_(171.02, .6); hurle('criB', 171.35, .40, .5); montee(171.0, 1.1, .45, 60, 700); [fouet(a, .8, .26) for a in (171.30, 171.55, 171.74, 171.89, 172.02, 172.13)]; frappe(172.18, 60, 1.6)
+cogne(172.24, 44, 1.7); x = u(.5); pose((br(.5, 1800, 9000)[:len(x)] * .6 + np.sin(2 * np.pi * np.cumsum(2900 + 900 * np.sin(2 * np.pi * 23 * x)) / R) * .3) * np.exp(-x * 5), 172.24, .5); pose(voix('ral2'), 172.42, .4); tonnerre(172.62, .6); fouet(172.95, 1., .5); hurle('criA', 172.70, .35, .4, .1)
+ambiance(165, 167.68, lambda d: pluie(d, .045)); nappe(165.0, 167.6, (26, 33, 38), .09); [(pose(boum(74, .16, 24), a, .9), pose(br(.10, 300, 2600) * np.exp(-u(.10) * 34), a, .35)) for a in (165.18, 165.71, 166.24, 166.77, 167.30)]; dire(voix('z13'), 166.12, 1.25, 16); battement(165.4); battement(166.0); montee(167.0, .66, .35)
 # --- 2e manche : le trou noir
 grave = lambda d: .16 * np.sin(2 * np.pi * np.cumsum(38 + 5 * np.sin(2 * np.pi * .3 * u(d)[:int(d * R)])) / R) + br(d, 40, 420)[:int(d * R)] * .15
-ambiance(120, 130.43, grave); griffe_(120.16, .8); frappe(120.20, 48, 2.0); [pose(boum(62, .4, 9), 120.22 + k * .1, .7) for k in range(3)]; eclairs(120.22, 120.7, 6, .25); hurle('criC', 120.0, .20, .4)
+ambiance(120, 130.43, grave); griffe_(120.16, .8); frappe(120.20, 48, 2.0); dire(voix('z14'), 120.32, 1.2, 14); [pose(boum(62, .4, 9), 120.22 + k * .1, .7) for k in range(3)]; eclairs(120.22, 120.7, 6, .25); hurle('criC', 120.0, .12, .3)
 frappe(120.92, 44, 2.3); os_(120.95, .5); pose(voix('ral2'), 120.98, .5); griffe_(121.66, .9)
 for i, a in enumerate((121.97, 122.19, 122.41, 122.61, 122.81)): tele_(a - .03, .7); frappe(a, 58 - 3 * i, 1.7); pose(br(.6, 60, 1500) * np.exp(-u(.6) * 7), a, .5)
+ambiance(174, 176.78, grave)
+for i in range(6): frappe(174.06 + i * .1334, 66 - 3 * i, 1.25 + .06 * i); laser(174.03 + i * .1334, .18, 2400, 700, .10)
+montee(174.70, .27, .5, 200, 1800); frappe(174.985, 36, 2.8); pose(gong(38, .8), 174.99, .5); pose(boum(30, 1., 4), 174.99, 1.4); hurle('criB', 175.02, .35, .5)
+fouet(175.28, .9, .4); bullet(175.30, .80, .8); laser(175.32, .35, 900, 120, .8); [pose(boum(52, .3, 9), 175.4 + k * .2, .6) for k in range(4)]; cogne(176.08, 70, .7); fouet(176.24, .9, .3); frappe(176.285, 40, 2.6); os_(176.30, .6); hurle('criC', 176.34, .30, .5)
 fouet(123.30, .6, .22); frappe(123.33, 38, 2.6); os_(123.36, .7); hurle('criB', 123.42, .34, .5); x = u(.5); pose(np.sin(2 * np.pi * np.cumsum(300 + 1300 * x) / R) * np.sin(np.pi * x / .5) * .3 + br(.5, 500, 5000)[:len(x)] * np.sin(np.pi * x / .5), 123.4, .4)
 montee(123.95, .38, .5, 60, 400); eclairs(123.98, 124.9, 12, .3); cogne(124.33, 34, 2.4); pose(br(.7, 300, 7000) * np.exp(-u(.7) * 5), 124.34, .9); [pose(boum(rng.uniform(60, 130), .2, 20) + .7 * br(.2, 150, 2500) * np.exp(-u(.2) * 24), 124.35 + rng.exponential(.2), .5) for _ in range(9)]
 # il charge : le dragon sort
 montee(124.95, 3.38, .55, 50, 1500); eclairs(125.0, 128.3, 34, .28); [battement(a, .9) for a in (125.0, 125.6, 126.2, 126.8, 127.3, 127.7)]; pose(boum(28, 2.6, 1.3), 125.0, 1.4); dragon_(125.35, 1.5, .55); dragon_(126.62, 1.6, .95); dire(rev(voix('ryE'), 1.2, .28), 125.10, 1.25, 12)
 x = u(1.); pose(br(1., 1500, 9000)[:len(x)] * x ** 2 * (np.sin(2 * np.pi * 24 * x) > -.2), 127.36, .4)
 dire(rev(voix('ryF'), 1.1, .22), 128.42, 1.45, 10); dragon_(128.36, 2.0, .8); fouet(129.3, .9, .9); fouet(129.95, 1., .7); x = u(1.55); pose(br(1.55, 150, 3500)[:len(x)] * (x / 1.55) ** 2, 128.4, .7)
-frappe(129.97, 46, 1.6); montee(129.98, .45, .6, 200, 2600); pose(br(.03, 1500, 9000), 130.44, 1.3); pose(boum(40, .9, 5) + .9 * br(.9, 60, 7000) * np.exp(-u(.9) * 11), 130.47, 2.8); pose(gong(38, .8), 130.48, .7); pose(boum(56, .6, 7) + .5 * gong(38, .6), 130.90, 1.7); pose(br(.35, 300, 6000) * (u(.35) / .35) ** 3, 130.95, .7)
+frappe(129.97, 46, 1.6); montee(129.98, .45, .6, 200, 2600); pose(br(.03, 1500, 9000), 130.44, 1.3); pose(boum(40, .9, 5) + .9 * br(.9, 60, 7000) * np.exp(-u(.9) * 11), 130.47, 2.8); pose(gong(38, .8), 130.48, .7); pose(boum(56, .6, 7) + .5 * gong(38, .6), 130.90, 1.7); pose(br(.35, 300, 6000) * (u(.35) / .35) ** 3, 130.95, .5)
 # --- ELLE PART TRÈS, TRÈS LOIN
 ambiance(140, 141.28, lambda d: br(d, 200, 2800)[:int(d * R)] * .30 * (.7 + .3 * np.sin(2 * np.pi * 9 * u(d)[:int(d * R)]))); dragon_(140.05, 1.3, .8); hurle('criA', 140.05, .55, .5); [pose(br(.16, 300, 3500) * np.sin(np.pi * u(.16) / .16) ** 2, a, .6) for a in np.arange(140.1, 141.2, .16)]
 ambiance(141.3, 145.08, lambda d: pluie(d, .05)); x = u(.95); pose(np.sin(2 * np.pi * np.cumsum(1900 - 1300 * x / .95) / R) * np.sin(np.pi * x / .95) * (1 - .6 * x) * .35 + br(.95, 400, 4000)[:len(x)] * np.exp(-x * 3) * .5, 141.32, .5)
@@ -86,7 +98,8 @@ pose(br(.02, 1500, 9000), 142.25, .5); pose(boum(30, 2.6, 1.6) + .8 * br(2.6, 30
 ambiance(150, 151.98, lambda d: pluie(d, .035)); dire(voix('n13'), 150.08, 1.2, 14); [(os_(a, .30), pose(br(.2, 200, 1500) * np.sin(np.pi * u(.2) / .2) ** 2, a + .1, .25)) for a in (150.2, 150.8, 151.4)]; pose(voix('ral'), 150.9, .22)
 ambiance(160, 161.33, lambda d: br(d, 120, 900)[:int(d * R)] * .16)
 # --- LA DESTRUCTION
-crac(69.38, 1.); cogne(69.40, 36, 1.9); verre_(69.40, 1.2, 50); verre_(69.65, .6, 30); fouet(69.65, .8, .5); hurle('criB', 69.5, .30)
+[crac(131.32 + .50 * (1 - (1 - k / 13) ** .6), .45 + .05 * k) for k in range(14)]; [verre_(131.34 + .07 * k, .10 + .03 * k, 4) for k in range(7)]; montee(131.35, .55, .45, 1200, 5200); x = u(2.0); cogne(131.925, 34, 2.4); pose(boum(27, 2., 2), 131.93, 1.9); verre_(131.925, 1.7, 90); verre_(132.05, 1.1, 70); verre_(132.35, .7, 50); verre_(132.75, .45, 40); pose(br(1.4, 3500, 14000) * np.exp(-u(1.4) * 2.6), 131.93, .5); bullet(132.0, 1.2, .5); pose(rev(verre_note(), 1.6, .4), 132.0, .25)
+ambiance(131.95, 133.38, lambda d: pluie(d, .03)); cogne(69.40, 36, 1.6); verre_(69.40, .4, 14); fouet(69.65, .8, .5); hurle('criB', 69.5, .30)
 [crac(70.0 + k * .05, .9) for k in range(5)]; cogne(70.02, 52, 1.6); cogne(70.32, 38, 2.0); [pose(boum(rng.uniform(60, 130), .2, 20) + .7 * br(.2, 150, 2500) * np.exp(-u(.2) * 24), 70.4 + rng.exponential(.45), rng.uniform(.3, .8)) for _ in range(22)]; x = u(1.2); pose(br(1.2, 200, 3500)[:len(x)] * (x / 1.2) ** 1.5 * (np.sin(2 * np.pi * 13 * x) > -.3), 70.45, .35); cogne(71.6, 40, 1.6)
 ambiance(69.4, 71.98, lambda d: pluie(d, .04)); ambiance(74.6, 87.0, lambda d: pluie(d, .04))
 # --- MONTE
