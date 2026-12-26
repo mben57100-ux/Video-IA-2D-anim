@@ -34,8 +34,8 @@ T = [('n', 0.12, 2.28, BAS, 'Si une *femme en blanc*/monte dans ta voiture…'),
  ('n', 41.72, 42.47, BAS, 'et cette fois'),
  ('n', 42.5, 43.89, BAS, 'c’est *lui*/qui a *disparu* !'),
  ('p', 44.5, 45.3, BAS, '*Bouh*.'),
- ('n', 45.38, 47.16, BAS, 'Mauvaise *voiture*/ma grande !'),
- ('n', 47.22, 48.5, BAS, 'Et surtout/*mauvais gars* !'),
+ ('n', 45.8, 47.42, BAS, 'Mauvaise *voiture*/ma grande'),
+ ('n', 47.45, 48.54, BAS, 'et *mauvais gars* !'),
  ('p', 48.6, 49.9, BAS, 'T’as rayé *ma caisse*.'),
  ('n', 50.8, 51.7, BAS, 'Allez *Zeyro*'),
  ('n', 51.73, 53.3, BAS, 'montre-lui/*qui t’es vraiment* !'),
@@ -78,7 +78,10 @@ T = [('n', 0.12, 2.28, BAS, 'Si une *femme en blanc*/monte dans ta voiture…'),
  ('n', 172.07, 173.05, BAS, 'fais-la *tourner* !'),
  ('n', 174.05, 175.37, BAS, 'Vas-y mets-lui *tout* !'),
  ('n', 175.4, 176.17, BAS, '*Encore* !'),
- ('n', 176.19, 176.89, BAS, '*Encore* !')]
+ ('n', 176.19, 176.89, BAS, '*Encore* !'),
+ ('n', 180.3, 182.33, BAS, 'Il a rattrapé la voiture/*à une main* !'),
+ ('p', 182.35, 183.76, BAS, 'J’ai *pas fini*/de la payer.'),
+ ('n', 183.8, 185.56, BAS, 'Et hop !/On la *remonte* !')]
 h = lambda s: f'{int(s // 3600)}:{int(s // 60) % 60:02d}:{s % 60:05.2f}'
 FS, PAS = 84, 68   # taille, écart entre les deux lignes (serré)
 def ev(p, a, b, y, x):

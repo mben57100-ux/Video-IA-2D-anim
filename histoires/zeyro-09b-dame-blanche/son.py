@@ -49,7 +49,11 @@ ambiance(33.0, 46.0, lambda d: br(d, 120, 900)[:int(d * R)] * .20 * (.7 + .3 * n
 dire(voix('z3'), 37.35, 1.2); pose(voix('ral2'), 39.2, .2)
 # --- C'EST LUI QUI A DISPARU
 nappe(40.4, 44.4, (38, 45, 50), .06); dire(voix('n5'), 40.45, 1.1); tele_(41.30, .9); battement(42.0); battement(42.9); pose(voix('inspi'), 43.2, .3); fouet(44.3, .3); dire(voix('z4'), 44.5, 1.1); cogne(45.05, 50, .9); hurle('criB', 45.05, .65, .7)
-cogne(46.17, 36, 2.0); [pose(gong(m, .7), 46.18, .3) for m in (50, 57, 63)]; pose(boum(60, .5, 8), 46.45, .8); ambiance(46.0, 50.54, lambda d: pluie(d, .05)); ambiance(50.57, 56.3, lambda d: pluie(d, .05)); dire(voix('n6'), 45.38, 1.15); [os_(a, .4) for a in (47.0, 47.5, 47.95)]; pose(voix('ral'), 47.0, .16); dire(voix('z5'), 48.6, 1.12)
+cogne(46.17, 36, 2.0); [pose(gong(m, .7), 46.18, .3) for m in (50, 57, 63)]; pose(boum(60, .5, 8), 46.45, .8); ambiance(46.0, 50.54, lambda d: pluie(d, .05)); ambiance(50.57, 56.3, lambda d: pluie(d, .05)); dire(voix('n6'), 45.80, 1.15)
+# il rattrape la voiture d'une main, debout sur l'eau, puis la renvoie sur la route
+ambiance(180.0, 185.58, lambda d: pluie(d, .045) + br(d, 60, 500)[:int(d * R)] * .06); tele_(180.18, .7); pose(np.interp(u(.55), [0, .55], [.1, 1]) * br(.55, 200, 2600), 180.08, .7); cogne(180.62, 34, 1.7); pose(br(.9, 500, 7000) * np.exp(-u(.9) * 5), 180.64, .5); [goutte(180.9 + k * .13, .3) for k in range(5)]; dire(voix('h8'), 180.30, 1.25, 14); [os_(a, .18) for a in (181.3, 181.9)]
+dire(voix('z15'), 182.35, 1.25, 14); fouet(184.10, .8); cogne(184.16, 44, 1.3); montee(184.16, 1.1, .35, 200, 1500); tele_(185.15, .7); dire(voix('h9'), 183.80, 1.25, 14)
+[os_(a, .4) for a in (47.0, 47.5, 47.95)]; pose(voix('ral'), 47.0, .16); dire(voix('z5'), 48.6, 1.12)
 # --- L'AURA NOIRE, LE TROU NOIR
 montee(49.9, .8, .4); cogne(50.72, 34, 2.0); nappe(50.75, 54.2, (26, 33, 38), .13); ambiance(50.75, 54.3, lambda d: (br(d, 60, 700)[:int(d * R)] * .30 + br(d, 1500, 6000)[:int(d * R)] * .05) * (.75 + .25 * np.sin(2 * np.pi * 11 * u(d)[:int(d * R)]))); eclairs(50.8, 54.2, 30, .30); [pose(br(.3, 60, 2500) * np.exp(-u(.3) * 14), a, .7) for a in (51.0, 51.4, 51.9, 52.5)]; tonnerre(51.7, .7); pose(boum(46, .8, 5), 53.0, 1.2)
 eclairs(54.4, 56.2, 16, .25); dire(rev(voix('e2a'), 1.2, .30), 54.35, 1.12, 13); montee(55.0, .92, .5); cogne(55.95, 36, 1.5); dire(rev(voix('e2b'), 1.6, .30), 55.95, 1.35, 14); pose(boum(26, 3.0, 1.3), 56.37, 2.0); pose(br(2., 40, 900) * np.exp(-u(2.) * 1.6), 56.37, .9); [pose(boum(70, .3, 13), 56.42 + k * .24, .9) for k in range(4)]
