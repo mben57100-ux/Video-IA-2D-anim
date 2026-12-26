@@ -10,7 +10,7 @@ La personne n'est pas développeuse et utilise souvent un téléphone. Parler fr
 **Modèle à copier : `histoires/hadj-02-hammam-minuit/`** (le plus récent), puis `histoires/hadj-01-mariage-jnouns/`. Lire leurs fichiers avant d'écrire quoi que ce soit : c'est eux qui fixent la qualité à atteindre.
 
 ## Règle n°1 : le même rendu final que L'Hadj, seul le héros change
-Images témoins : `reference/qualite-attendue.jpg`. **La première vidéo de chaque personne est une copie conforme d'un épisode existant** : copier `histoires/hadj-02-hammam-minuit/` en entier et garder tels quels moteur, décor, lumières, cadrages, effets, rythme, bruitages, musique, style des sous-titres et réglages de rendu (`Q="ss=2&ms=4"`, 1080×1920). Ne changer que :
+Images témoins : `reference/qualite-attendue.jpg` et `reference/episode-entier.jpg` (une image par seconde). **La première vidéo de chaque personne est une copie conforme d'un épisode existant** : copier `histoires/hadj-02-hammam-minuit/` en entier et garder tels quels moteur, décor, lumières, cadrages, effets, rythme, bruitages, musique, style des sous-titres et réglages de rendu (`Q="ss=2&ms=4"`, 1080×1920). Ne changer que :
 1. l'import du héros en tête de `scene3d.js` (et son accessoire) ;
 2. la voix et les répliques du héros, avec leurs temps ;
 3. la miniature (nom, titre).
