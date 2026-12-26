@@ -31,7 +31,7 @@ for c in (1.62, 5.62, 10.0, 12.6, 18.35, 19.85, 25.6, 28.4, 31.95, 37.25, 42.2, 
 # --- ACCROCHE : elle est déjà là
 ambiance(0, 8.05, dedans); essuie(.2, 3.2); nappe(0, 4.2, (26, 33, 38, 39), .10); pose(voix('chant'), .1, .10); dire(voix('a1'), .12, 1.12, 15); battement(1.7); battement(2.35)
 tonnerre(2.96, .9); pose(boum(40, 1., 4), 2.98, 1.3); pose(gong(87, .9), 2.99, .20); pose(voix('ral2'), 3.0, .25); pose(voix('inspi', 0, .62), 3.62, .8)
-cogne(4.25, 34, 1.6); hurle('criA', 4.25, 1.25); nappe(5.7, 8.0, (38, 39), .06); pose(voix('ral'), 5.75, .16); dire(voix('z1'), 5.85, 1.12)
+cogne(4.25, 34, 1.6); hurle('criA', 4.25, 1.25); nappe(5.7, 8.0, (38, 39), .02); pose(voix('ral'), 5.60, .04); dire(voix('z1'), 5.85, 1.45)
 # --- RETOUR EN ARRIÈRE : on entend vraiment la bande revenir
 av = (M + .8 * V)[:int(7.9 * R)][::-1].copy(); av = bp(av, 250, 6000)[::4]; pose(av * np.minimum(1, u(len(av) / R)[:len(av)] / .05), 8.06, .55); x = u(1.9); pose((np.sin(2 * np.pi * np.cumsum(500 + 1500 * x / 1.9 + 120 * np.sin(2 * np.pi * 14 * x)) / R) * .35 + br(1.9, 1500, 9000)[:len(x)] * .35) * np.minimum(1, (1.9 - x) / .05), 8.06, .28)
 pose(boum(90, .15, 25), 8.05, 1.); dire(voix('n0'), 8.15, 1.15, 15); pose(boum(80, .2, 20), 9.98, 1.1)
