@@ -66,6 +66,8 @@ export function makeWorld(o = {}) {
   scene.fog = new THREE.FogExp2(o.fog || '#1c1026', o.fogDensity ?? .035);
   const camera = new THREE.PerspectiveCamera(o.fov || 35, W / H, .03, 400);
   const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(W * LR, H * LR, { type: THREE.HalfFloatType, samples: MS, ...(o.ao ? { depthTexture: new THREE.DepthTexture(W * LR, H * LR, THREE.UnsignedIntType) } : {}) })); composer.setPixelRatio(LR); composer.setSize(W, H);   // samples : bords lissés
+  // une seule cible suréchantillonnée (celle de la scène) : moitié moins de mémoire, passes plus rapides
+  { const g = composer.renderTarget1; composer.renderTarget2.dispose(); composer.renderTarget2 = g; composer.renderTarget1 = new THREE.WebGLRenderTarget(W * LR, H * LR, { type: THREE.HalfFloatType, depthBuffer: false }); }
   composer.addPass(new RenderPass(scene, camera));
   const ao = o.ao ? new ContactPass(camera, W * LR, H * LR, o.ao) : null; if (ao) composer.addPass(ao);
   const dof = new BokehPass(scene, camera, { focus: 3, aperture: .004, maxblur: .012 }); dof.enabled = false; composer.addPass(dof);
@@ -82,7 +84,7 @@ export function makeWorld(o = {}) {
       for (const f of updaters) f(t);
       fin.uniforms.time.value = t % 10; fin.uniforms.chroma.value = fx.chroma || 0; fin.uniforms.flash.value = fx.flash || 0;
       if (fx.flashCol) fin.uniforms.flashCol.value.set(fx.flashCol);
-      composer.render();
+      composer.writeBuffer = composer.renderTarget1; composer.readBuffer = composer.renderTarget2; composer.render();
     },
   };
 }
