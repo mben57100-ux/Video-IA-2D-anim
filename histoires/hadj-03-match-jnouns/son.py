@@ -1,7 +1,11 @@
 # Son de l'hadj 03 (synthèse + voix) : python3 son.py sortie.wav bus.npy   (boîte à outils : son.py de l'épisode 02)
 _s = open('../hadj-02-hammam-minuit/son.py').read(); _s = _s[:_s.index('# --- ACCROCHE')]; exec('\n'.join(l for l in _s.split('\n') if not l.startswith('for c in (1.6')))
 VX = dict(h1=3.45, h2=9.3, h3=19.55, h4=32.15, h5=36.15, h6=38.25, h7=43.13, h8=57.25, h9=61.6, h10=72.52, h11=77.1, j1=17.03, j2=29.5, j3=47.33, j4=70.45, j5=24.6, b1=50.7, b2=53.0, b3=65.12)
-def P_(k, g=1.3, e=15, r=0): dire(rev(voix(k), .8, r) if r else voix(k), VX[k], g, e)
+def demon(k):      # voix de Jnouninho : la voix, sa jumelle plus grave, une octave en dessous qui racle
+    def h(p): return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f'voix/{k}.wav', '-af', f'rubberband=pitch={p}', '-ac', '1', '-ar', str(R), '-f', 's16le', '-'], capture_output=True).stdout, np.int16) / 32768
+    a, b, c = h(.80), h(.56), h(.42); m = min(map(len, (a, b, c))); a, b, c = a[:m], b[:m], c[:m]; x = np.arange(m) / R; o = a + .55 * b + .50 * c * (.55 + .45 * np.sign(np.sin(2 * np.pi * 31 * x))); return rev(np.tanh(o / np.abs(o).max() * 1.7), .9, .16)
+def ambiance(a, b, f): d = vers(b) - vers(a); x = u(d); s = f(d); e = np.minimum(1, x / .04) * np.minimum(1, (d - x) / .04); pose(s[:len(x)] * e, a)
+def P_(k, g=1.3, e=15, r=0): dire(demon(k) if k[0] == 'j' else rev(voix(k), .8, r) if r else voix(k), VX[k], g, e)
 # --- foot
 def murmure(a, b, g=.16): [pose(voix('j5', .85 + .5 * rng.random(), 1.9, .2) * (.5 + .5 * rng.random()), x, g) for x in np.arange(a, b, .7)]      # ricanements
 def touche(a, g=.7): pose(boum(190, .09, 38) + .5 * br(.09, 500, 4500) * np.exp(-u(.09) * 60), a, g)              # pied qui caresse le ballon
@@ -21,7 +25,7 @@ ambiance(5.5, 11.5, vent); N_(2, 5.55); [(mur_(5.84 + .68 * k, 1.), touche(5.50 
 # --- LES ONZE JNOUNS
 for k in range(4): cogne(11.56 + .22 * k, 52 - 3 * k, 1.0); ding(11.56 + .22 * k, .05)
 foule(12.2, 24, 1.1, 1); N_(3, 11.6, 1.22); oh_(12.3, 1.3, .5, .8); murmure(12.3, 13.7, .10); [(battement(a, .7)) for a in (13.55, 14.05)]; montee(13.8, .8, .4)
-cogne(14.62, 34, 2.0); pose(gong(50, .9), 14.62, .35); N_(4, 14.6, 1.35); aura_(14.0, 19.4, .12); [touche(a, .6) for a in (14.2, 15.0, 15.7, 16.4)]; pas(14.0, 17.0, .5, .3); cogne(15.12, 40, 1.4); cogne(15.92, 40, 1.0)
+BRUT = 1; N_(4, 14.62, 1.42); battement(14.7, .8); battement(15.3, .9); montee(15.2, .78, .5, 60, 900); cogne(16.02, 30, 2.6); pose(gong(45, 1.), 16.03, .45); oh_(16.05, 1.9, .8, 1.1); foule(16.0, 18.0, 1.3, 1); cogne(16.85, 40, 1.4); pose(demon('j5')[:int(1.2 * R)], 17.0, .30); BRUT = 0; aura_(14.0, 19.4, .12); [touche(a, .6) for a in (14.2, 15.0, 15.7, 16.4)]; pas(14.0, 17.0, .5, .3); tonnerre(18.90, .9, 1.0); cogne(18.92, 32, 2.0); pose(gong(38, .8), 18.93, .35)
 P_('j1', 1.25, 14); pose(voix('j5', .85, 1.8, .2), 19.3, .08); P_('h3', 1.38)
 # --- LES DRIBBLES
 foule(21.15, 33.3, 1.0, 1); N_(5, 21.2, 1.28); [(fouet(a, .40, .16), touche(a + .05, .35)) for a in (21.3, 21.6, 21.9)]; touche(22.38, .9); fouet(22.45, .8, .26); touche(22.62, 1.0); fouet(23.0, .7, .4); [touche(a, .7) for a in (23.02, 23.35, 23.68)]; fouet(23.5, .6, .35)
