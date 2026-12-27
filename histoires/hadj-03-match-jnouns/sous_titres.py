@@ -29,7 +29,7 @@ L('p', 47.33, (0, .32, '*Hein ?!*'), (.34, 1.42, 'Mais il est où,/*le ballon* ?
 L('n', 48.95, (0, .44, 'Attends…'), (.46, 1.54, 'il a *grandi*,/le gardien ?!'))
 L('p', 50.70, (0, 1.24, '{\\fs104}*RIEN NE PASSE !*'))
 L('n', 54.90, (0, .90, 'Vas-y *Hadj* !'), (.92, 1.84, 'Casse-lui *les gants* !'))
-L('p', 57.25, (0, 1.40, 'Extension di *territoire* !'), (1.42, 2.70, 'Li stade di/*cinq juillet* !'))
+L('p', 57.25, (0, 1.40, 'Extension di *territoire* !'), (1.42, 2.80, '*Le Vélodrome* !'))
 L('p', 61.60, (0, 1.75, '{\\fs104}Tir di/{\\fs112}*LA CLAQUETTE !!!*'))
 L('p', 65.12, (0, 1.44, '*NON NON NON !*'))
 L('n', 66.70, (0, 1.62, '*But ! But !*/But *du Hadj* !'), (1.64, 2.54, 'Y’a plus de *filet* !'), (2.56, 3.44, 'Y’a plus de *mur* !'))
