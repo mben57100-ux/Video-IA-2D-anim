@@ -33,7 +33,7 @@ L('p', 57.25, (0, 1.40, 'Extension di *territoire* !'), (1.42, 2.70, 'Li stade d
 L('p', 61.60, (0, 1.75, '{\\fs104}Tir di/{\\fs112}*LA CLAQUETTE !!!*'))
 L('p', 65.12, (0, 1.44, '*NON NON NON !*'))
 L('n', 66.70, (0, 1.62, '*But ! But !*/But *du Hadj* !'), (1.64, 2.54, 'Y’a plus de *filet* !'), (2.56, 3.44, 'Y’a plus de *mur* !'))
-L('p', 70.45, (0, .76, 'Monsieur *le Hadj*…'), (.78, 1.70, 'tu me signes/*le maillot* ?'))
+L('p', 70.45, (0, .84, 'Monsieur *le Hadj*…'), (.86, 1.95, 'vous pouvez signer/*mon maillot* ?'))
 L('p', 72.52, (0, .72, 'D’abord,'), (.74, 1.76, 'ti tonds *la pelouse* !'))
 L('n', 74.30, (0, 1.80, 'Et toi, *tu prends qui*/dans l’équipe du Hadj ?'), (1.82, 2.66, 'Dis-le *en commentaire* !'))
 L('p', 77.10, (0, 1.25, 'Ti as oublié/*un coin* !'))
