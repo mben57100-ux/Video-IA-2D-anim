@@ -8,7 +8,7 @@ const server = http.createServer((q, r) => { const p = path.join(ROOT, decodeURI
 const ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
 async function openPage(browser, port) {
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: +(process.env.DSF || 1) });
-  page.on('pageerror', e => console.log('pageerror', e.message)); page.on('console', m => { if (m.text().startsWith('DBG')) console.log(m.text()); });
+  page.on('pageerror', e => console.log('pageerror', e.message, (e.stack || '').split('\n').slice(1, 5).join(' | '))); page.on('console', m => { if (m.text().startsWith('DBG')) console.log(m.text()); });
   await page.goto(`http://127.0.0.1:${port}/engine3d/page3d.html?story=${story}${process.env.LR ? '&lr=1' : ''}${process.env.Q ? '&' + process.env.Q : ''}`);
   await page.waitForFunction(() => window.ready, null, { timeout: 120000 });
   return page;
