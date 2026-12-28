@@ -13,7 +13,7 @@ V('n2', (0, 1.16, '*Douze locataires*/avant lui.'), (1.18, 2.25, 'Aucun n’a te
 V('n2b', (0, 1.74, 'Même *les cafards*/ont déménagé !'))
 V('j1', (0, 1.16, 'Sors de *chez moi* !'))
 V('h2', (0, .62, 'Hé oh !'), (.64, 2.26, 'Ji payé la *caution*, moi !'))
-V('n3', (0, 1.36, 'Ce jnoun a/*trois cents ans* !'), (1.38, 2.32, 'Il traverse *les murs*,'), (2.34, 3.10, 'il ne dort *jamais*,'), (3.12, 4.08, 'il a fait fuir/*tout l’immeuble*,'), (4.10, 5.80, 'et même le proprio,/il paraît que…'))
+V('n3', (0, 1.36, 'Ce jnoun a/*trois cents ans* !'), (1.38, 2.32, 'Il traverse *les murs*,'), (2.34, 3.10, 'il ne dort *jamais*,'), (3.12, 4.08, 'il a fait fuir/*tout l’immeuble*,'), (4.10, 5.80, 'et même le *propriétaire*,/il paraît que…'))
 V('h3', (0, .62, 'Le *narrateur*…'), (.64, 1.42, '*Ferme ta gueule.*'), (1.44, 2.20, 'Tu me *soûles* !'))
 V('n4', (0, 1.34, '*Pardon*, le Hadj.'))
 V('j2', (0, 1.60, 'Je vais te *dévorer*,'), (1.62, 2.35, 'vieillard !'))
