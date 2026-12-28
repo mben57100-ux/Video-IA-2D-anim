@@ -15,7 +15,7 @@ def souffle(a, d=1., g=.4): x = u(d); pose(br(d, 300, 3500)[:len(x)] * np.sin(np
 for c in (1.75, 3.05, 4.98, 7.55, 13.68, 18.45, 22.6, 24.95, 28.4, 30.0, 34.05, 35.65, 36.6, 40.4, 48.45, 61.2, 62.95): fouet(c, .28)
 AVE = [74, 75, 78, 74, 70, 69, 66, 69, 74, 75, 78, 81]
 # --- ACCROCHE
-ragots(0, 18.2, lambda d: pluie(d, .06), 1); N_(1, VX['n1'], 1.34); fouet(.10, .8, .3); cogne(.02, 40, 1.6); pose(gong(45, .9), .03, .3); ambiance(0, 5, vent); boite(1.7, AVE[:6], .06); montee(3.3, .95, .45, 60, 900); P_('c1', 1.55, 20); tonnerre(4.18, 1.1, 1.0); cogne(4.20, 32, 2.0); P_('h1', 1.40)
+ragots(0, 18.2, lambda d: pluie(d, .06), 1); N_(1, VX['n1'], 1.46, 24); cogne(.02, 40, 1.1); ambiance(0, 5, vent); boite(1.7, AVE[:6], .03); montee(3.3, .95, .45, 60, 900); P_('c1', 1.55, 20); tonnerre(4.18, 1.1, 1.0); cogne(4.20, 32, 2.0); P_('h1', 1.40)
 # --- LA CLAQUETTE
 ragots(6.15, 18.2, lambda d: vent(d), .8); tonnerre(6.35, .9, 1.6); N_(2, VX['n2'], 1.30); [tch(a, .4) for a in (6.6, 7.1)]; [goutte(7.7 + .22 * k, .25) for k in range(5)]; glisse(8.1, .22); plouf(8.76, .9); goutter(9.4, 11, .3, .35); battement(9.55, .9); battement(10.2, 1.0); N_(3, VX['n3'], 1.32); cogne(9.98, 38, 1.0); boite(10.0, AVE[:5], .08)
 fouet(11.2, 1., .3); cogne(11.18, 36, 1.8); eclairs(11.2, 11.5, 3, .15); P_('c2', 1.6, 20); pouet(12.25, .10); P_('h2', 1.42)
