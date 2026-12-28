@@ -22,3 +22,5 @@ Technique : KAMÉ-HADJ-MÉHA (rayon qui traverse l'immeuble). Le Hadj recadre le
 | n8 | Depuis, l'appartement est toujours hanté. Mais c'est le jnoun qui paie le loyer ! | |
 | h7 | Hé ! T'as oublié sous le canapé ! | |
 | n9 | Et toi, tu aurais tenu une nuit ? Dis-le en commentaire ! | |
+
+- n2b (narrateur, 6.8 s) : « Même les cafards ont déménagé ! »
