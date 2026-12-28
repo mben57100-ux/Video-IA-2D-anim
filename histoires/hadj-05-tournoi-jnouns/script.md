@@ -4,6 +4,7 @@ Version 2 : claquettes lestées, boule tourbillon (« RAZEN… HADJ ! »), esqui
 
 | Temps | Qui | Texte | Image |
 |---|---|---|---|
+| accroche (2,5 s) | hk | Les abonnés… donnez-moi votre ki ! | bras levés sous la boule géante, collé avant le premier plan (`python3 accroche.py` après `mixer.sh`, puis `assembler.py`) |
 | 0-6 | n1 | Le Hadj s'est inscrit au tournoi le plus mortel du monde… par erreur ! | face à face dans l'arène, le Hadj dès la première image |
 | | b1 (champion) | Ici, tout le monde meurt ! | |
 | | h1 | Ci où, les dominos ? | gros plan blasé |
