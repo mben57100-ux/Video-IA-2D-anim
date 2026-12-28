@@ -7,10 +7,10 @@ BAS = 1560
 T = []
 def L(p, at, *l, y=BAS): T.extend((p, round(at + a, 2), round(at + b, 2), y, x) for a, b, x in l)
 V = lambda k, *l, y=BAS: L('n' if k[0] == 'n' else 'p', VX[k], *l, y=y)
-V('n1', (0, 1.28, '*Le Hadj* contre *ÇA*,'), (1.30, 3.0, 'le clown le plus *flippant*/du monde !'))
+V('n1', (0, 1.12, '*Le Hadj* contre *ÇA*,'), (1.14, 2.86, 'le clown le plus *flippant*/du monde !'))
 V('c1', (0, 1.08, 'Moi, je suis…'), (1.10, 1.92, '{\\fs150}*ÇA !*'))
 V('h1', (0, .36, 'Ça ?'), (.38, 1.08, 'Ça *quoi* ?'))
-V('n2', (0, .80, '*Trois heures* du matin.'), (.82, 1.24, 'Il pleut.'), (1.26, 3.12, 'Et la *claquette* du Hadj/tombe dans les *égouts* !'))
+V('n2', (0, .62, '*Trois heures* du matin.'), (.64, 1.12, 'Il pleut.'), (1.14, 2.86, 'Et la *claquette* du Hadj/tombe dans les *égouts* !'))
 V('n3', (0, .48, 'Et là…'), (.50, 1.98, 'y’a *deux yeux jaunes*/qui le regardent !'))
 V('c2', (.34, 1.34, 'Bonsoir, *le Hadj* !'), (1.36, 2.40, 'Tu veux un *ballon* ?'))
 V('h2', (0, 1.06, 'Ji veux *pas* di ballon !'), (1.08, 2.10, 'Ji veux *ma claquette* !'))
