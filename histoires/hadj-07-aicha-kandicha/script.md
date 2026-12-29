@@ -48,3 +48,6 @@ k0 : cri d'Aïcha (screamers). Voix de Raadj : Hadj et Prince superposés.
 ## Révélation de Raadj (7 s, juste après la fusion)
 Montage : `REV` dans montage.py et scene3d.js, plans R1 à R5 (secondes internes 100 à 107). Raadj sort de l'eau en silhouette dans une aura géante, puis se découvre des pieds au torse, de dos avec le burnous, enfin l'œil rouge et l'œil violet s'allument dans le noir. Musique originale : arpège qui monte, chœur scandé sur les tambours.
 Silhouette réutilisable : uniformes `uSi`, `uSiP`, `uSiQ`, `uSiC` des matières de zk3d_peint.js.
+
+## La gifle (2,7 s, avant la noyade)
+Plans S1 à S3 (secondes internes 110 à 112,7, `GIF` dans montage.py et scene3d.js). Aïcha glisse derrière le Hadj qui boit son thé, arme le bras, le frappe au flanc (ralenti au contact), il vole et s'écrase dans l'eau. Un seul mouvement `gifle(u, t)` filmé sous trois angles ; la main est placée au millimètre avec `KA.mains.L`.

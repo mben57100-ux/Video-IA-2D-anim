@@ -38,7 +38,12 @@ plouf(15.47, .8); P_('n4', 1.42, 20); battement(17.5, .9); battement(18.05, 1.0)
 choc(19.62, 1.7, 32); pose(demon('k0')[:int(.62 * R)] * 1.0, 19.56, 1.5); griffe(19.6, .6, .4); cogne(19.62, 28, 1.8)
 P_('h3', 1.55, 20); tch(21.38, .5); boite(22.35, AVE[:3], .05); os_(22.55, .3)
 # --- LA MACHOIRE, LA VAGUE
-[os_(23.2 + .16 * k, .7) for k in range(8)]; grince(23.2, 1.4, .10, 160); montee(23.1, 1.6, .4, 40, 500); P_('n5', 1.45, 20); aura_(24.2, 29.2, .12); cogne(25.72, 34, 1.4); P_('k3', 1.85, 22, .2); coule(26.8, 29.2, .30, 80, 2500); montee(26.8, 1.5, .5, 30, 300); tonnerre(27.1, .9); fouet(28.3, 1.4, .5); plouf(28.68, 2.0); choc(28.68, 1.2, 38); coule(28.7, 29.25, .4)
+[os_(23.2 + .16 * k, .7) for k in range(8)]; grince(23.2, 1.4, .10, 160); montee(23.1, 1.6, .4, 40, 500); P_('n5', 1.45, 20); aura_(24.2, 28.0, .12); cogne(25.72, 34, 1.4); P_('k3', 1.85, 22, .2); coule(26.8, 29.4, .30, 80, 2500); montee(26.8, 1.5, .5, 30, 300); tonnerre(27.1, .9);
+# --- LA GIFLE : le bras s'arme, fend l'air, claque sur le flanc (chair, côtes, tissu), le corps vole et s'écrase
+GI = 110; grince(GI + .10, .55, .16, 150); [os_(GI + a, .55) for a in (.18, .30, .42)]; tch(GI + .45, .35); souffle(GI + .62, .36, .5); fouet(GI + .72, 2.0, .36)
+CT = GI + 1.075; pose(br(.012, 1200, 9000), CT, 2.6); choc(CT, 2.1, 38); pose(br(.09, 250, 1600) * np.exp(-u(.09) * 30), CT, 2.0); pose(boum(42, .5, 7), CT, 1.8); [os_(CT + a, .8) for a in (.03, .09, .15)]; pose(gong(33, .8), CT + .02, .22)
+fouet(GI + 1.45, 1.5, .5); [fouet(GI + a, .5, .16) for a in (1.62, 1.80)]
+EA = GI + 2.01; pose(br(.05, 500, 7000) * np.exp(-u(.05) * 30), EA, 2.0); plouf(EA, 2.3); choc(EA, 1.3, 36); plouf(EA + .22, .9); coule(EA + .05, GI + 2.62, .5)
 # --- SOUS L'EAU
 ambiance(29.2, 45.1, lambda d: br(d, 40, 260)[:int(d * R)] * .30); [pose(np.sin(2 * np.pi * np.cumsum((260 + 500 * rng_.random()) * (1 + 1.6 * u(.09) / .09)) / R) * np.sin(np.pi * u(.09) / .09) ** 2, a, .16) for a in np.arange(29.3, 33.0, .10)]; P_('n6', 1.48, 18); battement(29.4, 1.); battement(30.2, 1.); P_('h4', 1.6); montee(31.0, .85, .4, 40, 700)
 P_('h8', 1.8, 14); montee(32.0, .66, .4, 80, 1800); choc(32.69, 1.9, 34); pose(gong(45, 1.2), 32.70, .5); eclairs(32.7, 33.4, 8, .14); tonnerre(33.18, 1.1, 1.6)
