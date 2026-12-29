@@ -36,3 +36,9 @@ Pêche de nuit à l'oued. Le Hadj invoque le Prince Raad (djinn du tonnerre) : i
 | k5 | Viens… |
 
 k0 : cri d'Aïcha (screamers). Voix de Raadj : Hadj et Prince superposés.
+
+## Version 2 (retours du créateur)
+- Accroche en un seul plan : Aïcha collée au Hadj dès la première image, sourire noir, plongée sur les sabots, gueule ouverte à 3 s, « Chut ».
+- Personnages qui se suivent d'un plan à l'autre (il se lève à l'image, elle recule d'un bond, le Prince apparaît à droite du Hadj, Raadj garde sa place pendant tout le combat).
+- Prince Raad : guerrier hâlé, crinière d'argent dressée par la foudre. Yeux de l'ép. 05 (feuilles de menthe, anneaux).
+- « Les mille oiseaux ! », « L'œil rouge ! », « L'œil violet ! ».

@@ -3,7 +3,7 @@ const { chromium } = require('playwright'), fs = require('fs'), D = __dirname + 
 const LIG = [{ m: [['AÏCHA', '#fff6e2']], y: 1392, t: 240 }, { m: [['KANDICHA', '#ff3a2e']], y: 1622, t: 268 }];
 const html = `<style>@font-face{font-family:B;src:url(${b('police/bangers.woff2', 'font/woff2')})}@font-face{font-family:M;src:url(${b('police/Montserrat-800-normal.ttf', 'font/ttf')})}*{margin:0}body{width:1080px;height:1920px;overflow:hidden;position:relative;background:#000}
 img,canvas{position:absolute;left:0;top:0;width:1080px;height:1920px}img{filter:saturate(1.15) contrast(1.10) brightness(1.06)}.o{position:absolute;inset:0;background:linear-gradient(transparent 50%,rgba(8,4,26,.55) 63%,rgba(8,4,26,.80) 86%,rgba(8,4,26,.94))}</style>
-<img src="${b('build/preview/t075.40.png', 'image/png')}"><div class=o></div><canvas width=1080 height=1920></canvas>`;
+<img src="${b('build/preview/t073.00.png', 'image/png')}"><div class=o></div><canvas width=1080 height=1920></canvas>`;
 (async () => { const n = await chromium.launch(), p = await n.newPage({ viewport: { width: 1080, height: 1920 } }); await p.setContent(html); await p.evaluate(async LIG => {
   await document.fonts.load('100px B'); await document.fonts.load('60px M'); const g = document.querySelector('canvas').getContext('2d'); let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
   g.textBaseline = 'alphabetic'; g.lineJoin = 'round';

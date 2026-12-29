@@ -64,7 +64,7 @@ def cirque(a, b, e=.20, v=1., grave=1, inst=(('vibra', 1.), ('harpe', .8), ('flu
             if c * 24 + p < n: [N(i, a + (c * 24 + p) * e, d * e, m + 12, 96 * g * v) for i, g in inst]
 def suspense(a, b, v=1.): N('trem', a, b - a, (62, 63, 68), 88 * v); N('celli', a, b - a, (26, 38), 88 * v)
 # oued : nappe basse, qanun et trémolos en hijaz
-N('sub', 0, 3, 26, 90); coup(.03, 124, .4); suspense(.3, 2.9); frise(.9, BLA[:5], .30, 'qanun', 84); N('trem', 3.0, 1.9, (62, 63, 69), 70); N('trem', 4.7, .65, (62, 63, 74, 75), 112); coup(5.37, 127, .4)
+N('sub', 0, 3, 26, 90); coup(.03, 124, .4); suspense(.2, 2.9); frise(.9, BLA[:5], .30, 'qanun', 84); N('hit', 1.05, .3, (26, 38, 50), 116); N('trem', 1.5, 1.45, (62, 63, 74, 75), 112); coup(5.37, 127, .4)
 frise(6.5, (62, 57, 54, 50), .26, 'pizz', 90); coup(8.02, 122, .6); [N('qanun', 8.1 + .30 * k, .5, m, 104) for k, m in enumerate((62, 63, 66, 67, 69, 67, 66, 63, 62))]; N('cordes', 8.1, 2.9, (50, 57, 62, 66), 92); N('choeur', 11.1, 2.6, (50, 57, 62, 63), 88); N('trem', 14.7, .75, (62, 63, 74, 75), 116); N('sub', 13.8, 1.6, 26, 100)
 suspense(15.6, 18.8); coup(19.60, 127, .4); cirque(20.4, 22.9, .22, .8)
 N('hit', 23.04, .4, (26, 38, 50), 112); suspense(23.1, 25.6); [N('taiko', 23.2 + .24 * k, .2, 38, 90 + 2 * k) for k in range(24)]
@@ -95,7 +95,7 @@ from concurrent.futures import ThreadPoolExecutor
 P = dict(zip(E, ThreadPoolExecutor(4).map(rend, E))); X = np.zeros((n, 2))
 for k, x in P.items(): a = np.abs(x).max(1); X += x * (G[k] * .16 / (np.sqrt(np.mean(x[a > .02] ** 2)) + 1e-9) * .35 if (a > .02).any() else 0)
 t = np.arange(n) / R
-for a, b in ((8.70, 8.79), (18.40, 18.47), (28.94, 29.01), (31.62, 31.69), (37.32, 37.39), (44.88, 45.02), (48.06, 48.13)): X *= np.where((t > a) & (t < b), .06, 1)[:, None]      # silences nets
+for a, b in ((8.70, 8.79), (18.40, 18.47), (28.94, 29.01), (31.62, 31.69), (37.32, 37.39), (44.88, 45.02), (48.06, 48.13)): X *= np.where((t > vers(a)) & (t < vers(b)), .06, 1)[:, None]      # silences nets
 # niveau : régulier d'une scène à l'autre, puis baissé sous les voix
 NIV = [(0, .12), (2.5, .09), (4.4, .10), (8.4, .12), (10.1, .10), (12.5, .14), (18.3, .14), (18.6, .035), (22.6, .05), (23.2, .13), (25.7, .08), (27.8, .14), (32.0, .15), (35.0, .08), (36.2, .10), (37.4, .13), (42.7, .15), (45.0, .17), (49.9, .15), (50.4, .09), (51.5, .10), (56.7, .08), (58.9, .10), (62.0, .11)]
 niv = np.interp(t, [vers(a) for a, _ in NIV], [b for _, b in NIV])

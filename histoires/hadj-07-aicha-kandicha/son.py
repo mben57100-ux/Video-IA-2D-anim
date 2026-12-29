@@ -25,12 +25,12 @@ def moineaux(a, b, g=.3):      # mille moineaux : essaim de pépiements qui s'em
     for k in range(n):
         q = (k + rng_.random()) / n; L = .035 + .035 * rng_.random(); x = u(L); f0 = 2600 + 3400 * rng_.random() + 900 * q; s = rng_.choice((-1, 1)); f = f0 * (1 + s * .35 * x / L + .10 * np.sin(2 * np.pi * 55 * x)); pose((np.sin(2 * np.pi * np.cumsum(f) / R) + .35 * np.sin(4 * np.pi * np.cumsum(f) / R)) * np.sin(np.pi * x / L) ** .7, a + q * d, g * (.25 + .75 * min(1, q * 3)) * (.4 + .6 * rng_.random()) * .55)
     x = u(d); gr = (rng_.random(int(d * 90) + 2) > .45)[(x * 90).astype(int)]; pose(br(d, 1800, 11000)[:len(x)] * gr * (.35 + .65 * x / d) * np.minimum(1, (d - x) / .02), a, g * .9); w = 2 * np.pi * np.cumsum(100 + 40 * x / d) / R; pose(np.sign(np.sin(w)) * .3 * gr * np.minimum(1, x / .1), a, g * .6)
-for c in (2.95, 6.34, 10.05, 12.0, 15.45, 17.4, 25.7, 27.0, 35.3, 36.88, 39.35, 47.35, 50.6, 52.7, 55.05, 64.55, 66.95, 68.83): fouet(c, .28)
+for c in (1.50, 10.05, 12.0, 15.45, 17.4, 25.7, 27.0, 35.3, 36.88, 39.35, 47.35, 50.6, 52.7, 55.05, 64.55, 66.95, 68.83): fouet(c, .28)
 AVE = [74, 75, 78, 74, 70, 69, 66, 69]
 grenouille = lambda a, g=.07: pose(np.sin(2 * np.pi * 620 * u(.3)) * (np.sin(2 * np.pi * 38 * u(.3)) > 0) * np.sin(np.pi * u(.3) / .3), a, g)
 # --- ACCROCHE
-P_('n1', 1.50, 24); cogne(.02, 40, 1.2); pose(gong(33, 1.), .03, .3); ambiance(0, 29.2, lambda d: vent(d) * .5); coule(0, 28, .035); [grenouille(a) for a in (.6, 1.7, 2.5, 7.0, 10.6, 13.2, 21.4, 23.0)]
-P_('k1', 1.7, 22, .35); battement(3.4, .5); battement(4.3, .7); os_(4.62, .6); os_(4.80, .5); montee(4.75, .55, .30, 60, 900); P_('k0', 2.1, 6); choc(5.37, 1.5, 34); griffe(5.38, .6, .35); eclairs(5.36, 6.2, 5, .10)
+P_('n1', 1.50, 24); cogne(.02, 40, 1.2); pose(gong(33, 1.), .03, .3); ambiance(0, 26.8, lambda d: vent(d) * .5); coule(0, 25.6, .035); [grenouille(a) for a in (.5, 7.0, 10.6, 13.2, 21.4, 23.0)]
+os_(1.04, .9); os_(1.12, .8); os_(1.20, .7); pose(gong(45, .8), 1.05, .35); battement(1.75, .8); [cogne(a, 46, 1.3) for a in (2.32, 2.56, 2.80)]; montee(2.25, .74, .45, 60, 1500); P_('k0', 2.1, 6); choc(5.37, 1.5, 34); griffe(5.38, .6, .35); eclairs(5.36, 6.2, 5, .10)
 P_('h1', 1.55); P_('n2', 1.42, 18); cogne(8.02, 32, 1.5); pose(gong(45, 1.), 8.04, .3); souffle(8.0, .7, .2); P_('n3', 1.40, 18); cogne(13.1, 34, 1.); goutte(12.4, .25)
 P_('k2', 1.7, 22, .3); os_(14.72, .8); os_(14.86, .7); os_(15.0, .7); montee(14.8, .62, .45, 60, 1600)
 plouf(15.47, .8); P_('n4', 1.42, 20); battement(17.5, .9); battement(18.05, 1.0); goutte(17.8, .3); P_('h2', 1.6); os_(18.95, .4); montee(18.95, .52, .4, 60, 1400)
@@ -52,7 +52,7 @@ P_('n10', 1.45, 18); pose(gong(57, .9), 48.37, .4); cogne(48.37, 40, 1.4); gliss
 P_('n11', 1.45, 18); [(fouet(50.66 + k / 4.4, 1.0, .20), plouf(50.70 + k / 4.4, .5)) for k in range(9)]; [ding(a, .15) for a in (51.2, 52.1)]
 aura_(52.7, 55.0, .14); P_('r2', 1.95, 10, .1); montee(52.9, .85, .45, 90, 1900); fouet(53.76, 1.6, .35); pose(br(.6, 2000, 9000) * np.exp(-u(.6) * 6), 53.76, .7); choc(54.34, 1.9, 34); plouf(54.36, 1.6); tonnerre(54.36, 1.0)
 pose(gong(38, 1.), 55.07, .35); aura_(55.0, 57.3, .14); P_('r3', 1.95, 10, .1); montee(56.2, .6, .4, 40, 260); bullet(56.25, 1.1, .5); choc(56.86, 1.4, 30); eclairs(56.8, 57.35, 5, .14)
-# --- LES MILLE MOINEAUX
+# --- LES MILLE OISEAUX
 choc(57.42, .9, 50); moineaux(57.36, 59.48, .62); P_('r5', 2.1, 10, .06); eclairs(57.5, 59.5, 18, .12); montee(58.5, .98, .5, 90, 2600); [plouf(58.74 + k * .15, .45) for k in range(5)]; galop(58.74, 59.45)
 pose(br(.05, 900, 12000) * np.exp(-u(.05) * 40), 59.60, 2.4); choc(59.60, 2.0, 30); tonnerre(59.62, 1.2, 1.4); verre_(60.12, 5, .3); [pose(br(.05, 2500, 13000) * np.exp(-u(.05) * 60), 60.10 + .035 * k, .6) for k in range(5)]
 choc(60.25, 1.3, 60); verre_(60.25, 26, .75); pose(br(.8, 3000, 14000) * np.exp(-u(.8) * 6), 60.25, 1.1); [ding(60.3 + .5 * rng_.random(), .22) for _ in range(14)]
