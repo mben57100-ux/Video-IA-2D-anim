@@ -74,6 +74,21 @@ N('piano', 29.3, 1.2, (26, 38), 90); N('choeur', 29.3, 2.4, (50, 51, 57), 66); N
 rock(33.22, 0, 6, 1.0); frise(35.4, (62, 57, 54, 50), .28, 'pizz', 92); cirque(36.95, 39.25, .22, .7); coup(39.42, 124, .5); suspense(39.5, 41.2)
 # la fusion : tout monte
 coup(42.14, 127, .4); [N('choeur', 42.2 + .72 * k, .74, [m + k for m in (50, 57, 62, 66)], 104 + 5 * k) for k in range(4)]; [N('taiko', 42.6 + .12 * k, .12, 38, 70 + 2.6 * k) for k in range(20)]; [B(43.4 + k * .085, SN, 50 + 4 * k, 'orch') for k in range(19)]; N('trem', 42.2, 2.85, (62, 69, 74, 78, 81), 116); N('cor', 43.0, 2.1, (38, 45, 50, 57), 112)
+# la révélation : bourdon et arpège qui monte, chœur scandé sur les tambours, puis tout s'ouvre (7 s, thème original en hijaz de ré)
+RV = 100; q = .35
+coup(RV + .02, 127, 1.6); N('sub', RV + .02, .9, 26, 112); N('celli', RV, 2.0, (38, 45), 70); N('trem', RV + .1, 2.0, (62, 69), 84)
+for k in range(72):      # arpège en doubles croches : il grimpe d'un cran à chaque plan
+    x = RV + .35 + k * q / 4; L_ = (50, 57, 62, 63, 66, 63, 62, 57) if x < RV + 2.1 else (51, 58, 63, 67, 70, 67, 63, 58) if x < RV + 3.3 else (55, 62, 67, 70, 74, 70, 67, 62) if x < RV + 4.5 else (57, 61, 64, 67, 69, 67, 64, 61)
+    if x < RV + 6.6: N('qanun', x, .16, L_[k % 8] + 12, 84 + k * .5); N('vibra', x, .16, L_[k % 8] + 12, 66 + k * .6)
+for k, p in enumerate((.0, .75, 1.5, 3., 3.75, 4.5)): N('taiko', RV + .02 + p * q, .3, 38, 118); B(RV + .02 + p * q, T3, 104)
+def scande(a, c, m, n):      # une mesure de 1,2 s : deux coups longs, trois brefs
+    e = 1.2 / 8
+    for p, d in ((0, 2.6), (3, 1.7), (5, .8), (6, .8), (7, .8)):
+        N('choeur', a + p * e, d * e, [x + 12 for x in c], 116 + n); N('cor', a + p * e, d * e, (c[0] - 12, c[0], c[1]), 112 + n); N('cuivre', a + p * e, d * e, c, 96 + 5 * n); N('taiko', a + p * e, .2, 38, 122); B(a + p * e, KICK, 116); N('basse', a + p * e, d * e, c[0] - 12, 112)
+        [N(g, a + p * e, d * e, (c[0] - 12, c[0] - 5, c[0]), 88 + 8 * n) for g in ('gtrG', 'gtrD')]
+    B(a + 4 * e, SN, 118); B(a, CR, 116); N('cordes', a, 1.18, m, 104 + 4 * n)
+scande(RV + 2.1, (51, 58, 63, 67), (75, 79), 0); scande(RV + 3.3, (55, 62, 67, 70), (79, 82), 4); scande(RV + 4.5, (57, 61, 64, 69), (81, 85), 8)
+N('hit', RV + 5.74, .4, (26, 38, 50), 127); N('choeur', RV + 5.74, .5, (62, 66, 69, 74), 124); N('hit', RV + 6.24, .4, (27, 39, 51), 127); N('choeur', RV + 6.24, .62, (63, 67, 70, 75), 126); [B(RV + 5.7 + k * .0583, SN, 54 + 4 * k, 'orch') for k in range(20)]; N('cor', RV + 5.7, 1.15, (45, 52, 57, 61), 122); N('trem', RV + 5.7, 1.15, (69, 73, 76, 81), 122)
 # Raadj
 coup(45.16, 127, .6); rock(45.17, 0, 9, 1.10); N('cuivre', 45.17, 1.5, (50, 57, 62, 66), 118); N('hit', 48.36, .4, (26, 38, 50), 122); N('hit', 49.41, .4, (27, 39, 51), 122); rock(48.62, 10, 16, .95, 0); rock(50.69, 0, 6, 1.05); N('trem', 52.75, 1.0, (62, 66, 69, 74), 112); coup(53.76, 124, .3); rock(54.03, 8, 11, 1.1); coup(55.07, 126, .5); N('choeur', 55.1, 1.2, (50, 56, 62, 68), 118); rock(56.25, 13, 16, 1.08)
 # mille moineaux : la musique se retient, puis explose
@@ -95,9 +110,9 @@ from concurrent.futures import ThreadPoolExecutor
 P = dict(zip(E, ThreadPoolExecutor(4).map(rend, E))); X = np.zeros((n, 2))
 for k, x in P.items(): a = np.abs(x).max(1); X += x * (G[k] * .16 / (np.sqrt(np.mean(x[a > .02] ** 2)) + 1e-9) * .35 if (a > .02).any() else 0)
 t = np.arange(n) / R
-for a, b in ((8.70, 8.79), (18.40, 18.47), (28.94, 29.01), (31.62, 31.69), (37.32, 37.39), (44.88, 45.02), (48.06, 48.13)): X *= np.where((t > vers(a)) & (t < vers(b)), .06, 1)[:, None]      # silences nets
+for a, b in ((8.70, 8.79), (18.40, 18.47), (28.94, 29.01), (31.62, 31.69), (37.32, 37.39), (44.88, 45.02), (106.86, 106.96), (48.06, 48.13)): X *= np.where((t > vers(a)) & (t < vers(b)), .06, 1)[:, None]      # silences nets
 # niveau : régulier d'une scène à l'autre, puis baissé sous les voix
-NIV = [(-1.8, .15), (0, .12), (2.5, .09), (4.4, .10), (8.4, .12), (10.1, .10), (12.5, .14), (18.3, .14), (18.6, .035), (22.6, .05), (23.2, .13), (25.7, .08), (27.8, .14), (32.0, .15), (35.0, .08), (36.2, .10), (37.4, .13), (42.7, .15), (45.0, .17), (49.9, .15), (50.4, .09), (51.5, .10), (56.7, .08), (58.9, .10), (62.0, .11)]
+NIV = [(-1.8, .15), (0, .12), (2.5, .09), (4.4, .10), (8.4, .12), (10.1, .10), (12.5, .14), (18.3, .14), (18.6, .035), (22.6, .05), (23.2, .13), (25.7, .08), (27.8, .14), (32.0, .15), (35.0, .08), (36.2, .10), (37.4, .13), (42.7, .15), (45.0, .17), (100, .15), (100.8, .11), (101.9, .12), (102.2, .20), (104.5, .22), (106.8, .23), (45.3, .19), (49.9, .15), (50.4, .09), (51.5, .10), (56.7, .08), (58.9, .10), (62.0, .11)]
 niv = np.interp(t, [vers(a) for a, _ in NIV], [b for _, b in NIV])
 def rms(x, s): m = int(s * R); c = np.cumsum(np.r_[0, (x ** 2).mean(1)]); i = np.arange(n); a, b = np.maximum(0, i - m // 2), np.minimum(n, i + m // 2); return np.sqrt((c[b] - c[a]) / (b - a) + 1e-10)
 X *= (niv / np.maximum(rms(X, 2.4), .012))[:, None]; X = np.tanh(X * 1.6) / 1.6

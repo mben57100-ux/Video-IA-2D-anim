@@ -44,3 +44,7 @@ k0 : cri d'Aïcha (screamers). Voix de Raadj : Hadj et Prince superposés.
 - « Les mille oiseaux ! », « L'œil rouge ! », « L'œil violet ! ».
 - Ouverture : 1,8 s de combat (Raadj, ses deux yeux, les mille oiseaux) avant l'accroche. Final : grand rayon doré tiré par la claquette géante. Esquive fluide.
 - Voix du Hadj refaite avec le réglage de la série (vieux, aigu, tremblant, accent algérien, langue libre) : consigne obligatoire à chaque réplique, sinon la voix tombe dans le grave.
+
+## Révélation de Raadj (7 s, juste après la fusion)
+Montage : `REV` dans montage.py et scene3d.js, plans R1 à R5 (secondes internes 100 à 107). Raadj sort de l'eau en silhouette dans une aura géante, puis se découvre des pieds au torse, de dos avec le burnous, enfin l'œil rouge et l'œil violet s'allument dans le noir. Musique originale : arpège qui monte, chœur scandé sur les tambours.
+Silhouette réutilisable : uniformes `uSi`, `uSiP`, `uSiQ`, `uSiC` des matières de zk3d_peint.js.

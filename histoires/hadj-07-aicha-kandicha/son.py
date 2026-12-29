@@ -46,6 +46,10 @@ P_('h8', 1.8, 14); montee(32.0, .66, .4, 80, 1800); choc(32.69, 1.9, 34); pose(g
 P_('p1', 1.65, 14); eclairs(33.3, 35.2, 8, .09); aura_(33.2, 35.3, .10); P_('h9', 1.5, 20); tch(35.95, .4); P_('p2', 1.62, 12); eclairs(38.3, 39.2, 4, .10); pose(demon('k0')[:int(.95 * R)], 39.38, 1.0); choc(39.45, .9, 34); P_('p3', 1.6, 22); boite(41.2, AVE[:2], .05)
 # --- LA FUSION
 souffle(41.6, .6, .2); choc(42.14, 1.6, 40); pose(br(.05, 900, 12000) * np.exp(-u(.05) * 40), 42.14, 1.8); eclairs(42.14, 45.1, 30, .15); ambiance(42.2, 45.1, lambda d: np.sign(np.sin(2 * np.pi * 100 * u(d)[:int(d * R)])) * .05 + br(d, 2500, 9000)[:int(d * R)] * .08); montee(42.3, 2.8, .7, 50, 2600); [cogne(a, 40, .9) for a in (42.6, 43.0, 43.35, 43.65, 43.9, 44.1, 44.28, 44.44, 44.58, 44.7, 44.8)]; aura_(42.6, 45.1, .16)
+# --- LA RÉVÉLATION : l'aura gronde, un impact par plan, les deux yeux s'allument
+RV = 100; choc(RV + .02, 1.5, 28); pose(boum(25, 1.6, 3), RV + .02, 1.6); plouf(RV + .06, 1.2); aura_(RV, RV + 2.2, .10); tonnerre(RV + .1, .9, 1.8); ambiance(RV, RV + 2.0, lambda d: br(d, 30, 200)[:int(d * R)] * .22); eclairs(RV + .3, RV + 6.6, 24, .05); cogne(RV + 1.15, 36, 1.)
+fouet(RV + 2.05, .8, .24); choc(RV + 2.38, 1.3, 34); plouf(RV + 2.40, .8); pose(gong(45, .9), RV + 2.38, .25); fouet(RV + 3.25, .8, .24); montee(RV + 3.3, 1.1, .22, 90, 1200); fouet(RV + 4.45, .9, .28); cogne(RV + 4.52, 34, 1.2)
+[(pose(gong(m, .9), RV + a, .45), cogne(RV + a, 38, 1.5), glisse(RV + a + .02, .22), eclairs(RV + a, RV + a + .25, 5, .12)) for a, m in ((5.76, 57), (6.26, 62))]; battement(RV + 5.62, .9); montee(RV + 5.9, .95, .6, 80, 3200)
 # --- RAADJ
 pose(br(.06, 900, 12000) * np.exp(-u(.06) * 36), 45.15, 2.4); choc(45.16, 1.9, 28); pose(boum(25, 1.3, 3), 45.16, 2.); plouf(45.2, 1.4); tonnerre(45.2, 1.3, 1.9); aura_(45.2, 50.6, .11); P_('r1', 1.9, 10, .12); eclairs(45.6, 48.3, 8, .08)
 P_('n10', 1.45, 18); pose(gong(57, .9), 48.37, .4); cogne(48.37, 40, 1.4); glisse(48.4, .2); pose(gong(62, .9), 49.42, .4); cogne(49.42, 36, 1.4); glisse(49.45, .2)
