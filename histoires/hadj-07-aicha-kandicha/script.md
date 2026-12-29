@@ -43,3 +43,4 @@ k0 : cri d'Aïcha (screamers). Voix de Raadj : Hadj et Prince superposés.
 - Prince Raad : guerrier hâlé, crinière d'argent dressée par la foudre. Yeux de l'ép. 05 (feuilles de menthe, anneaux).
 - « Les mille oiseaux ! », « L'œil rouge ! », « L'œil violet ! ».
 - Ouverture : 1,8 s de combat (Raadj, ses deux yeux, les mille oiseaux) avant l'accroche. Final : grand rayon doré tiré par la claquette géante. Esquive fluide.
+- Voix du Hadj refaite avec le réglage de la série (vieux, aigu, tremblant, accent algérien, langue libre) : consigne obligatoire à chaque réplique, sinon la voix tombe dans le grave.
