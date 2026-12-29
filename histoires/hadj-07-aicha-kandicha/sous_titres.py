@@ -7,6 +7,7 @@ BAS = 1560
 T = []
 def L(p, at, *l, y=BAS): T.extend((p, round(at + a, 2), round(at + b, 2), y, x) for a, b, x in l)
 V = lambda k, *l, y=BAS: L('n' if k[0] == 'n' else 'p', VX[k], *l, y=y)
+V('n0', (0, .54, 'Le *Hadj*…'), (.56, 1.74, 'contre *Aïcha Kandicha* !'))
 V('n1', (0, 1.42, 'Si *une femme* t’appelle/la nuit, au bord de l’eau…'), (1.44, 2.86, 'regarde jamais/*ses pieds* !'))
 V('h1', (0, .42, '*Chut.*'), (.44, 1.60, 'Ti fais fuir/li *poissons*.'))
 V('n2', (0, 1.10, '*Aïcha Kandicha* !'), (1.12, 3.08, 'La djinnia la plus/*flippante* du Maghreb !'))
