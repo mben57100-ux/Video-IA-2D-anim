@@ -1,5 +1,5 @@
 # L'Hadj, ép. 08 : LE RÉVEILLON DES JNOUNS (63 s)
-Techniques : aura rouge (« Qui a bu mon thé ?! »), temps arrêté (止), coup de canne doré, page manga, jnouns transformés en feu d'artifice (croissant et étoile, 2027). La dernière image boucle sur la première.
+Techniques : aura rouge (« Qui a bu mon thé ?! »), temps arrêté (止), coup de canne doré, page manga, jnouns transformés en feu d'artifice (drapeau algérien, 2027). La dernière image boucle sur la première.
 
 | Qui | Réplique | Texte |
 |---|---|---|
