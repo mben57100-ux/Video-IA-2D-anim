@@ -17,7 +17,7 @@ Techniques : aura rouge (« Qui a bu mon thé ?! »), temps arrêté (止), coup
 | h4 | Le Hadj | Qui… Qui a bu… MON THÉ ?! |
 | j3 | Les jnouns | Pardon, tonton… |
 | n4b | Narrateur | Putain ! Il est ÉNORME ! |
-| j4 | Le roi des jnouns | À zéro, vieillard… je prends ton ÂME ! |
+| j4 | Le roi des jnouns | À minuit, vieillard… je prends ton ÂME ! |
 | n7 | Narrateur | Le Hadj ! Fais quelque chose ! |
 | j5 | Le roi des jnouns | CINQ ! QUATRE ! TROIS ! DEUX ! |
 | h5 | Le Hadj | Minuit, ci MOI qui décide ! |
