@@ -14,7 +14,7 @@ V('n2', (0, 1.10, '*Aïcha Kandicha* !'), (1.12, 3.08, 'La djinnia la plus/*flip
 V('n3', (0, 1.02, 'Elle est *magnifique*…'), (1.04, 2.62, 'et tous ceux qui l’ont suivie/ont *disparu*.'))
 V('k2', (0, 1.1, '*Regarde-moi…*'))
 V('n4', (0, .84, '*Putain*, elle est où ?!'), (.86, 1.90, '*Le Hadj*… elle est où ?!'))
-V('h2', (0, 1.0, '*Derrière toi.*'))
+V('h2', (0, 1.0, '*Derrière moi.*'))
 V('h3', (0, 1.66, 'Mais ma fille…/ti as di *sabots* !'), (1.68, 2.64, 'Ti travailles/à la *ferme* ?'))
 V('n5', (0, .72, 'Oh, *sa bouche* !'), (.74, 3.30, 'Le Hadj, sa bouche/elle s’ouvre *jusqu’au ventre* !'))
 V('k3', (0, 1.50, 'Je vais te *noyer*,/vieillard !'))

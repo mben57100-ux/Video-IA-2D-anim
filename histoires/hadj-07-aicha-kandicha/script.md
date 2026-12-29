@@ -10,7 +10,7 @@ Pêche de nuit à l'oued. Le Hadj invoque le Prince Raad (djinn du tonnerre) : i
 | n3 | Elle est magnifique… et tous ceux qui l’ont suivie ont disparu. |
 | k2 | Regarde-moi… |
 | n4 | Putain, elle est où ?! Le Hadj… elle est où ?! |
-| h2 | Derrière toi. |
+| h2 | Derrière moi. |
 | h3 | Mais ma fille… ti as di sabots ! Ti travailles à la ferme ? |
 | n5 | Oh, sa bouche ! Le Hadj, sa bouche elle s’ouvre jusqu’au ventre ! |
 | k3 | Je vais te noyer, vieillard ! |
