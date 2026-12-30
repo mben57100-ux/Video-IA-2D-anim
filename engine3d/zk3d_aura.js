@@ -1,6 +1,7 @@
 // =====================================================================
 //  AURA DE FEU qui suit la vraie silhouette (corps, bras, canne, claquette) : langues de flammes en aplats façon anime.
 //  const AR = auras(W) ; à chaque image, scène déjà posée et caméra prête : AR.calc(T, [{ objs:[root…], p:[x,y,z], h:.9, a:1, cols:[bord, milieu, clair, coeur], recul:.35 }…])  (2 auras au maximum), AR.zero()
+//  libre : 1 = l'aura n'est jamais coupée par un plafond ou un mur (personnage seul à l'image)
 //  h : hauteur des flammes en mètres ; ec : épaisseur autour du corps en mètres ; v : vitesse ; vent : penche les flammes (écran)
 // =====================================================================
 import * as Z from './zk3d.js'; import { V } from './zk3d_peint.js'; const THREE = Z.THREE;
@@ -27,6 +28,6 @@ export function auras(W) {
     // 2) les flammes
     list.forEach((o, i) => { if (!(o.a > .01) || i > 1) return; const l = L[i];
       const pos = V(...o.p), D = Math.max(.25, pos.clone().applyMatrix4(c.matrixWorldInverse).z * -1), H = 2 * Math.tan(c.fov * Math.PI / 360) * D, u = champ.uniforms; u.m.value = l.M.texture; u.uT.value = T; u.uH.value = (o.h ?? .9) / H; u.uE.value = (o.ec ?? .06) / H; u.uV.value = o.v ?? 1; u.uW.value = o.vent ?? 0; u.uS.value = i * 17; qm.material = champ; C.setRenderTarget(l.F); C.render(qs, cam2); C.setRenderTarget(null);
-      const d = D + (o.recul ?? .35), h = 2 * Math.tan(c.fov * Math.PI / 360) * d, m = l.m, v = m.material.uniforms; m.visible = true; m.position.set(0, 0, -d).applyMatrix4(c.matrixWorld); m.quaternion.copy(c.quaternion); m.scale.set(h * .5625, h, 1); m.updateMatrixWorld(true); v.f.value = l.F.texture; v.m0.value = L[0].M.texture; v.m1.value = L[1].M.texture; v.uA.value = o.a; (o.cols || ['#0a2cf0', '#1296ff', '#6fdcff', '#f0fdff']).forEach((x, j) => v['c' + j].value.set(x)); });
+      const d = D + (o.recul ?? .35), h = 2 * Math.tan(c.fov * Math.PI / 360) * d, m = l.m, v = m.material.uniforms; m.visible = true; m.material.depthTest = !o.libre; m.position.set(0, 0, -d).applyMatrix4(c.matrixWorld); m.quaternion.copy(c.quaternion); m.scale.set(h * .5625, h, 1); m.updateMatrixWorld(true); v.f.value = l.F.texture; v.m0.value = L[0].M.texture; v.m1.value = L[1].M.texture; v.uA.value = o.a; (o.cols || ['#0a2cf0', '#1296ff', '#6fdcff', '#f0fdff']).forEach((x, j) => v['c' + j].value.set(x)); });
     C.autoClear = ac; C.setClearColor(cc, al); } };
 }
