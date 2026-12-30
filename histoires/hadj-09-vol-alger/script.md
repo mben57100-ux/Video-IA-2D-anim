@@ -1,5 +1,5 @@
-# L'Hadj, ép. 09 : LE VOL POUR ALGER (63 s)
-Techniques : aura rouge (« Mon thé ! »), coup de canne, page manga, puis le Hadj porte l'avion d'une main (aura dorée). Compagnie inventée : AIR JNOUN. La dernière image boucle sur la première.
+# L'Hadj, ép. 09 : LE VOL POUR ALGER (75 s)
+Techniques : aura rouge (« Mon thé ! »), coup de canne, puis MODE HADJMITE sur le toit de l'avion (yeux dorés, rides allumées, neuf queues de feu terminées en crosse de canne : uppercut, rafale, parade, prise et écrasement, boule d'énergie « HADJ… SENGANE ! », page manga), enfin le Hadj porte l'avion d'une main (aura dorée). Compagnie inventée : AIR JNOUN. La dernière image boucle sur la première.
 
 | Qui | Réplique | Texte |
 |---|---|---|
@@ -16,6 +16,11 @@ Techniques : aura rouge (« Mon thé ! »), coup de canne, page manga, puis le H
 | p1 | Le commandant | Ici votre commandant… On n’atterrira JAMAIS ! |
 | n6 | Narrateur | Putain ! L’avion tombe ! Tout le monde flotte ! |
 | h5 | Le Hadj | Mon thé ! Toi, ti vas mi rembourser li billet ! |
+| p2 | Le commandant | Ha ! C’est tout, vieillard ?! |
+| h9 | Le Hadj | Ti l’as cherché… Mode… HADJMITE ! |
+| n11 | Narrateur | Putain ! Il a NEUF QUEUES ! |
+| h10 | Le Hadj | HADJ… SENGANE ! |
+| n12 | Narrateur | Allez, au revoir commandant ! |
 | n7 | Narrateur | Le Hadj ! On va s’écraser sur Alger ! |
 | h6 | Le Hadj | Bon ! Ji m’en occupe. |
 | n8 | Narrateur | Attends… il porte l’avion ?! À UNE MAIN ?! |
