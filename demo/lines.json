@@ -1,0 +1,15 @@
+[
+{"who":"N","text":"Dans cet immeuble, l'étage *moins_sept* n'existe *PAS*.","shot":"hall","est":3.4,"gap":0.5},
+{"who":"I","text":"Bah si. Y a un *bouton*.","shot":"cu1","est":1.9,"gap":0.35},
+{"who":"N","text":"N'appuie *PAS* !","shot":"button","est":1.1,"gap":0.2,"tail":0.9},
+{"who":"N","text":"Personne n'en est jamais *REMONTÉ* !","shot":"cabin","est":2.3,"gap":0.5},
+{"who":"I","text":"Normal. Y a pas de *réseau*.","shot":"cabincu","est":2.1,"gap":0.9},
+{"who":"C","text":"Donne-moi... ton *NOM*.","shot":"reveal","est":2.8,"gap":2.6},
+{"who":"I","text":"T'habites *ici*, toi ?","shot":"cu2","est":1.5,"gap":0.7},
+{"who":"C","text":"...Oui ?","shot":"monster","est":0.9,"gap":0.5,"tail":0.3},
+{"who":"I","text":"Donc c'est toi, la *musique*, à trois_heures du_matin.","shot":"two","est":3.2,"gap":0.3},
+{"who":"C","text":"...*Pardon*.","shot":"shrink","est":1.0,"gap":1.0,"tail":0.5},
+{"who":"N","text":"Il est... *REMONTÉ* ?!","shot":"exit","est":1.7,"gap":1.0},
+{"who":"I","text":"Il va baisser le *son*.","shot":"cu3","est":1.6,"gap":0.4,"tail":0.2},
+{"who":"C","text":"Y a du *thé* ?","shot":"end","est":1.1,"gap":0.6,"tail":1.6}
+]
