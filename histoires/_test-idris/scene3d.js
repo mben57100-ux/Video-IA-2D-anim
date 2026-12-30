@@ -1,0 +1,7 @@
+import * as Z from '/engine3d/zk3d.js'; import { peinture, V, toile } from '/engine3d/zk3d_peint.js'; import { idris } from '/engine3d/zk3d_idris.js'; const THREE = Z.THREE;
+export async function build({ canvas }) { const W = Z.makeWorld({ canvas, exposure: 1, bloom: .30, sky: '#2a2148' }); W.scene.fog = null; W.renderer.toneMapping = THREE.NoToneMapping; W.bloom.threshold = .86; W.fin.uniforms.grain.value = 0; W.fin.uniforms.vign.value = .45; const P = peinture(W, { doux: .13 }), h = await idris(W, P);
+  P.mesh(new THREE.CircleGeometry(6, 60).rotateX(-Math.PI / 2), P.mat({ col: '#4a3a78', tex: .2 }), W.scene, { trait: 0 });
+  const E = ['jmenfous', 'narquois', 'agace', 'doute', 'baille'];
+  return { duration: 9, render(t) { const n = Math.floor(t), base = h.nonchalant(n === 3 ? .35 : .3, n === 3 ? 1 : 0); const verre = { p: [-.150, .800, .215], c: [-1, -.7, -.3], f: [.75, .15, .55], m: [.35, .1, -.9], pli: .62 };
+    h.root.rotation.y = n === 1 ? 1.35 : n === 2 ? Math.PI - .25 : n === 3 ? .55 : n === 0 ? .18 : .10; h.root.updateMatrixWorld(true); h.pose(t, { ...base, L: verre, visage: { seq: [[0, E[Math.max(0, n - 4)] || 'jmenfous']], mots: [] } }, { the: 'L' });
+    P.cle([.55, .62, .8], [0, .8, 0]); P.U.uLampe.value.set(1.2, 1.7, 1.2); P.U.uLampeI.value = .4; const c = n < 4 ? [[.1, .95, 3.5], [0, .78, 0], 32] : [[.12, 1.30, 1.45], [0, 1.24, 0], 34]; Z.cam(W, ...c, 0, { handheld: 0 }); W.focus(0); W.render(0); }, hud: () => '' }; }
