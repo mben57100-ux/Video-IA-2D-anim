@@ -1,9 +1,9 @@
 # Son de l'hadj 11 (synthèse + voix) : python3 son.py sortie.wav bus.npy   (boîte à outils : son.py de l'épisode 02)
 _s = open('../hadj-02-hammam-minuit/son.py').read(); _s = _s[:_s.index('# --- ACCROCHE')]; exec('\n'.join(l for l in _s.split('\n') if not l.startswith('for c in (1.6')))
 from montage import VX
-def demon(k):      # voix du jnoun : bien articulée devant, jumelles graves derrière ; énorme quand il est géant ; naturelle et piteuse au matin
+def demon(k):      # voix du jnoun : bien articulée devant, jumelles graves derrière ; énorme quand il est géant ; plus petite quand il s'excuse
     def h(p, f): return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f'voix/{k}.wav', '-af', f'rubberband=pitch={p}' + f, '-ac', '1', '-ar', str(R), '-f', 's16le', '-'], capture_output=True).stdout, np.int16) / 32768
-    G = k in ('s2', 's3', 's5'); a, b, c = h(.80 if G else .90, ':formant=preserved,equalizer=f=2800:t=q:w=1.2:g=4'), h(.55 if G else .62, ',lowpass=f=700'), h(.42 if G else .47, ',lowpass=f=400'); m = min(map(len, (a, b, c))); q = 1.5 if G else 1; o = a[:m] + .30 * q * b[:m] + .24 * q * c[:m]; return np.tanh(o / np.abs(o).max() * 1.6)
+    G = k in ('s1', 's3'); a, b, c = h(.80 if G else .90, ':formant=preserved,equalizer=f=2800:t=q:w=1.2:g=4'), h(.55 if G else .62, ',lowpass=f=700'), h(.42 if G else .47, ',lowpass=f=400'); m = min(map(len, (a, b, c))); q = 1.5 if G else 1; o = a[:m] + .30 * q * b[:m] + .24 * q * c[:m]; return np.tanh(o / np.abs(o).max() * 1.6)
 def P_(k, g=1.38, e=14, r=0): s = demon(k) if k[0] in 's' else voix(k); dire(rev(s, .8, r) if r else s, VX[k], g, e)
 def ragots(a, b, f, g): ambiance(a, b, lambda d: f(d) * g)
 def impact_(a, g=1.): pose(br(.03, 1500, 10000), a, g); frappe(a, 52, 1.7 * g); pose(gong(45, .6), a + .01, .25 * g)
@@ -54,44 +54,48 @@ def bele(a, g=.25, f=520, d=.6): x = u(d); w = 2 * np.pi * np.cumsum(f * (1 - .1
 def troupeau(a, b, g=.5, n=26):      # sabots
     for t_ in np.arange(a, b, 1 / n): m = g * (.4 + .6 * rng_.random()) * min(1, .15 + (t_ - a) / max(.1, b - a) * 1.2); toc(t_, .35 * m); cogne(t_, 70 + 40 * rng_.random(), .5 * m)
 def frotte(a, b, g=.10): [pose(br(.12, 1500, 6000) * np.sin(np.pi * u(.12) / .12), t_, g * (.6 + .4 * rng_.random())) for t_ in np.arange(a, b, .24)]
-for c in (2.05, 3.88, 6.42, 8.17, 9.9, 13.25, 16.15, 20.22, 21.85, 26.08, 28.2, 32.1, 36.0, 38.52, 43.65, 46.5, 51.65, 55.4, 57.4, 58.95): fouet(c, .24)
-# --- IL SIFFLE LA NUIT
-cogne(.03, 34, 1.4); siffle(.0, .30, .19, loin=.15, tenue=1.0); siffle(2.05, .34, .16, loin=.1, tenue=.7); ragots(0, 9.8, lambda d: vent(d), .25); P_('n1', 1.52, 24)
-fouet(3.90, 1.2, .35); choc(3.93, .9, 50); P_('h1', 1.62, 18)
-aura_(6.42, 8.1, .18); P_('s1', 2.0, 22, .10); choc(7.02, 1.9, 30); tonnerre(7.04, .8, 1.0)
-P_('h2', 1.62, 18); pouet(9.6, .10, 420)
-# --- LOIN, C'EST QU'IL EST DERRIÈRE TOI
-siffle(9.92, .20, .14, loin=.7, tenue=.6); coeur(10.0, 4, .42); choc(10.53, 1.0, 40); choc(11.11, 1.2, 38); P_('n2', 1.52, 22); fouet(11.62, 1.5, .4); choc(11.72, 2.0, 28); griffe(11.75, .5, .3); pschit(12.35, .3, .12)
-P_('h3', 1.62, 18); [toc(13.5 + .26 * k, .2) for k in range(8)]; foule_(15.3, 16.15, .10)
-aura_(16.15, 18.1, .20); P_('s2', 2.0, 22, .08); cogne(17.0, 36, 1.5); foule_(16.2, 18.1, .08)
-# --- TOUT LE QUARTIER
-[pose(br(.10, 200, 1600) * np.exp(-u(.10) * 30), 18.25 + .085 * k, .5) for k in range(20)]; foule_(18.2, 20.2, .30); choc(18.24, 1.3, 40); P_('n3', 1.54, 22)
-foule_(20.2, 21.8, .22); P_('s3', 1.95, 20); [toc(20.3 + .07 * k, .22) for k in range(18)]
-P_('h4', 1.62, 18); foule_(21.9, 23.85, .10); pschit(22.95, .3, .12); ding(22.0, .35)
-# --- LE SAC
-os_(24.0, .5); os_(24.2, .4); P_('n4', 1.52, 22); choc(24.95, 1.6, 34); [os_(25.0 + .06 * k, .35) for k in range(9)]; pose(gong(33, .8), 24.95, .3)
-choc(26.12, 1.2, 46); elastique(26.12, .22, .12); P_('h5', 1.64, 18); P_('s4', 1.95, 20); pouet(29.5, .10, 300)
-aura_(29.8, 32.0, .22); P_('h6', 1.64, 18); fouet(29.8, 1.2, .3); toc(31.9, .4)
-# --- LE SIFFLET QUI CASSE TOUT
-souffle(32.1, .4, .4); siffle(32.44, .85, .05, (79, 86, 91), tenue=1.0); choc(32.48, 1.7, 30); montee(32.12, .34, .5, 80, 2400)
-[verre_(33.4 + .09 * k, 6, .32) for k in range(11)]; [pose(br(.35, 2500, 12000) * np.exp(-u(.35) * 12), 33.38 + .16 * k, .30) for k in range(6)]; debris(33.4, 14, .4); alarme(33.9, 35.9, .05); P_('n5', 1.56, 24); ding(35.75, .3)
-pschit(36.4, .3, .10); P_('h7', 1.62, 18); fouet(37.15, 1.1, .3); os_(37.25, .4)
-coeur(38.55, 4, .42); P_('n6', 1.54, 22); montee(38.9, 1.45, .28, 60, 1800)
-# --- SIFFLET DU BERGER
-choc(40.42, 1.9, 30); aura_(40.4, 42.45, .28); eclairs(40.5, 42.4, 10, .13); P_('h8', 1.95, 24, .06); montee(41.3, 1.1, .5, 60, 3000)
-siffle(42.47, 1.0, .10, (79, 91, 86, 93), tenue=.75); choc(42.47, 2.2, 26); tonnerre(42.5, .8, 1.0); pose(boum(22, 1.2, 2.6), 42.47, 1.6)
-# --- LES MOUTONS
-troupeau(43.7, 48.0, 1.0, 30); [cogne(43.9 + .21 * k, 40, .35 + .05 * k) for k in range(19)]; P_('n7', 1.62, 24)
-[bele(44.3 + .37 * k + .1 * rng_.random(), .10 + .008 * k, 400 + 260 * rng_.random(), .45 + .25 * rng_.random()) for k in range(9)]
-[toc(46.5 + .085 * k, .3) for k in range(15)]; P_('s5', 2.05, 24)
-vlan(47.86, 1.3); choc(47.86, 2.4, 28); pose(boum(20, 1.6, 2.2), 47.86, 2.2); os_(47.88, .9); [bele(47.95 + .16 * k, .22, 420 + 90 * k, .5) for k in range(4)]; [cogne(48.0 + .11 * k, 52, 1.0) for k in range(9)]; fouet(48.43, 1.3, .3); choc(48.5, 1.5, 36)
-pschit(49.12, .5, .2); P_('n8', 1.52, 22); bele(49.9, .22, 470, .5); bele(51.1, .18, 610, .5); [os_(49.2 + .1 * k, .25) for k in range(4)]
-P_('h9', 1.64, 18); toc(51.75, .7); bele(52.9, .08, 520, .4)
-# --- LE LENDEMAIN
-P_('n9', 1.50, 20); ding(53.55, .35); ding(53.72, .25); [os_(54.3 + .16 * k, .16) for k in range(3)]; pschit(54.6, .3, .10); frotte(55.4, 58.9, .16); [bulle(55.5 + .19 * k, .08) for k in range(17)]; choc(55.5, .8, 60); pouet(57.0, .13, 300)
-P_('h10', 1.62, 18); toc(58.1, .6)
-siffle(59.12, .16, .11, (76, 79, 83, 81, 79), loin=.05, tenue=.3); frotte(58.95, 59.9, .10); P_('n10', 1.52, 20); pneu(59.96, .25, .12); [bele(60.08 + .05 * k, .20, 430 + 70 * k, .55) for k in range(3)]
-battement(61.4, .9); P_('h11', 1.70, 20); fouet(61.55, 1.2, .3); choc(61.62, 1.0, 46); battement(62.4, .9); choc(63.95, 1.1, 40)
+for c in (2.42, 5.52, 7.55, 10.68, 14.4, 18.12, 21.7, 29.85, 34.25, 36.75, 40.8, 41.8, 43.4, 45.85, 51.65, 54.85, 57.55, 59.9): fouet(c, .24)
+# --- DANS L'OREILLE DU HADJ
+cogne(.03, 34, 1.4); siffle(.0, .34, .19, loin=.05, tenue=1.0); ragots(0, 5.5, lambda d: vent(d), .20); P_('n1', 1.52, 24); siffle(2.0, .26, .15, loin=.05, tenue=.9); fouet(2.44, 1.1, .3); choc(2.46, .9, 50); P_('h1', 1.62, 18)
+# --- LA LÉGENDE
+choc(5.52, 1.3, 38); siffle(5.5, .20, .22, loin=.6, tenue=.6); [cogne(5.75 + .52 * k, 60, .8) for k in range(4)]; coeur(6.6, 2, .42); P_('n2', 1.52, 22); fouet(7.58, 1.5, .4); choc(7.72, 2.0, 28); griffe(7.76, .5, .3); pschit(8.3, .3, .12)
+aura_(8.65, 10.65, .22); P_('s1', 2.0, 22, .08); choc(9.62, 1.9, 30); tonnerre(9.64, .7, 1.0)
+P_('h2', 1.62, 18); fouet(10.74, 1.1, .3); pouet(11.95, .12, 380); [pose(br(.10, 200, 1300) * np.exp(-u(.10) * 34), 12.4 + .33 * k, .5) for k in range(3)]
+P_('s2', 1.9, 20); pouet(13.2, .09, 300); choc(14.42, .8, 56); P_('n3', 1.54, 22); [toc(14.7 + .26 * k, .18) for k in range(5)]
+P_('s4', 1.95, 20); aura_(16.75, 18.1, .20); choc(16.78, 1.3, 36)
+# --- LA TÉLÉ
+souffle(18.12, .45, .5); fouet(18.38, 1.6, .4); choc(18.64, 2.4, 30); verre_(18.65, 14, .5); debris(18.66, 14, .5); eclairs(18.68, 19.4, 7, .16); elastique(18.42, .2, .12)
+eclairs(19.5, 21.6, 6, .06); P_('h3', 1.66, 18); fouet(19.42, 1.1, .3); pose(br(1.8, 3000, 9000) * .5, 19.4, .035)
+P_('n4', 1.52, 22); aura_(22.35, 23.92, .28); choc(22.36, 1.7, 32); montee(22.6, 1.3, .3, 60, 2200)
+# --- LA CANNE
+fouet(24.0, 1.7, .3); impact_(24.16, 1.4); choc(24.16, 1.7, 42); os_(24.18, .6); souffle(24.22, .35, .4)
+for a_, g_ in ((24.88, 1.0), (25.14, 1.0), (25.46, 1.5)): fouet(a_ - .11, 1.3, .2); toc(a_, .9); vlan(a_, .5 * g_); choc(a_, 1.1 * g_, 46); os_(a_ + .02, .4 * g_)
+fouet(25.86, 1.9, .3); vlan(26.06, 1.0); choc(26.06, 2.2, 30); chute(26.08, .2, .12, 900, 400)
+choc(26.26, 2.5, 26); debris(26.27, 26, .9); pose(boum(24, 1.2, 2.6), 26.26, 1.6)
+# --- PAR LA FAÇADE
+debris(26.62, 18, .6); choc(26.62, 1.4, 34); P_('n5', 1.54, 22); chute(26.72, .92, .16, 1400, 260); choc(27.65, 2.4, 26); pose(boum(22, 1.2, 2.6), 27.65, 1.8); debris(27.68, 20, .7); os_(28.3, .4); os_(28.75, .3); pschit(28.9, .4, .12)
+pas_(30.05, 34.0, .56, .42); [toc(30.2 + 1.12 * k, .55) for k in range(4)]; P_('n6', 1.54, 22); P_('h7', 1.66, 18)
+aura_(34.3, 36.75, .28); choc(34.3, 1.7, 30); montee(34.35, 1.1, .35, 50, 1400); [cogne(34.4 + .17 * k, 40, .5 + .05 * k) for k in range(8)]; P_('s3', 2.05, 22, .06); tonnerre(35.4, .7, 1.0)
+# --- MODE HADJMITE
+montee(36.8, 1.35, .35, 60, 2600); P_('h9', 1.72, 20); choc(38.15, 2.1, 28); aura_(38.15, 47.8, .20); pose(gong(40, .9), 38.15, .3); tonnerre(38.2, .6, 1.0)
+choc(38.98, 1.8, 30); [fouet(39.0 + .07 * k, .9, .3) for k in range(9)]; P_('n11', 1.60, 24)
+# --- LA BASTON
+fouet(40.85, 1.6, .3); vlan(41.10, .9); choc(41.10, 2.2, 30); os_(41.12, .6)
+for a_, g_ in ((41.92, 1.0), (42.18, 1.0), (42.46, .9), (42.60, .9), (42.74, 1.0), (43.0, 1.6)): fouet(a_ - .10, 1.2, .2); impact_(a_, .7 * g_); choc(a_, 1.2 * g_, 44); toc(a_, .7)
+fouet(43.5, 1.8, .3); choc(43.72, 1.7, 36); pose(gong(70, .5), 43.72, .25); [bulle(43.95 + .1 * k, .10) for k in range(4)]
+elastique(44.5, .3, .18); fouet(44.82, 1.8, .3); choc(45.02, 2.6, 24); pose(boum(20, 1.4, 2.2), 45.02, 2.0); debris(45.04, 24, .8)
+# --- HADJ SENGANE
+montee(45.9, 1.95, .50, 70, 3200); rayon(45.9, 47.8, .16); eclairs(46.0, 47.8, 10, .12); P_('h10', 1.95, 24, .06)
+vlan(47.95, 1.1); choc(47.95, 2.6, 24); pose(boum(20, 1.6, 2.2), 47.95, 2.2); tonnerre(48.0, .9, 1.0); [choc(48.04 + .09 * k, .8, 50) for k in range(3)]; choc(48.45, 1.6, 34)
+chute(49.17, 1.0, .20, 500, 1900); souffle(49.15, .6, .5); choc(49.17, 1.6, 32); ding(50.22, .6); ding(50.27, .45); P_('n7', 1.54, 22)
+# --- LA COCOTTE-MINUTE
+[pose(br(.09, 2500, 9000) * np.sin(np.pi * u(.09) / .09), 51.7 + .16 * k, .16) for k in range(8)]; [bulle(51.75 + .15 * k, .10) for k in range(38)]; siffle(51.9, .14, .14, (72, 74, 76, 77, 79), loin=.1, tenue=.3); P_('n8', 1.54, 22)
+pose(br(1.9, 2500, 10000) * np.minimum(1, u(1.9) / .05), 53.0, .10); sirene(53.0, 1.9, 1500, .06); choc(53.05, .8, 60)
+P_('h5', 1.66, 18); toc(55.05, .8); fouet(54.95, 1.1, .3); pschit(55.35, .6, .20); pouet(55.75, .10, 300)
+# --- L'ANTENNE
+foule_(57.6, 59.85, .07); bravo(58.2, 59.7, .06); P_('n9', 1.52, 20); [bulle(58.5 + .1 * k, .09) for k in range(4)]
+# --- ET ÇA RECOMMENCE
+siffle(59.95, .24, .13, loin=.4, tenue=.9); P_('h6', 1.70, 20); fouet(60.9, 1.3, .3); choc(61.05, 1.3, 40); siffle(61.6, .22, .12, (72, 74, 76, 77), loin=.05, tenue=.4); battement(62.2, .8)
 M = np.tanh(M * 1.05); B = mixe(M, V, K); X = limite((B + V) * 1.35); X[-2500:] *= np.linspace(1, 0, 2500)
 if len(sys.argv) > 2: np.save(sys.argv[2], np.stack([B, V, K])[:, ::4].astype(np.float32))
 w = wave.open(sys.argv[1], 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(R); w.writeframes((X * 32767).astype(np.int16).tobytes())

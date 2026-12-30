@@ -1,4 +1,4 @@
-# Hadj 11 (El Silbón : nuit, rock anime en hijaz, cavalcade, petite fête). Musique originale, calée sur le montage (secondes de la vidéo).
+# Hadj 11 (El Silbón : nuit, rock anime en hijaz, baston, petite fête). Musique originale, calée sur le montage (secondes de la vidéo).
 # python3 musique.py sons.wav bus.npy sortie.wav   (sons.wav, bus.npy : sorties de son.py)
 # Il faut : fluidsynth + fluid-soundfont-gm (FluidR3, licence MIT), pip install mido
 from montage import vers as VERS, FIN
@@ -63,25 +63,24 @@ def cirque(a, b, e=.20, v=1., grave=1, inst=(('vibra', 1.), ('harpe', .8), ('flu
         for p, m, d in CI:
             if c * 24 + p < n: [N(i, a + (c * 24 + p) * e, d * e, m + 12, 96 * g * v) for i, g in inst]
 def suspense(a, b, v=1.): N('trem', a, b - a, (62, 63, 68), 88 * v); N('celli', a, b - a, (26, 38), 88 * v)
-# minuit, sous la fenêtre
-coup(.02, 122); suspense(.05, 3.8, .9); frise(.25, (74, 75, 78, 74, 70, 69), .56, 'vibra', 80); coup(3.90, 120, .3); frise(4.2, BLA, .30); N('celli', 6.45, 1.7, (26, 38), 104); N('choeur', 6.45, 1.7, (50, 51, 57), 104); coup(7.02, 126, .5); frise(8.3, BLA[:5], .30)
-# derrière toi
-N('trem', 9.95, 1.75, (62, 63, 68), 100); N('celli', 9.95, 1.75, (26, 38), 96); coup(11.72, 127, .6); N('cor', 11.75, 1.4, (26, 38, 39), 112); samba(13.3, 16.05, .75, 1, (('cuatro', 1.), ('qanun', .8)))
-N('trem', 16.2, 1.9, (62, 63, 69, 75), 106); N('cor', 17.0, 1.0, (38, 45, 50), 108)
-# le quartier débarque
-coup(18.24, 124, .4); rock(18.26, 0, 5, 1.0); N('trem', 20.25, 1.55, (62, 63, 68), 102); frise(20.4, (50, 57, 51, 57, 54), .27, 'pizz', 96); samba(21.9, 23.8, .85, 1, (('cuatro', 1.), ('qanun', .9)))
-# le sac
-suspense(23.95, 24.9, .9); coup(24.95, 126, .5); N('choeur', 25.0, 1.0, (50, 51, 57), 106); N('celli', 26.1, 2.0, (26, 38), 98); frise(28.3, BLA[:5], .30); frise(29.9, (50, 57, 51, 57, 54, 57, 50), .30, 'pizz', 104); N('cor', 29.85, 2.1, (26, 38), 98)
-# les vitres
-coup(32.48, 126, .5); N('trem', 32.5, .8, (74, 75, 80), 112); [N('taiko', 33.35 + .23 * k, .2, 38, 104) for k in range(11)]; N('cor', 33.35, 1.3, (38, 45, 50), 112); N('cor', 34.65, 1.2, (39, 46, 51), 112)
-frise(36.1, (62, 57, 54, 50, 54, 57, 50), .33, 'pizz', 94); N('sub', 38.55, 1.8, 26, 84); frise(38.6, (74, 75, 78, 81, 82, 84), .29, 'harpe', 90)
-# sifflet du berger
-coup(40.42, 127, .5); N('choeur', 40.45, 1.9, (62, 66, 69, 74), 118); [B(40.6 + k * .09, SN, 40 + 4 * k, 'orch') for k in range(19)]; N('trem', 40.45, 1.9, (62, 66, 69, 74), 112); coup(42.47, 127, .5); N('cuivre', 42.5, 1.0, (50, 57, 62, 66), 118)
-# les moutons
-[N('taiko', 43.7 + .17 * k, .15, 38, 74 + 3 * k) for k in range(8)]; N('celli', 43.7, 1.4, (26, 38), 104); rock(45.1, 0, 8, 1.15); coup(47.86, 127, .8); N('choeur', 47.9, 1.1, (50, 57, 62, 66), 118); N('cor', 47.9, 1.1, (26, 38, 50), 116)
-samba(49.15, 53.3, .85, 1, (('cuatro', 1.), ('flute', .7)))
-# le lendemain
-samba(53.45, 59.9, .95, 1, (('zorna', .7), ('cuatro', 1.), ('flute', .6))); coup(59.96, 112, .3); N('celli', 61.35, 2.4, (26, 38), 98); frise(61.4, (62, 63, 66, 69), .36, 'pizz', 96); coup(63.95, 122, .25)
+# trois heures du matin
+coup(.02, 122); suspense(.05, 2.4, .9); frise(.25, (74, 75, 78, 74, 70, 69), .36, 'vibra', 80); coup(2.46, 118, .3); frise(2.75, BLA, .36); frise(2.9, (74, 75, 78, 74, 70, 69), .40, 'qanun', 78)
+N('trem', 5.55, 2.0, (62, 63, 68), 100); N('celli', 5.55, 2.0, (26, 38), 96); coup(7.72, 127, .6); N('cor', 7.75, .9, (26, 38, 39), 112)
+N('choeur', 8.7, 1.9, (50, 51, 57), 108); N('celli', 8.7, 1.9, (26, 38), 106); coup(9.62, 126, .5); frise(10.8, BLA, .33); samba(11.9, 14.3, .7, 1, (('cuatro', 1.), ('qanun', .8)))
+frise(14.5, (62, 57, 54, 50, 54), .30, 'pizz', 96); N('trem', 16.75, 1.4, (62, 63, 69, 75), 108); N('cor', 16.78, 1.3, (38, 45, 50), 108)
+# la télé
+coup(18.64, 127, .6); N('celli', 19.45, 2.2, (26, 38), 98); frise(19.5, BLA, .30); N('celli', 21.75, 2.1, (26, 38), 106); [B(22.4 + k * .09, SN, 40 + 4 * k, 'orch') for k in range(17)]; N('trem', 22.36, 1.5, (62, 66, 69, 74), 108)
+# la canne
+rock(23.95, 0, 6, 1.05); coup(26.06, 127, .5); coup(26.62, 126, .5); N('cor', 26.65, 1.0, (26, 38, 50), 112); coup(27.65, 127, .7)
+samba(29.9, 34.1, .8, 1, (('cuatro', 1.), ('flute', .7)))
+N('cor', 34.3, 1.3, (38, 45, 50), 114); N('cor', 35.6, 1.1, (39, 46, 51), 114); N('trem', 34.3, 2.4, (62, 63, 69, 75), 110); [N('taiko', 34.35 + .23 * k, .2, 38, 104) for k in range(10)]
+# mode Hadjmite
+N('choeur', 36.8, 1.3, (62, 66, 69, 74), 112); [B(36.85 + k * .08, SN, 40 + 4 * k, 'orch') for k in range(16)]; coup(38.15, 127, .5); N('cuivre', 38.2, .75, (50, 57, 62, 66), 118); rock(39.0, 0, 20, 1.15)
+[B(46.0 + k * .09, SN, 40 + 3 * k, 'orch') for k in range(20)]; N('choeur', 45.95, 1.85, (62, 66, 69, 74), 118); N('trem', 45.95, 1.85, (62, 66, 69, 74), 112)
+coup(47.95, 127, .8); N('choeur', 48.0, 1.1, (50, 57, 62, 66), 118); N('cor', 48.0, 1.1, (26, 38, 50), 116); N('cuivre', 49.2, 1.0, (50, 57, 62, 66), 112); frise(50.3, (74, 78, 81, 86), .12, 'harpe', 92)
+# la cocotte-minute, l'antenne
+samba(51.7, 59.75, .95, 1, (('zorna', .7), ('cuatro', 1.), ('flute', .6)))
+suspense(59.95, 62.5, .9); frise(60.0, (74, 75, 78, 74), .24, 'vibra', 80); coup(61.05, 124, .3)
 d = tempfile.mkdtemp(); n = int(FIN * R)
 
 def rend(k):
@@ -96,9 +95,9 @@ from concurrent.futures import ThreadPoolExecutor
 P = dict(zip(E, ThreadPoolExecutor(4).map(rend, E))); X = np.zeros((n, 2))
 for k, x in P.items(): a = np.abs(x).max(1); X += x * (G[k] * .16 / (np.sqrt(np.mean(x[a > .02] ** 2)) + 1e-9) * .35 if (a > .02).any() else 0)
 t = np.arange(n) / R
-for a, b in ((3.80, 3.89), (6.94, 7.01), (11.62, 11.71), (18.14, 18.23), (24.86, 24.94), (32.05, 32.47), (40.34, 40.41), (42.38, 42.46), (43.55, 43.69), (47.78, 47.85), (59.86, 59.95), (63.86, 63.94)): X *= np.where((t > vers(a)) & (t < vers(b)), .06, 1)[:, None]      # silences nets
+for a, b in ((7.62, 7.71), (14.3, 14.39), (18.54, 18.63), (25.97, 26.05), (38.05, 38.14), (47.80, 47.94), (51.55, 51.64), (59.80, 59.94)): X *= np.where((t > vers(a)) & (t < vers(b)), .06, 1)[:, None]      # silences nets
 # niveau : régulier d'une scène à l'autre, puis baissé sous les voix
-NIV = [(0, .11), (3.9, .09), (6.4, .13), (8.2, .07), (9.9, .10), (11.7, .15), (13.3, .10), (16.2, .13), (18.2, .15), (20.2, .10), (21.9, .11), (24.0, .11), (26.1, .08), (28.2, .07), (29.8, .11), (32.4, .15), (33.4, .14), (36.0, .07), (38.5, .08), (40.4, .18), (42.5, .19), (43.7, .11), (45.1, .18), (47.9, .19), (49.1, .11), (53.4, .13), (59.8, .08), (61.4, .09), (64, .11)]
+NIV = [(0, .11), (2.45, .08), (5.5, .13), (7.7, .15), (8.7, .13), (10.7, .08), (13.2, .08), (14.4, .09), (16.8, .13), (18.6, .15), (19.4, .08), (21.7, .11), (23.9, .18), (26.6, .16), (28.0, .12), (29.9, .10), (31.7, .08), (34.3, .14), (36.8, .13), (38.2, .19), (39.0, .15), (40.8, .20), (45.0, .18), (46.2, .15), (47.9, .19), (49.2, .15), (50.1, .10), (51.7, .12), (54.9, .08), (57.6, .12), (60.0, .09), (62.6, .11)]
 niv = np.interp(t, [vers(a) for a, _ in NIV], [b for _, b in NIV])
 def rms(x, s): m = int(s * R); c = np.cumsum(np.r_[0, (x ** 2).mean(1)]); i = np.arange(n); a, b = np.maximum(0, i - m // 2), np.minimum(n, i + m // 2); return np.sqrt((c[b] - c[a]) / (b - a) + 1e-10)
 X *= (niv / np.maximum(rms(X, 2.4), .012))[:, None]; X = np.tanh(X * 1.6) / 1.6
