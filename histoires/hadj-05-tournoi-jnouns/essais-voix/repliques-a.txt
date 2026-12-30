@@ -1,0 +1,26 @@
+n1_1|MBIQRZjHPU6xEjGuB3b8|[shouting, hyped, excited, fast] Le Hadj s'est inscrit au tournoi le plus mortel du monde… par erreur !|1.15
+n2_1|MBIQRZjHPU6xEjGuB3b8|[amused, intrigued, fast] Une heure avant, il voit une affiche : grand tournoi ! À gagner : un mouton !|1.15
+n3_1|MBIQRZjHPU6xEjGuB3b8|[ominous, intense, fast] Sauf que c'est le tournoi des jnouns !|1.12
+n4_1|MBIQRZjHPU6xEjGuB3b8|[shouting, sports announcer, hyped] Premier combat : un monstre de trois cents kilos !|1.15
+n5_1|MBIQRZjHPU6xEjGuB3b8|[confused, amused, fast] Attends… il enlève ses claquettes ?|1.14
+n6_1|MBIQRZjHPU6xEjGuB3b8|[shouting, shocked] Putain ! Elles pèsent combien ?!|1.14
+n7_1|MBIQRZjHPU6xEjGuB3b8|[shouting, stunned, hyped] Une pichenette ! Il l'a sorti avec un seul doigt !|1.15
+n8_1|MBIQRZjHPU6xEjGuB3b8|[shouting, sports announcer, hyped] Deuxième combat : le plus rapide des jnouns !|1.15
+n9_1|MBIQRZjHPU6xEjGuB3b8|[shouting, amazed, fast] Il esquive tout ! Les yeux fermés !|1.14
+n10_1|MBIQRZjHPU6xEjGuB3b8|[confused, stunned, amused] Attends… mais il dort ?!|1.12
+n11_1|MBIQRZjHPU6xEjGuB3b8|[ominous, sports announcer, intense] Finale : le champion. Mille ans sans perdre !|1.13
+n12_1|MBIQRZjHPU6xEjGuB3b8|[shouting, hyped, laughing] Il l'a écrasé avec un domino géant !|1.15
+n13_1|MBIQRZjHPU6xEjGuB3b8|[amused, direct, fast] Et toi, tu veux le Hadj contre qui ? Dis-le en commentaire !|1.13
+h1_1|tBRg3CVXzLEo4QScAJVD|[old man, raspy high-pitched trembling voice, strong Algerian accent, grumpy, fast] Ci où, li dominos ?|1.06|libre
+h2_1|tBRg3CVXzLEo4QScAJVD|[old man, raspy high-pitched trembling voice, strong Algerian accent, proud, fast] Li dominos ? Ji souis champion !|1.08|libre
+h3_1|tBRg3CVXzLEo4QScAJVD|[old man, raspy high-pitched trembling voice, strong Algerian accent, bored, calm] Cent kilos. Chacune.|1.05|libre
+h4_1|tBRg3CVXzLEo4QScAJVD|[old man, raspy high-pitched trembling voice, strong Algerian accent, waking up, sleepy, confused] Hein ? Ci fini ?|1.05|libre
+h5_1|tBRg3CVXzLEo4QScAJVD|[old man, raspy high-pitched trembling voice, strong Algerian accent, bored, annoyed] Ci long, ton truc.|1.06|libre
+h6_1|tBRg3CVXzLEo4QScAJVD|[old man, raspy high-pitched trembling voice, strong Algerian accent, shouting, powerful, epic] Technique oultime… DOUBLE SIX !|1.08|libre
+h7_1|tBRg3CVXzLEo4QScAJVD|[old man, raspy high-pitched trembling voice, strong Algerian accent, bossy, calm] Joue, et tais-toi.|1.05|libre
+b1_1|JBFqnCBsd6RMkjVDRZzb|[deep, demonic, menacing, powerful, native French speaker, very clear articulation] Ici… tout le monde meurt !|1.08
+b2_1|JBFqnCBsd6RMkjVDRZzb|[deep, demonic, arrogant, powerful, native French speaker, very clear articulation] Et ce n'est même pas ma forme finale !|1.1
+b3_1|JBFqnCBsd6RMkjVDRZzb|[deep, demonic, screaming with rage, native French speaker, very clear articulation] Meurs, vieillard !|1.08
+b4_1|JBFqnCBsd6RMkjVDRZzb|[deep, whining, outraged, sulking, native French speaker, very clear articulation] Tu triches, le Hadj !|1.1
+m1_1|pqHfZKP75CvOlQylNhV4|[deep, brutal giant, growling, angry, native French speaker, very clear articulation] Je vais t'écraser, le vieux !|1.08
+v1_1|N2lVS1w4EtoT3dr4eOWO|[sneaky, arrogant, fast, hissing, native French speaker, very clear articulation] Personne ne m'a jamais touché !|1.12

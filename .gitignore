@@ -1,0 +1,4 @@
+node_modules/
+build/
+histoires/*/build/
+__pycache__/
