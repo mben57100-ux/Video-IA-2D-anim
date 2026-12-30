@@ -1,4 +1,4 @@
-# L'Hadj, épisode 11 : Le certificat de vie (70,6 s)
+# L'Hadj, épisode 11 : Le certificat de vie (80,6 s)
 
 Le Hadj va à la mairie des jnouns prouver qu'il est vivant. Il manque une photocopie, alors le guichetier le tamponne « DÉCÉDÉ » pour de vrai. Tout le monde le croit mort, puis il se relève et sort la technique finale : FEUILLE, CISEAUX, PIERRE. Le jnoun finit dans la photocopieuse (« COPIE CONFORME »).
 
@@ -10,6 +10,7 @@ Le Hadj va à la mairie des jnouns prouver qu'il est vivant. Il manque une photo
 - Narrateur : Attends… son tampon, il fait la taille d'un IMMEUBLE ! / Non… sa canne ! Le Hadj, BOUGE DE LÀ !
 - Narrateur : Le Hadj… ? Non. Non, non, non… pas lui. / LÈVE-TOI, LE HADJ ! LÈVE-TOI ! — Guichetier : SUIVANT !
 - Hadj : Hé ! Ci encore… MON tour ! — Narrateur : IL EST VIVANT ! Le Hadj est VIVANT !
+- La baston (10 s, 7 plans) : Narrateur : Oh là là… ça part en BASTON ! — Hadj : Ci TOUT ?! — Narrateur : Par la CRAVATE ?! / COUP DE BOULE !
 - Hadj : HADJ… FOU… MI ! Ji commence… par la FEUILLE ! / CISEAUX ! — Narrateur : Il a coupé le tampon EN DEUX !
 - Guichetier : Attendez… monsieur ! On peut s'arranger ! — Narrateur : Attends… il lui reste la PIERRE ! — Hadj : PIERRE !
 - Hadj : Tiens ! Ta PHOTOCOPIE ! — Narrateur : Envoie ça à celui à qui il manque TOUJOURS un papier !
