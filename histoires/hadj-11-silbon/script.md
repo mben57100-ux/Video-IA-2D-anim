@@ -18,7 +18,7 @@ Déroulé : salon la nuit, télé cassée, canne, à travers le mur, le Hadj des
 | Narrateur | Il l’a passé… à travers le MUR ! |
 | Narrateur | Attends… il prend les ESCALIERS ?! |
 | Le Hadj | Oui, oui… j’arrive ! Mis genoux ! |
-| El Silbón | Je vais te briser… les OS ! |
+| El Silbón | Je vais te briser… les os ! |
 | Le Hadj | Ti l’as cherché… Mode… HADJMITE ! |
 | Narrateur | Putain ! Il a NEUF QUEUES ! |
 | Narrateur | Et il a même pas renversé son CAFÉ ! |
