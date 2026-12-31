@@ -1,6 +1,11 @@
 # Hadj 12 (Le certificat de vie) : musique d'attente, menace, chant triste, rock anime. Musique originale ; instruments et mixage : musique.py de l'épisode précédent.
 # python3 musique.py sons.wav bus.npy sortie.wav
 _t = open('../hadj-11-silbon/musique.py').read(); exec(_t[:_t.index('# trois heures du matin')])
+# les bastons : musique sombre synthétisée (outils/baston.py) à la place du rock ; chœur et violoncelles graves par-dessus
+sys.path.insert(0, '../../outils'); from baston import baston; ZB = []
+def rock(T0, n0, n1, v=1., lead=1):
+    d = (n1 - n0) * br_; ZB.append((T0, T0 + d, v))
+    for k in range(max(1, round(d / 1.62))): a = T0 + k * 1.62; e = min(1.6, T0 + d - a); m = (38, 39, 38, 37)[k % 4]; N('choeur', a, e, (m + 12, m + 19), 104 * v); N('celli', a, e, (m - 12, m), 96 * v)
 # musique de salle d'attente : bossa molle au piano électrique
 AT = [(0, 78), (1.5, 81), (2, 79), (3, 78), (4, 76), (5.5, 74), (6, 73), (7, 74), (8, 76), (9.5, 79), (10, 78), (11, 76), (12, 74), (13.5, 71), (14, 73)]
 def attente(a, b, v=1., e=.24):
@@ -42,6 +47,7 @@ attente(71.25, 76.70, 1.05, .20); frise(76.85, (62, 57, 58, 54, 57, 50), .30, 'p
 N('trem', 78.95, 1.45, (62, 63, 68), 108); N('cor', 79.50, .9, (26, 38, 50), 118); coup(79.52, 125, .3); coup(80.42, 127, .15)
 _f = _t[_t.index('d = tempfile.mkdtemp()'):]
 import re
+_f = _f.replace('t = np.arange(n) / R\n', "t = np.arange(n) / R; X = X * .8 + baston(n, R, ZB, json.load(open('coupe.json'))['garde'])\n", 1); assert 'baston(n' in _f
 _f = re.sub(r"for a, b in \(\(7\.62.*?\)\):", "for a, b in ((1.79, 1.87), (4.40, 4.52), (17.75, 17.90), (27.36, 27.46), (28.10, 29.10), (34.42, 36.22), (39.60, 39.71), (57.44, 57.54), (60.58, 60.68), (64.95, 65.10), (67.95, 68.09), (76.72, 76.80)):", _f, count=1)
 _f = re.sub(r"NIV = \[.*?\]\n", "NIV = [(0, .17), (2.4, .12), (2.6, .08), (4.5, .10), (8.1, .075), (16.6, .08), (17.9, .13), (20.5, .15), (24.6, .16), (27.4, .18), (28.1, .05), (29.3, .07), (34.4, .07), (36.2, .11), (37, .10), (39, .15), (39.7, .20), (42.35, .18), (47, .16), (49.4, .19), (52.4, .18), (55.3, .13), (57.5, .20), (59.2, .17), (60.7, .20), (62.6, .12), (63.1, .08), (65.2, .16), (68.1, .21), (70.8, .15), (71.3, .11), (72.6, .08), (76.8, .08), (79.5, .16), (80.6, .16)]\n", _f, count=1)
 assert '27.36' in _f and '.21), (70.8' in _f; exec(_f)

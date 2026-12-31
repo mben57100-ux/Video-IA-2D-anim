@@ -1,6 +1,11 @@
 # Hadj 13 (Le taxi de minuit) : raï de taxi (orgue, basse, derbouka), menace, rock anime, chœur céleste. Musique originale ; instruments et mixage : musique.py de l'épisode 11.
 # python3 musique.py sons.wav bus.npy sortie.wav
 _t = open('../hadj-11-silbon/musique.py').read(); exec(_t[:_t.index('# trois heures du matin')])
+# les bastons : musique sombre synthétisée (outils/baston.py) à la place du rock ; chœur et violoncelles graves par-dessus
+sys.path.insert(0, '../../outils'); from baston import baston; ZB = []
+def rock(T0, n0, n1, v=1., lead=1):
+    d = (n1 - n0) * br_; ZB.append((T0, T0 + d, v))
+    for k in range(max(1, round(d / 1.62))): a = T0 + k * 1.62; e = min(1.6, T0 + d - a); m = (38, 39, 38, 37)[k % 4]; N('choeur', a, e, (m + 12, m + 19), 104 * v); N('celli', a, e, (m - 12, m), 96 * v)
 # groove de taxi du bled : basse ronde, contretemps, mélodie en hijaz (ré mi♭ fa# sol la si♭ do)
 ME = [(0, 74), (1, 75), (2, 78), (3.5, 79), (4, 78), (5, 75), (6, 74), (8, 81), (9, 82), (10, 81), (11.5, 79), (12, 78), (13, 75), (14, 74)]
 def rai(a, b, v=1., e=.155, mel=1):
@@ -39,6 +44,7 @@ coup(64.02, 127, 1.); N('choeur', 64.04, 1.9, (50, 57, 62, 66), 124); N('cor', 6
 rai(66.11, 73.16, .95); coup(74.11, 120, .3); N('trem', 74.16, 2.2, (62, 63, 68), 106); N('celli', 74.16, 2.2, (26, 38), 106); N('cor', 75.56, .85, (26, 38, 39), 108)
 _f = _t[_t.index('d = tempfile.mkdtemp()'):]
 import re
+_f = _f.replace('t = np.arange(n) / R\n', "t = np.arange(n) / R; X = X * .8 + baston(n, R, ZB, json.load(open('coupe.json'))['garde'])\n", 1); assert 'baston(n' in _f
 _f = re.sub(r"for a, b in \(\(7\.62.*?\)\):", "for a, b in ((3.34, 3.40), (6.28, 6.36), (25.76, 25.82), (27.55, 28.38), (31.66, 31.74), (38.24, 38.32), (49.52, 49.6), (56.18, 56.26), (58.42, 58.49), (61.18, 61.28), (63.94, 64.01), (73.24, 74.08)):", _f, count=1)
 _f = re.sub(r"NIV = \[.*?\]\n", "NIV = [(0, .13), (2, .10), (3.4, .12), (5.1, .10), (6.4, .15), (8.9, .10), (10.9, .13), (12.7, .10), (17, .15), (18.6, .10), (21.6, .12), (23.6, .10), (25.9, .10), (28.4, .15), (31.7, .20), (34.1, .16), (35.5, .20), (37.3, .17), (38.3, .20), (38.9, .11), (41.05, .18), (43.26, .14), (45.16, .11), (47.06, .20), (49.26, .16), (50.86, .17), (52.96, .19), (53.96, .16), (56.76, .16), (58.46, .19), (59.46, .10), (61.36, .10), (63.26, .16), (64.02, .22), (65.76, .14), (66.16, .10), (73.16, .09), (74.16, .12), (76.46, .12)]\n", _f, count=1)
 assert '63.94' in _f and '(76.46' in _f; exec(_f)
