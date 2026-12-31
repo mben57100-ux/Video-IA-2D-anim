@@ -36,7 +36,7 @@ const bruit = n => { const s = Math.sin(n * 127.1 + 3.7) * 43758.5; return (s - 
 function base(t, v, d, f) { const q = v.seq || [[0, 'blase']]; let i = 0; while (i + 1 < q.length && t >= q[i + 1][0]) i++; const B = JEU[q[i][1]] || JEU.blase; if (!i) return [{ ...B }, 9, B]; const A = JEU[q[i - 1][1]] || JEU.blase, x = t - q[i][0], k = f(x / d), o = {}; for (const c in B) o[c] = mel(A[c], B[c], k); return [o, x, B]; }
 export function etat6(t, v = {}) { const [e, x, B] = base(t, v, .15, back); e.lg = cl(e.lg); e.ld = cl(e.ld); e.bas = cl(e.bas); e.rire = e.rire > .5 ? 1 : 0;
   // clignement qui « avale » le changement d'expression, puis clignements réguliers (jamais en colère : il fixe)
-  const cli = (y, d) => y < 0 || y > d ? 0 : Math.sin(Math.PI * y / d); let c = B.lg < .8 ? cli(x + .01, .13) : 0; const per = 2.6, n = Math.floor(t / per), ph = t - n * per - (.9 + .5 * bruit(n)); if (x > .5 && B !== JEU.colere) c = Math.max(c, cli(ph, .15), n % 3 === 1 ? cli(ph - .20, .13) : 0); if (c > .35 && !e.rire) { e.lg = Math.max(e.lg, mel(e.lg, 1, cl(c * 1.25))); e.ld = Math.max(e.ld, mel(e.ld, 1, cl(c * 1.25))); }
+  const cli = (y, d) => y < 0 || y > d ? 0 : Math.sin(Math.PI * y / d); let c = B.lg < .8 ? cli(x + .01, .13) : 0; const per = 2.6, n = Math.floor(t / per), ph = t - n * per - (.9 + .5 * bruit(n)); if (x > .5 && B !== JEU.colere) c = Math.max(c, cli(ph, .15)); if (c > .35 && !e.rire) { e.lg = Math.max(e.lg, mel(e.lg, 1, cl(c * 1.25))); e.ld = Math.max(e.ld, mel(e.ld, 1, cl(c * 1.25))); }
   // micro-regards par paliers
   const p = Math.floor(t / .62); e.lx += (v.look?.[0] || 0) + .07 * bruit(p); e.ly += (v.look?.[1] || 0) + .05 * bruit(p + 40);
   // syllabes : la bouche saute d'une forme à l'autre (≈ 45 ms de passage), sourcils qui accentuent
