@@ -19,7 +19,7 @@ P_('n3', 1.56, 22); a = D['D4']; coeur(a + .2, 3, .42); montee(a + 1.0, 1.1, .34
 # --- LA GIFLE
 a = D['E1']; fouet(a + .36, 1.9, .34); vlan(a + .40, 1.5); choc(a + .40, 2.5, 30); pose(boum(24, 1.1, 2.6), a + .40, 1.5); elastique(a + .66, .30, .12); chute(a + .72, .5, .10, 1100, 400)
 a = D['E2']; montee(a, 1.35, .42, 40, 1500); aura_(a, a + 2.1, .26); [os_(a + .30 + .14 * k, .35 + .05 * k) for k in range(8)]; tonnerre(a + .35, .9, 1.4); choc(a + 1.35, 2.3, 26); pose(boum(20, 1.4, 2.2), a + 1.35, 1.8); P_('n8', 1.60, 22)
-a = D['E3']; choc(a, 1.6, 32); aura_(a, a + 1.65, .20); P_('f1', 2.05, 24, .06); tonnerre(a + 1.0, .5, .6)
+a = D['E3']; choc(a, 1.6, 32); aura_(a, a + 1.65, .20); P_('f1', 2.05, 26, .03); tonnerre(a + 1.0, .5, .6)
 a = D['E4']; souffle(a, .5, .3); montee(a + .15, .5, .3, 80, 1600); choc(a + .40, 1.5, 38); aura_(a + .4, a + 1.3, .22); pose(gong(50, .7), a + .40, .25)
 # --- LA BASTON EN MIROIR
 def heurt(x, g=1., f=44, bois=1): fouet(x - .02, 1.3, .24); toc(x, 1.0 * bois); vlan(x, .45 * g); choc(x, 1.25 * g, f)
