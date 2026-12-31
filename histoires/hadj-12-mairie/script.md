@@ -1,4 +1,4 @@
-# L'Hadj, épisode 11 : Le certificat de vie (80,6 s)
+# L’Hadj, épisode 12 : Le certificat de vie (version postée : 62,2 s, voir coupe.json ; version longue : 80,6 s)
 
 Le Hadj va à la mairie des jnouns prouver qu'il est vivant. Il manque une photocopie, alors le guichetier le tamponne « DÉCÉDÉ » pour de vrai. Tout le monde le croit mort, puis il se relève et sort la technique finale : FEUILLE, CISEAUX, PIERRE. Le jnoun finit dans la photocopieuse (« COPIE CONFORME »).
 

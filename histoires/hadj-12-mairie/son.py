@@ -8,7 +8,7 @@ def tampon_(a, g=1.): toc(a, .9 * g); cogne(a, 95, .9 * g); pose(br(.03, 500, 30
 def scan(a, d=.8, g=.12): x = u(d); w = 2 * np.pi * np.cumsum(170 + 90 * x / d) / R; pose((np.sign(np.sin(w)) * .3 + .4 * np.sin(3 * w) + br(d, 800, 4000)[:len(x)] * .3) * np.minimum(1, x / .05) * np.minimum(1, (d - x) / .08), a, g)
 for c in (4.52, 6.05, 8.15, 9.2, 10.95, 12.6, 14.9, 20.45, 24.65, 31.8, 52.35, 55.25, 63.05, 72.6, 74.35, 76.75): fouet(c, .22)
 # --- LE TAMPON
-fouet(.0, 1.6, .25); choc(.16, 2.2, 30); debris(.17, 12, .5); aura_(.1, 1.85, .22); tonnerre(.05, .6, 1.0); P_('n1', 1.62, 22); montee(.6, 1.25, .28, 50, 1500); souffle(1.60, .3, .6); choc(1.88, 2.6, 26); pose(boum(22, 1.1, 2.6), 1.88, 1.7); tampon_(1.9, 1.3)
+fouet(.0, 1.6, .25); choc(.16, 2.2, 30); debris(.17, 12, .5); aura_(.1, 1.04, .26); tonnerre(.05, .6, 1.0); P_('n1', 1.62, 22); montee(.2, .84, .30, 50, 1700); souffle(.84, .25, .6); choc(1.06, 2.8, 24); pose(boum(20, 1.2, 2.4), 1.06, 2.0); debris(1.08, 14, .5); tampon_(1.07, 1.4)
 fouet(2.38, 1.2, .3); P_('n2', 1.58, 22); papier_(2.7, .3, .18)
 # --- LA SALLE D'ATTENTE
 dong(4.55, .24); ragots(4.5, 8.1, lambda d: vent(d), .05); P_('n3', 1.55, 22); [tic(4.8 + .5 * k, .22) for k in range(26)]; os_(7.35, .5); os_(7.62, .35); grince(7.5, .35, .07, 420)
