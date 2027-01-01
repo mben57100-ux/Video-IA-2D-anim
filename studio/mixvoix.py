@@ -17,6 +17,6 @@ if __name__ == '__main__':
         moy, mx, d = Z[i]; g = min((-17 if r in CRIS else -21) - moy, -2 - mx); t0 = max(t, fin + .12); fin = t0 + d
         cale[i] = dict(role=r, fichier=F[i], debut=round(t0, 2), fin=round(fin, 2)); cmd += ['-i', F[i]]; fl += f'[{n}]{COUPE},volume={g:.1f}dB,adelay={int(t0 * 1000)}:all=1[v{n}];'
         print(i, r, 'visé', t, '->', round(t0, 2), 'à', round(fin, 2), f'{g:+.1f} dB', '<< DÉCALÉ' if t0 - t > .15 else '')
-    fl += ''.join(f'[v{n}]' for n in range(len(REPLIQUES))) + f'amix={len(REPLIQUES)}:normalize=0,apad=whole_dur=67.5[o]'
+    fl += ''.join(f'[v{n}]' for n in range(len(REPLIQUES))) + f'amix={len(REPLIQUES)}:normalize=0,apad,atrim=0:67.5,asetpts=N/SR/TB[o]'
     sp.run(['ffmpeg', '-v', 'error', '-y', *cmd, '-filter_complex', fl, '-map', '[o]', '-b:a', '256k', out], check=True)
     json.dump(cale, open(os.path.splitext(out)[0] + '.json', 'w'), indent=1)
