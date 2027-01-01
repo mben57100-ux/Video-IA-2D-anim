@@ -70,6 +70,18 @@ def toon(color, tex=None, color2='#000000', scale=1.0, grime=.25, glow=0.0, glos
         l.new(co, r.inputs[0]); l.new(r.outputs[0], b.inputs[0])
         for k, v in (('Scale', scale), ('Mortar Size', .012), ('Brick Width', .5), ('Row Height', .5), ('Bias', -.2)): b.inputs[k].default_value = v
         b.inputs['Color1'].default_value = c; b.inputs['Color2'].default_value = c2; b.inputs['Mortar'].default_value = rgb('#15120f'); c = b.outputs[0]
+    elif tex == 'losanges':                                            # tressage de la calotte, autour de l'axe Z
+        sp = new('ShaderNodeSeparateXYZ'); l.new(co, sp.inputs[0])
+        def ma(op, a, b=None):
+            x = new('ShaderNodeMath', operation=op)
+            for i_, v_ in enumerate((a, b)):
+                if v_ is None: continue
+                if hasattr(v_, 'links'): l.new(v_, x.inputs[i_])
+                else: x.inputs[i_].default_value = v_
+            return x.outputs[0]
+        a_ = ma('MULTIPLY', ma('ARCTAN2', sp.outputs[0], sp.outputs[1]), scale / (2 * math.pi)); z_ = ma('MULTIPLY', sp.outputs[2], scale * .30)
+        f = [ma('LESS_THAN', ma('ABSOLUTE', ma('SUBTRACT', ma('FRACT', ma(o_, a_, z_)), .5)), .27) for o_ in ('ADD', 'SUBTRACT')]
+        c = mixc(ma('MULTIPLY', f[0], f[1]), c, c2)
     elif tex == 'checker':
         k = new('ShaderNodeTexChecker'); l.new(co, k.inputs[0]); k.inputs['Scale'].default_value = scale
         k.inputs[1].default_value = c; k.inputs[2].default_value = c2; c = k.outputs[0]

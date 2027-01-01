@@ -134,7 +134,13 @@ if __name__ == '__main__':
     elif plan == 'coince':
         cacher(fam(b['root']) + fam(no['root'])); derriere(); cacher(fam(m['root'])); aim(cam, (-.5, -3.6, 1.8), (-.05, 1, 1.85))
     elif plan == 'tupper':
-        cacher(fam(b['root']) + fam(no['root'])); tupperware(m['arm'], (-.5, -.5, .52), .95); cacher(fam(m['bigoudis'][0])); aim(cam, (-.1, -3.7, 1.9), (.35, -.4, 2.05))
+        cacher(fam(b['root']) + fam(no['root'])); tupperware(m['arm'], (-.5, -.5, .52), .95); aim(cam, (-.1, -3.7, 1.9), (.35, -.4, 2.05))
+    elif plan == 'portrait':
+        cacher(fam(b['root']) + fam(no['root']) + m['cuillere']); aim(cam, (.1, -3.1, 2.25), (.62, -.4, 2.12))
+    elif plan == 'duo':
+        cacher(m['cuillere'], False); b['root'].location = (-.3, 1.2, .55); humeur(A, 1); eclairage(A, .8); aim(cam, (.05, -5.7, 1.8), (.02, 0, 2.12))
+    elif plan == 'tempete':
+        cacher(fam(b['root']) + fam(no['root'])); c = m['calotte']; c.location = (-.75, -.1, 1.15); c.rotation_euler = (.5, -.7, .3); aim(cam, (-.0, -4.0, 2.1), (.35, -.4, 2.3))
     elif plan == 'yeux':
         cacher(fam(b['root'])); yeux_frigo(A); eclairage(A, .55); m['root'].location = (1.12, -.3, 0); louche(m['arm'], (-.47, -.42, .32), 1, False); no['root'].location = (-.95, -.9, 0); aim(cam, (-.1, -5.9, 1.9), (.0, 0, 2.1))
     s.render.filepath = out; bpy.ops.render.render(write_still=True)

@@ -88,7 +88,7 @@ def eclairage(A, peur):
     for l, n, h in A['lights']: l.data.energy = n + (h - n) * peur
 
 def scene(w, h, samples, threads=0):
-    import cuisine; cuisine.bete = bete; s, A = cuisine.scene(w, h, samples, threads)
+    import cuisine, hadj; cuisine.bete = bete; cuisine.mamie = hadj.hadj; s, A = cuisine.scene(w, h, samples, threads)
     L = [o for o in s.objects if o.type == 'LIGHT']; hor = (85, 8, 300, 0, 150); A['lights'] = [(o, o.data.energy, x) for o, x in zip(L, hor)]
     under = light('SPOT', (-.12, -.1, 1.2), 0, '#b8ffd0', .06, (-.25, .9, 3.3), 1.3); A['lights'].append((under, 0, 150))
     A['b']['root'].scale = (1.0,) * 3; return s, A
