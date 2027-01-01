@@ -73,9 +73,11 @@ def face(x, y, z):
     if z < 0: X *= 1 - .36 * (-z) ** 1.5; Y *= 1 - .12 * (-z)
     if y < 0:
         f = -y
-        Y += .012 * f * g(z - .25, .12) * 0
-        Y -= .034 * g(x, .17) * (g(z + .2, .13) + .45 * g(z + .02, .2))           # nez
-        Y -= .007 * (g(x - .2, .1) + g(x + .2, .1)) * g(z + .24, .09)               # narines
+        low = .055 if z < -.2 else .12                                               # dessous du nez net
+        ridge = 1 / (1 + math.exp(-(z + .24) / .025)) / (1 + math.exp((z - .12) / .07))
+        Y -= (.012 + .016 * max(0, min(1, (.15 - z) / .35))) * g(x, .10) * ridge      # arete
+        Y -= .020 * g(x, .145) * g(z + .2, low)                                      # bout
+        Y -= .017 * (g(x - .185, .07) + g(x + .185, .07)) * g(z + .225, .06)         # ailes
         for s in (-1, 1):
             Y += .020 * g(x - s * .42, .2) * g(z - .07, .14)                         # orbites
             Y -= .012 * g(x - s * .52, .22) * g(z + .2, .18)                         # pommettes
@@ -109,6 +111,9 @@ for s in (-1, 1):
         t = random.random(); x = s * (.16 + .42 * t); z = .40 + .07 * math.sin(t * 2.6) + random.uniform(-.018, .018)
         bl.append([surf(x, z, .0005), surf(x + s * .035, z + .02, .003), surf(x + s * .075, z + .01, .001)])
 strands(bl, .0006, brow)
+
+# narines
+for s in (-1, 1): ball(surf(s * .095, -.262, -.0012), (.0050, .0045, .0026), mat('narine', (.02, .004, .003), .7), 24, (0, s * .35, 0))
 
 # sourire beaucoup trop large
 lip = mat('lip', (.42, .08, .075), .3, sss=.2); gum = mat('mouth', (.03, .004, .004), .4); tooth = mat('tooth', (.8, .74, .6), .15)
@@ -178,9 +183,9 @@ for y, e in ((2.6, 16), (6.2, 34)):
 def area(loc, tgt, e, col, size):
     l = bpy.data.lights.new('a', 'AREA'); l.energy = e; l.color = col; l.size = size
     o = bpy.data.objects.new('a', l); o.location = loc; o.rotation_euler = (Vector(tgt) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler(); sc.collection.objects.link(o)
-area((-.5, -.55, 1.15), (0, 0, 1.56), 3.2, (.75, .9, .85), .16)
-area((.8, .35, 1.8), (0, 0, 1.55), 14, (.15, .35, 1), .25)
-area((-.8, .45, 1.8), (0, 0, 1.55), 9, (1, .12, .06), .25)
+area((-.50, -.42, 1.92), (0, -.1, 1.55), 5.5, (1, .88, .74), .10)
+area((.7, .60, 1.8), (0, 0, 1.55), 14, (.15, .35, 1), .25)
+area((-.7, .60, 1.8), (0, 0, 1.55), 9, (1, .12, .06), .25)
 
 w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True
 cam = bpy.data.cameras.new('c'); co = bpy.data.objects.new('c', cam); sc.collection.objects.link(co); sc.camera = co

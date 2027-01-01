@@ -48,5 +48,5 @@ Arguments : image de sortie, largeur, hauteur, échantillons.
 Arguments : image source, image de sortie, fichier de police.
 
 ## Temps de rendu mesuré
-Image test 1080x1920 (Cycles, 32 échantillons, 4 cœurs, sans carte graphique) : 160 s.
+Première image test 1080x1920 (Cycles, 32 échantillons, 4 cœurs, sans carte graphique) : 160 s.
 Un épisode de 70 s à 30 i/s fait 2 100 images, soit environ 93 h sur cette machine : il faut une carte graphique.
