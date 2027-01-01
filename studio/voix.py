@@ -1,34 +1,35 @@
-"""Voix de l'épisode 1 (ElevenLabs). La clé vient de ELEVENLABS_API_KEY ou du proxy, jamais du code.
-usage: voix.py dossier_brut"""
+"""Voix de l'épisode (ElevenLabs). La clé vient de ELEVENLABS_API_KEY ou du proxy, jamais du code.
+usage: voix.py dossier_brut [id ...]   (sans id : toutes les répliques manquantes)"""
 import sys, os, json, urllib.request, urllib.error
 from concurrent.futures import ThreadPoolExecutor
-CLO, VALY, ADINA, OIRA = 'EMuO6fFLrXKOryHzij6K', 'JgQlYGzpXIS8wtMbmdFv', 'FvmvwvObRqIHojkEGh5N', 'Mw7z4OZeUftXQhplQJxC'
-OLIVIER, MALYX = 'GFj5Qf6cNQ3Lgp8VKBwc', 'vfaqCOvlrKi4Zp7C2IAm'
-# (identifiant, rôle, début visé en s, texte avec indications de jeu)
+ML2, V3 = 'eleven_multilingual_v2', 'eleven_v3'
+# rôle -> (voix, moteur, stabilité). L'Hadj, le petit-fils et le narrateur sont ceux de la série.
+VOIX = dict(hadj=('tBRg3CVXzLEo4QScAJVD', ML2, .38), petit=('8RucHLL5UZQAiBKEHwqJ', ML2, .38), narrateur=('MBIQRZjHPU6xEjGuB3b8', ML2, .5),
+            bete=('aQROLel5sQbj1vuIVi6B', V3, .0), cri=('aQROLel5sQbj1vuIVi6B', V3, .0), demon=('vfaqCOvlrKi4Zp7C2IAm', V3, .5), mere=('tBRg3CVXzLEo4QScAJVD', ML2, .3))
+M = '[raspy creepy monster voice] '
 REPLIQUES = [
- ('01', 'demon', 0.1, "[screams loudly] BOUUUUUUUUUUUUH !!!"), ('02', 'mamie', 2.7, "[deadpan] T'as mangé, toi ?"), ('03', 'bete', 4.8, "[hesitant] Euh... non."),
- ('04', 'mamie', 6.8, "[flatly] Assieds-toi."), ('05a', 'bete', 8.5, "[confused] Mais..."), ('05b', 'cri', 9.3, "[shouting] JE VAIS VOUS DÉVORER !"),
- ('06', 'nino', 11.8, "[flatly] Pas avant la soupe."), ('07', 'mamie', 13.7, "[sternly] Ici, on crie pas le ventre vide. Un cri... une louche."),
- ('08', 'bete', 18.1, "[mocking] J'ai pas peur d'une sou..."), ('09', 'bete', 21.3, "[whimpering] C'est... c'est chaud !"), ('10', 'nino', 23.8, "[serious] Il faut souffler."),
- ('12', 'mamie', 29.0, "[deadpan] Une louche."), ('13', 'bete', 30.7, "[outraged] Mais j'ai RIEN DIT !"), ('14', 'nino', 32.8, "[sorry] Là, t'as crié."), ('15', 'mamie', 34.7, "[deadpan] Deux louches !"),
- ('17', 'bete', 40.4, "[begging] Pitié... j'ai plus faim."), ('19', 'nino', 45.7, "[whispers] Fallait pas dire ça."), ('20', 'mamie', 48.3, "[calmly] C'était l'entrée."),
- ('21', 'cri', 50.6, "[screams in terror] AAAAAAAAAAAAAAAAAH !!!"), ('22', 'bete', 53.3, "[panicked] Je passe plus ! Je passe plus !"), ('23', 'mamie', 55.8, "[kindly] Tiens. Pour la route."),
- ('24', 'bete', 58.3, "[moved, sniffling] Merci, Mamie."), ('25', 'mere', 61.0, "[shouting] T'AS MANGÉ ?!"), ('26', 'bete', 63.3, "[gulps] C'est ma mère."), ('27', 'mamie', 65.2, "[satisfied] Eh ben... fais-la entrer.")]
-VOIX = dict(mamie=VALY, nino=ADINA, bete=OLIVIER, cri=OLIVIER, demon=MALYX, mere=VALY)
-ESSAIS = [('02_clo', CLO, '02'), ('07_clo', CLO, '07'), ('06_oira', OIRA, '06'), ('14_oira', OIRA, '14'), ('01_malyx', MALYX, '01'), ('05b_malyx', MALYX, '05b'), ('25_malyx', MALYX, '25')]
+ ('01', 'demon', 0.1, "[screams loudly] BOUUUUUUUUUUUUH !!!"), ('02', 'hadj', 2.8, "Ti as mangé, toi ?"), ('03', 'bete', 4.8, M + "[hesitant] Euh... non."),
+ ('04', 'hadj', 6.8, "Allez, assieds-toi."), ('05a', 'bete', 8.5, M + "[confused] Mais..."), ('05b', 'cri', 9.3, M + "[shouting] JE VAIS VOUS DÉVORER !"),
+ ('06', 'petit', 11.8, "Pas avant la soupe, frère."), ('07', 'hadj', 13.7, "Ici, on crie pas li ventre vide. Un cri... une louche."),
+ ('08', 'bete', 18.1, M + "[mocking] J'ai pas peur d'une sou..."), ('09', 'bete', 21.3, M + "[whimpering] C'est... c'est chaud !"), ('10', 'petit', 23.9, "Il faut souffler, frère !"),
+ ('12', 'hadj', 29.0, "Une louche."), ('13', 'bete', 30.7, M + "[outraged] Mais j'ai RIEN DIT !"), ('14', 'petit', 32.8, "Là, t'as crié, frère."), ('15', 'hadj', 34.7, "Deux louches !"),
+ ('17', 'bete', 40.4, M + "[begging, crying] Pitié... j'ai plus faim."), ('18', 'narrateur', 43.6, "Grosse erreur."), ('19', 'petit', 45.7, "Oh non... fallait pas dire ça."), ('20', 'hadj', 48.3, "Ça, ci l'entrée."),
+ ('21', 'cri', 50.6, M + "[screams in terror] AAAAAAAAAAAAAAAAAH !!!"), ('22', 'bete', 53.3, M + "[panicked] Je passe plus ! Je passe plus !"), ('23', 'hadj', 55.8, "Tiens. Pour la route."),
+ ('24', 'bete', 58.3, M + "[moved, sniffling] Merci, Hadj."), ('25', 'mere', 61.0, "TI AS MANGÉ ?!"), ('26', 'bete', 63.3, M + "[gulps] C'est ma mère."), ('27', 'hadj', 65.2, "Alors, fais-la rentrer !")]
 
 def dire(job):
-    nom, voix, texte, d = job; fp = f'{d}/{nom}.mp3'
+    nom, (voix, moteur, stab), texte, d = job; fp = f'{d}/{nom}.mp3'
     if os.path.exists(fp): return nom, 'déjà là'
     h = {'Content-Type': 'application/json'}; k = os.environ.get('ELEVENLABS_API_KEY')
     if k: h['xi-api-key'] = k
-    rq = urllib.request.Request(f'https://api.elevenlabs.io/v1/text-to-speech/{voix}?output_format=mp3_44100_128', json.dumps(dict(text=texte, model_id='eleven_v3', language_code='fr', voice_settings=dict(stability=.5, similarity_boost=.75))).encode(), h)
-    try: open(fp, 'wb').write(urllib.request.urlopen(rq, timeout=50).read()); return nom, 'ok'
+    b = dict(text=texte, model_id=moteur, voice_settings=dict(stability=stab, similarity_boost=.8))
+    if moteur == V3: b['language_code'] = 'fr'
+    rq = urllib.request.Request(f'https://api.elevenlabs.io/v1/text-to-speech/{voix}?output_format=mp3_44100_128', json.dumps(b).encode(), h)
+    try: data = urllib.request.urlopen(rq, timeout=50).read(); open(fp, 'wb').write(data); return nom, 'ok'
     except urllib.error.HTTPError as e: return nom, f'{e.code} {e.read()[:200]}'
     except Exception as e: return nom, repr(e)
 
 if __name__ == '__main__':
-    d = os.path.abspath(sys.argv[1]); os.makedirs(d, exist_ok=True); T = {r[0]: r[3] for r in REPLIQUES}
-    jobs = [(i, VOIX[r], t, d) for i, r, _, t in REPLIQUES] + [(n, v, T[i], d) for n, v, i in ESSAIS]
+    d = os.path.abspath(sys.argv[1]); os.makedirs(d, exist_ok=True); ids = set(sys.argv[2:])
     with ThreadPoolExecutor(3) as ex:
-        for r in ex.map(dire, jobs): print(*r)
+        for r in ex.map(dire, [(i, VOIX[r], t, d) for i, r, _, t in REPLIQUES if not ids or i in ids]): print(*r)

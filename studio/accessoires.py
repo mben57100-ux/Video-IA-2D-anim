@@ -137,6 +137,8 @@ if __name__ == '__main__':
         cacher(fam(b['root']) + fam(no['root'])); tupperware(m['arm'], (-.5, -.5, .52), .95); aim(cam, (-.1, -3.7, 1.9), (.35, -.4, 2.05))
     elif plan == 'portrait':
         cacher(fam(b['root']) + fam(no['root']) + m['cuillere']); aim(cam, (.1, -3.1, 2.25), (.62, -.4, 2.12))
+    elif plan == 'petit':
+        cacher(fam(b['root']) + fam(m['root'])); no['mouth'].scale = (1, 1, .9); cacher([no['smile']]); aim(cam, (-.45, -3.3, 1.5), (-.6, -1, 1.28))
     elif plan == 'duo':
         cacher(m['cuillere'], False); b['root'].location = (-.3, 1.2, .55); humeur(A, 1); eclairage(A, .8); aim(cam, (.05, -5.7, 1.8), (.02, 0, 2.12))
     elif plan == 'tempete':
