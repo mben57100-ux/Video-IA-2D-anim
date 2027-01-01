@@ -1,11 +1,8 @@
-# Hadj 13 (Le taxi de minuit) : raï de taxi (orgue, basse, derbouka), menace, rock anime, chœur céleste. Musique originale ; instruments et mixage : musique.py de l'épisode 11.
-# python3 musique.py sons.wav bus.npy sortie.wav
+# Hadj 13 (Le taxi de minuit, version courte) : petit raï de taxi (orgue, basse, derbouka) quand ça discute, violoncelles et taikos quand ça menace ; silence total autour du coup.
+# Musique originale ; instruments et mixage : musique.py de l'épisode 11.   python3 musique.py sons.wav bus.npy sortie.wav
+import re
 _t = open('../hadj-11-silbon/musique.py').read(); exec(_t[:_t.index('# trois heures du matin')])
-# les bastons : musique sombre synthétisée (outils/baston.py) à la place du rock ; chœur et violoncelles graves par-dessus
-sys.path.insert(0, '../../outils'); from baston import baston; ZB = []
-def rock(T0, n0, n1, v=1., lead=1):
-    d = (n1 - n0) * br_; ZB.append((T0, T0 + d, v))
-    for k in range(max(1, round(d / 1.62))): a = T0 + k * 1.62; e = min(1.6, T0 + d - a); m = (38, 39, 38, 37)[k % 4]; N('choeur', a, e, (m + 12, m + 19), 104 * v); N('celli', a, e, (m - 12, m), 96 * v)
+from montage import PL as D
 # groove de taxi du bled : basse ronde, contretemps, mélodie en hijaz (ré mi♭ fa# sol la si♭ do)
 ME = [(0, 74), (1, 75), (2, 78), (3.5, 79), (4, 78), (5, 75), (6, 74), (8, 81), (9, 82), (10, 81), (11.5, 79), (12, 78), (13, 75), (14, 74)]
 def rai(a, b, v=1., e=.155, mel=1):
@@ -23,28 +20,31 @@ def rai(a, b, v=1., e=.155, mel=1):
                 x = a + (r * 16 + p) * e
                 if x < b - .15: N('flute', x, e * 1.1, m, 88 * v); N('vibra', x, e * 1.1, m, 62 * v)
 def pas(a, n, e, m=38, v=104): [N('taiko', a + e * k, .15, m, v) for k in range(n)]
-coup(.02, 118, .4); rai(.05, 3.35, .95); coup(3.42, 116, .3); N('trem', 3.45, 1.5, (62, 63, 68), 104); N('celli', 3.45, 1.5, (26, 38), 104); rai(5.05, 6.3, .8, mel=0)
-N('choeur', 6.4, 2.4, (50, 51, 57, 62), 112); N('cor', 6.4, 2.4, (26, 38, 45), 112); pas(6.4, 10, .24); rai(8.9, 10.75, .95)
-coup(10.85, 120, .3); N('trem', 10.9, 1.7, (62, 63, 68), 104); N('celli', 10.9, 1.7, (26, 38), 106); rai(12.7, 16.95, .95)
-coup(17.02, 124, .3); N('choeur', 17.05, 1.45, (50, 51, 57, 62), 114); N('cor', 17.05, 1.45, (26, 38, 39), 112); rai(18.6, 21.5, 1.); N('trem', 21.6, 1.95, (62, 63, 68), 106); N('celli', 21.6, 1.95, (26, 38), 106); rai(23.65, 25.1, .95, mel=0); coup(25.15, 112, .2)
-N('trem', 25.85, 1.75, (62, 63), 98); N('celli', 25.85, 1.7, (26, 38), 98)
+def machine(a, b, e=.125, v=1., haut=0):      # ostinato grave et sec, une note toutes les demi-secondes tombe avec le tic-tac
+    L = (38, 38, 50, 38, 39, 38, 45, 38, 38, 38, 50, 38, 41, 39, 38, 37); k = 0
+    while a + k * e < b - .04:
+        x = a + k * e; N('celli', x, e * .8, L[k % 16], (104 if k % 4 == 0 else 78) * v); N('pizz', x, .10, L[k % 16] + 12, (84 if k % 4 == 0 else 60) * v)
+        if k % 8 == 0: N('taiko', x, .2, 38, 104 * v); B(x, KICK, 92 * v)
+        if k % 8 == 4: B(x, RIM, 74 * v)
+        if haut and k % 2: B(x, HH, 50 * v)
+        k += 1
+def tendu(a, b, v=1., n=(62, 63, 68)): N('trem', a, b - a, n, 100 * v); N('celli', a, b - a, (26, 38), 102 * v); N('sub', a, b - a, 26, 90 * v)
+def roul(a, b, e=.075): n = int((b - a) / e); [B(a + e * k, SN, 36 + 64 * k / n, 'orch') for k in range(n)]
+R_ = lambda a, b, v=.95, **k: rai(D[a] + .05, D[b] - .06, v, **k)
+coup(.02, 122, .4); R_('A1', 'A3'); coup(D['A3'] + .04, 118, .3); tendu(D['A3'] + .05, D['A4'] - .05); R_('A4', 'B1', .8, mel=0)
+a = D['B1']; N('choeur', a, 2.4, (50, 51, 57, 62), 114); N('cor', a, 2.4, (26, 38, 45), 114); pas(a, 10, .24); R_('B2', 'C1')
+coup(D['C1'] + .05, 120, .3); tendu(D['C1'] + .05, D['C2'] - .05); R_('C2', 'C4'); coup(D['C4'] + .02, 126, .4); tendu(D['C4'] + .03, D['C5'] - .05, 1.1, (62, 63, 69)); R_('C5', 'R2')
+coup(D['R2'] + .02, 120, .3); tendu(D['R2'] + .03, D['R3'] - .05, 1.05); R_('R3', 'D1', mel=0); coup(D['D1'], 118, .3); tendu(D['D1'], D['D2'] - .05, 1.05); R_('D2', 'D3', mel=0); coup(D['D3'], 114, .2); tendu(D['D4'], D['D5'] - .05, 1., (62, 63))
 # on ne touche pas au thé
-coup(28.42, 125, .5); N('cor', 28.5, 3.1, (26, 38, 45), 112); N('choeur', 28.5, 3.1, (50, 57, 62), 108); N('trem', 29.6, 2.1, (62, 66, 69), 106); [B(29.9 + k * .0775, SN, 34 + 3.6 * k, 'orch') for k in range(24)]; pas(28.5, 14, .22)
-coup(31.76, 127, .7); N('cuivre', 31.8, .8, (50, 57, 62, 66), 120); rock(31.8, 0, 8, 1.15)
-for a, v, d in ((36.27, 116, .25), (36.78, 126, .4), (38.33, 127, .8)): coup(a, v, d)
-rock(34.56, 8, 18, 1.12); frise(38.95, (62, 57, 58, 54, 57, 50), .30, 'pizz', 104); coup(41.08, 120, .3); N('cuivre', 41.12, .8, (50, 57, 62, 66), 114); N('trem', 41.1, 1.5, (62, 63, 68), 108); [B(42.05 + k * .06, SN, 60 + 6 * k, 'orch') for k in range(10)]; coup(42.65, 127, .6); rock(43.28, 18, 25, .98); frise(45.21, (62, 63, 62, 61, 62, 57, 54, 50), .23, 'pizz', 100)
-coup(47.48, 124, .3); coup(48.06, 127, .6); rock(47.06, 25, 30, 1.2); N('choeur', 48.11, 1.1, (50, 57, 62, 66), 118); coup(49.28, 122, .4)
-# le géant
-N('sub', 49.76, 1.1, 26, 100); coup(50.91, 127, .6); N('choeur', 50.96, 2.0, (50, 51, 57, 62), 120); N('cor', 50.96, 2.0, (26, 38, 39), 118); pas(50.96, 9, .23); coup(53.03, 127, .6); N('cordes', 53.91, 2.35, (62, 66, 69, 74), 112); N('cor', 53.91, 2.35, (38, 45, 50), 112); pas(53.96, 13, .173); coup(56.28, 122, .3)
-# la claquette céleste
-N('choeur', 56.81, 2.5, (62, 66, 69, 74), 120); N('trem', 56.81, 2.5, (62, 66, 69, 74), 112); N('cor', 56.81, 2.5, (38, 45, 50), 116); [B(56.86 + k * .0866, SN, 34 + 4.4 * k, 'orch') for k in range(19)]; coup(58.51, 127, .8); N('cuivre', 58.54, .8, (62, 66, 69, 74), 118)
-frise(59.46, (62, 63, 62, 61, 62, 57, 54, 50), .23, 'pizz', 104); N('piano', 61.36, .8, (50, 57, 62), 78); N('trem', 62.16, 1.1, (62, 66, 69, 74), 104); [B(63.3 + k * .06, SN, 60 + 5 * k, 'orch') for k in range(12)]
-coup(64.02, 127, 1.); N('choeur', 64.04, 1.9, (50, 57, 62, 66), 124); N('cor', 64.04, 1.9, (26, 38, 50), 122); N('cuivre', 64.78, 1.1, (62, 66, 69, 74), 120); coup(64.78, 126, .5); coup(65.16, 127, .5)
-# une étoile
-rai(66.11, 73.16, .95); coup(74.11, 120, .3); N('trem', 74.16, 2.2, (62, 63, 68), 106); N('celli', 74.16, 2.2, (26, 38), 106); N('cor', 75.56, .85, (26, 38, 39), 108)
+a = D['D5'] + .74; coup(a, 127, .6); N('cor', a + .02, D['E1'] - a, (26, 38, 39), 116); N('sub', a, D['E1'] - a, 26, 100); roul(D['D6'] + .1, D['E1'] + .18)
+# le toit : ostinato grave et sec, sans rock
+a = D['E1'] + .26; coup(a, 127, .7); machine(a, D['E5'], .115, 1.1, 1); N('choeur', a, D['E5'] - a - .05, (50, 57, 62, 63), 112); N('trem', D['E5'], 1.02, (62, 63, 68, 74), 114); roul(D['E5'] + .2, D['E5'] + 1.0); coup(D['E5'] + 1.08, 127, .7)
+frise(D['E6'] + .35, (62, 57, 58, 54, 57, 50), .30, 'pizz', 104); a = D['E6b']; coup(a, 120, .3); N('trem', a, 1.55, (62, 63, 68), 114); N('cor', a, 1.55, (26, 38, 39), 114); roul(a + .3, D['E6c'] + .56); coup(D['E6c'] + .60, 127, .5)
+R_('E7', 'E8b', 1.); a = D['E8b']; N('trem', a + .05, 1.7, (62, 63, 68), 100); N('celli', a + .05, 1.7, (26, 38), 100); N('piano', D['E8c'] + .03, .8, (50, 57, 62), 84); a = D['E8c'] + .86; N('cor', a, D['E9'] + .36 - a, (26, 38, 39), 120); N('trem', a, D['E9'] + .36 - a, (62, 63, 68, 74), 116); roul(a, D['E9'] + .36, .06)
+coup(D['E9'] + .50, 127, .8)
+frise(D['E9c'] + .34, (74, 69, 62), .15, 'vibra', 96); R_('G1', 'G5'); a = D['G5'] + .88; coup(a, 122, .3); tendu(a, D['FIN'] - .02, 1.1)
 _f = _t[_t.index('d = tempfile.mkdtemp()'):]
-import re
-_f = _f.replace('t = np.arange(n) / R\n', "t = np.arange(n) / R; X = X * .8 + baston(n, R, ZB, json.load(open('coupe.json'))['garde'])\n", 1); assert 'baston(n' in _f
-_f = re.sub(r"for a, b in \(\(7\.62.*?\)\):", "for a, b in ((3.34, 3.40), (6.28, 6.36), (25.76, 25.82), (27.55, 28.38), (31.66, 31.74), (38.24, 38.32), (49.52, 49.6), (56.18, 56.26), (58.42, 58.49), (61.18, 61.28), (63.94, 64.01), (73.24, 74.08)):", _f, count=1)
-_f = re.sub(r"NIV = \[.*?\]\n", "NIV = [(0, .13), (2, .10), (3.4, .12), (5.1, .10), (6.4, .15), (8.9, .10), (10.9, .13), (12.7, .10), (17, .15), (18.6, .10), (21.6, .12), (23.6, .10), (25.9, .10), (28.4, .15), (31.7, .20), (34.1, .16), (35.5, .20), (37.3, .17), (38.3, .20), (38.9, .11), (41.05, .18), (43.26, .14), (45.16, .11), (47.06, .20), (49.26, .16), (50.86, .17), (52.96, .19), (53.96, .16), (56.76, .16), (58.46, .19), (59.46, .10), (61.36, .10), (63.26, .16), (64.02, .22), (65.76, .14), (66.16, .10), (73.16, .09), (74.16, .12), (76.46, .12)]\n", _f, count=1)
-assert '63.94' in _f and '(76.46' in _f; exec(_f)
+SIL = [(D[k] - .05, D[k] + .02) for k in ('A3', 'B1', 'C1', 'C4', 'R2', 'D1', 'E5', 'E6b')] + [(D['D5'] - .05, D['D5'] + .72), (D['E1'] + .19, D['E1'] + .255), (D['E9'] + .37, D['E9'] + .495), (D['E9'] + .80, D['E9c'] + .28), (D['F1b'] - .05, D['G1']), (D['G5'] - .03, D['G5'] + .86)]
+_n = [('A1', .13), ('A2', .11), ('A3', .13), ('A4', .11), ('B1', .15), ('B2', .11), ('C1', .13), ('C2', .11), ('C4', .15), ('C5', .11), ('R2', .13), ('R3', .11), ('D1', .13), ('D2', .11), ('D4', .11), ('D5', .15), ('E1', .19), ('E3', .16), ('E5', .18), ('E6', .11), ('E6b', .18), ('E7', .13), ('E8', .12), ('E8b', .12), ('E8c', .13), ('E9', .20), ('E9b', .12), ('E9c', .10), ('G1', .11), ('G5', .13), ('G6', .13)]
+NV = [(D[k] + .05, v) for k, v in _n] + [(D['FIN'], .13)]
+_f, n1 = re.subn(r"for a, b in \(\(7\.62.*?\)\):", "for a, b in SIL:", _f, count=1); _f, n2 = re.subn(r"NIV = \[.*?\]\n", "NIV = NV\n", _f, count=1); assert n1 == n2 == 1; exec(_f)
