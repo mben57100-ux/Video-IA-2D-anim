@@ -1,0 +1,152 @@
+{
+ "01": {
+  "role": "demon",
+  "fichier": "01",
+  "debut": 0.12,
+  "fin": 2.58
+ },
+ "02": {
+  "role": "mamie",
+  "fichier": "02",
+  "debut": 2.7,
+  "fin": 3.36
+ },
+ "03": {
+  "role": "bete",
+  "fichier": "03",
+  "debut": 4.8,
+  "fin": 5.93
+ },
+ "04": {
+  "role": "mamie",
+  "fichier": "04",
+  "debut": 6.8,
+  "fin": 7.55
+ },
+ "05a": {
+  "role": "bete",
+  "fichier": "05a",
+  "debut": 8.5,
+  "fin": 9.26
+ },
+ "05b": {
+  "role": "cri",
+  "fichier": "05b",
+  "debut": 9.38,
+  "fin": 11.42
+ },
+ "06": {
+  "role": "nino",
+  "fichier": "06",
+  "debut": 11.8,
+  "fin": 12.89
+ },
+ "07": {
+  "role": "mamie",
+  "fichier": "07",
+  "debut": 13.7,
+  "fin": 17.78
+ },
+ "08": {
+  "role": "bete",
+  "fichier": "08",
+  "debut": 18.1,
+  "fin": 19.37
+ },
+ "09": {
+  "role": "bete",
+  "fichier": "09",
+  "debut": 21.3,
+  "fin": 23.6
+ },
+ "10": {
+  "role": "nino",
+  "fichier": "10",
+  "debut": 23.8,
+  "fin": 24.71
+ },
+ "12": {
+  "role": "mamie",
+  "fichier": "12",
+  "debut": 29.0,
+  "fin": 29.77
+ },
+ "13": {
+  "role": "bete",
+  "fichier": "13",
+  "debut": 30.7,
+  "fin": 32.4
+ },
+ "14": {
+  "role": "nino",
+  "fichier": "14",
+  "debut": 32.8,
+  "fin": 33.69
+ },
+ "15": {
+  "role": "mamie",
+  "fichier": "15",
+  "debut": 34.7,
+  "fin": 35.49
+ },
+ "17": {
+  "role": "bete",
+  "fichier": "17",
+  "debut": 40.4,
+  "fin": 42.69
+ },
+ "19": {
+  "role": "nino",
+  "fichier": "19",
+  "debut": 45.7,
+  "fin": 46.69
+ },
+ "20": {
+  "role": "mamie",
+  "fichier": "20",
+  "debut": 48.3,
+  "fin": 49.19
+ },
+ "21": {
+  "role": "cri",
+  "fichier": "21",
+  "debut": 50.6,
+  "fin": 52.14
+ },
+ "22": {
+  "role": "bete",
+  "fichier": "22",
+  "debut": 53.3,
+  "fin": 55.22
+ },
+ "23": {
+  "role": "mamie",
+  "fichier": "23",
+  "debut": 55.8,
+  "fin": 57.44
+ },
+ "24": {
+  "role": "bete",
+  "fichier": "24",
+  "debut": 58.3,
+  "fin": 59.45
+ },
+ "25": {
+  "role": "mere",
+  "fichier": "25",
+  "debut": 61.0,
+  "fin": 61.84
+ },
+ "26": {
+  "role": "bete",
+  "fichier": "26",
+  "debut": 63.3,
+  "fin": 64.67
+ },
+ "27": {
+  "role": "mamie",
+  "fichier": "27",
+  "debut": 65.2,
+  "fin": 66.57
+ }
+}
