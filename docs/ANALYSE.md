@@ -42,8 +42,8 @@ Il est 2 h 47. Maman toque à la porte. Mais maman est au téléphone, à 300 km
 - Ép. 4 : et si c'était celle du téléphone, la fausse ?
 
 ## Outils
-`scripts/scene_test_judas.py` : scène Blender (paquet `bpy` 5.3.1, Python 3.13).
-Arguments : image de sortie, largeur, hauteur, échantillons.
+`scripts/scene_judas.py` : scène Blender (paquet `bpy` 5.3.1, Python 3.13).
+Mode d'emploi en tête du fichier. `scripts/son_judas.py` fait le mixage, `scripts/montage_judas.py` le montage.
 `scripts/habillage_choix.py` : vignettage, titre et cartes de choix.
 Arguments : image source, image de sortie, fichier de police.
 
