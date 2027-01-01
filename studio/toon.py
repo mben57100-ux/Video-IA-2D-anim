@@ -176,7 +176,7 @@ def eye(head, size, u, v, r, iris, look=(0, 0), lid=None, lid_drop=0.0, squash=.
     ball((0, 0, 0), (r, r * squash, r * 1.08), toon('#fbf5e6', grime=0, fill=.25), line, g)
     gaze = empty((look[0] * r, 0, look[1] * r), g); d = r * squash
     ball((0, -d * .80, 0), (r * .56, d * .32, r * .56), toon(iris, grime=0, fill=.3), .008, gaze)
-    ball((0, -d * 1.02, 0), (r * .56 * pupil * 1.25, d * .24, r * .56 * pupil * 1.25), toon('#050304', grime=0, fill=0), 0, gaze)
+    pup = empty((0, -d * 1.02, 0), gaze); ball((0, 0, 0), (r * .56 * pupil * 1.25, d * .24, r * .56 * pupil * 1.25), toon('#050304', grime=0, fill=0), 0, pup)
     white = toon('#ffffff', grime=0, glow=1.2)
     ball((-r * .2, -d * 1.22, r * .22), (r * .13, d * .12, r * .13), white, 0, gaze); ball((r * .17, -d * 1.2, -r * .18), (r * .06, d * .1, r * .06), white, 0, gaze)
     lidg = empty((0, 0, 0), g)
@@ -204,7 +204,7 @@ def eye(head, size, u, v, r, iris, look=(0, 0), lid=None, lid_drop=0.0, squash=.
     shut = empty((0, 0, 0), g); skin = lid or toon('#888888')             # paupière fermée, affichée pour cligner
     ball((0, -d * .12, 0), (r * 1.06, r * squash * 1.35, r * 1.12), skin, .012, shut)
     tube([(r * 1.0 * math.cos(math.pi * k / 10), -r * squash * 1.5 * math.sin(math.pi * k / 10), -r * .25 * math.sin(math.pi * k / 10)) for k in range(11)], r * .05, toon('#0b0708', grime=0, fill=0), 0, shut)
-    e = dict(root=g, gaze=gaze, lid=lidg, shut=shut, r=r); blink(e, False)
+    e = dict(root=g, pup=pup, gaze=gaze, lid=lidg, shut=shut, r=r); blink(e, False)
     return e
 
 def blink(e, closed):

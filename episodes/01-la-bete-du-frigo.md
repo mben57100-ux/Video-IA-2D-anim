@@ -35,6 +35,12 @@ Les mots en **gras** sont les mots clés jaunes des sous-titres.
 
 **Boucle :** la lumière blanche du frigo enchaîne sur le « BOUUUH ! » du plan 1.
 
+## La bête : deux états
+- **Cauchemar** (plans 1, 5, 21, et les yeux du plan 25) : pupille en tête d'épingle, gueule béante, bave, lampe qui meurt, lumière verdâtre par-dessous. On la joue comme un vrai film d'horreur, sans clin d'œil.
+- **Chien battu** (tous les autres plans) : pupille énorme, sourcils qui tombent, petite bouche, lumière chaude de la cuisine.
+- Le passage de l'un à l'autre est instantané, sur la réplique de Mamie : c'est le moteur du gag.
+- Modèle : `studio/monstre.py`.
+
 ## Voix
 - **Mamie Josette :** lente, sèche, grave. Elle ne hausse jamais le ton.
 - **Nino :** 7-8 ans, très sérieux, jamais surpris.
