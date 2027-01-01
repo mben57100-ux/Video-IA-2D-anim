@@ -1,4 +1,4 @@
-"""Le petit-fils de l'Hadj : boucles noires, survêt vert, pansement. Mêmes poignées que cuisine.nino + bouche."""
+"""Ilyès, le petit-fils de l'Hadj : boucles noires, survêt vert, pansement. Mêmes poignées que cuisine.nino + bouche."""
 from cuisine import *
 
 def petit(loc):
