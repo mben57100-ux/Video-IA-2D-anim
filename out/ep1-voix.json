@@ -1,158 +1,158 @@
 {
  "01": {
   "role": "demon",
-  "fichier": "assets/voix-brutes-ep1/01.mp3",
+  "fichier": "assets/voix-choisies-ep1/01.mp3",
   "debut": 0.12,
   "fin": 2.18
  },
  "02": {
   "role": "hadj",
-  "fichier": "assets/voix-brutes-ep1/02.wav",
+  "fichier": "assets/voix-choisies-ep1/02.mp3",
   "debut": 2.8,
-  "fin": 3.73
+  "fin": 3.87
  },
  "03": {
   "role": "bete",
-  "fichier": "assets/voix-brutes-ep1/03.mp3",
+  "fichier": "assets/voix-choisies-ep1/03.mp3",
   "debut": 4.8,
   "fin": 6.42
  },
  "04": {
   "role": "hadj",
-  "fichier": "assets/voix-brutes-ep1/04.wav",
+  "fichier": "assets/voix-choisies-ep1/04.mp3",
   "debut": 6.8,
-  "fin": 8.1
+  "fin": 7.65
  },
  "05a": {
   "role": "bete",
-  "fichier": "assets/voix-brutes-ep1/05a.mp3",
+  "fichier": "assets/voix-choisies-ep1/05a.mp3",
   "debut": 8.4,
   "fin": 9.23
  },
  "05b": {
   "role": "cri",
-  "fichier": "assets/voix-brutes-ep1/05b.mp3",
+  "fichier": "assets/voix-choisies-ep1/05b.mp3",
   "debut": 9.35,
   "fin": 11.37
  },
  "06": {
   "role": "ilyes",
-  "fichier": "assets/voix-brutes-ep1/06.mp3",
+  "fichier": "assets/voix-choisies-ep1/06.mp3",
   "debut": 11.8,
-  "fin": 13.48
+  "fin": 13.47
  },
  "07": {
   "role": "hadj",
-  "fichier": "assets/voix-brutes-ep1/07.wav",
+  "fichier": "assets/voix-choisies-ep1/07.mp3",
   "debut": 13.7,
-  "fin": 18.25
+  "fin": 17.79
  },
  "08": {
   "role": "bete",
-  "fichier": "assets/voix-brutes-ep1/08.mp3",
-  "debut": 18.37,
-  "fin": 20.16
+  "fichier": "assets/voix-choisies-ep1/08.mp3",
+  "debut": 18.1,
+  "fin": 19.89
  },
  "09": {
   "role": "bete",
-  "fichier": "assets/voix-brutes-ep1/09.mp3",
+  "fichier": "assets/voix-choisies-ep1/09.mp3",
   "debut": 21.3,
   "fin": 24.62
  },
  "10": {
   "role": "ilyes",
-  "fichier": "assets/voix-brutes-ep1/10.mp3",
+  "fichier": "assets/voix-choisies-ep1/10.mp3",
   "debut": 24.74,
   "fin": 26.65
  },
  "12": {
   "role": "hadj",
-  "fichier": "assets/voix-brutes-ep1/12.wav",
+  "fichier": "assets/voix-choisies-ep1/12.mp3",
   "debut": 29.0,
-  "fin": 30.36
+  "fin": 29.65
  },
  "13": {
   "role": "bete",
-  "fichier": "assets/voix-brutes-ep1/13.mp3",
+  "fichier": "assets/voix-choisies-ep1/13.mp3",
   "debut": 30.7,
   "fin": 32.43
  },
  "14": {
   "role": "ilyes",
-  "fichier": "assets/voix-brutes-ep1/14.mp3",
+  "fichier": "assets/voix-choisies-ep1/14.mp3",
   "debut": 32.8,
   "fin": 34.78
  },
  "15": {
   "role": "hadj",
-  "fichier": "assets/voix-brutes-ep1/15.wav",
+  "fichier": "assets/voix-choisies-ep1/15.mp3",
   "debut": 34.9,
-  "fin": 36.01
+  "fin": 35.76
  },
  "17": {
   "role": "bete",
-  "fichier": "assets/voix-brutes-ep1/17.mp3",
+  "fichier": "assets/voix-choisies-ep1/17.mp3",
   "debut": 40.2,
   "fin": 43.72
  },
  "18": {
   "role": "narrateur",
-  "fichier": "assets/voix-brutes-ep1/18.mp3",
+  "fichier": "assets/voix-choisies-ep1/18.mp3",
   "debut": 43.9,
   "fin": 44.79
  },
  "19": {
   "role": "ilyes",
-  "fichier": "assets/voix-brutes-ep1/19.mp3",
+  "fichier": "assets/voix-choisies-ep1/19.mp3",
   "debut": 45.7,
-  "fin": 48.46
+  "fin": 48.08
  },
  "20": {
   "role": "hadj",
-  "fichier": "assets/voix-brutes-ep1/20.wav",
-  "debut": 48.58,
-  "fin": 50.3
+  "fichier": "assets/voix-choisies-ep1/20.mp3",
+  "debut": 48.3,
+  "fin": 49.26
  },
  "21": {
   "role": "cri",
-  "fichier": "assets/voix-brutes-ep1/21.mp3",
+  "fichier": "assets/voix-choisies-ep1/21.mp3",
   "debut": 50.6,
   "fin": 53.1
  },
  "22": {
   "role": "bete",
-  "fichier": "assets/voix-brutes-ep1/22.mp3",
+  "fichier": "assets/voix-choisies-ep1/22.mp3",
   "debut": 53.22,
   "fin": 55.29
  },
  "23": {
   "role": "hadj",
-  "fichier": "assets/voix-brutes-ep1/23.wav",
+  "fichier": "assets/voix-choisies-ep1/23.mp3",
   "debut": 55.9,
-  "fin": 57.2
+  "fin": 57.3
  },
  "24": {
   "role": "bete",
-  "fichier": "assets/voix-brutes-ep1/24.mp3",
+  "fichier": "assets/voix-choisies-ep1/24.mp3",
   "debut": 58.3,
   "fin": 60.22
  },
  "25": {
   "role": "mere",
-  "fichier": "assets/voix-brutes-ep1/25.mp3",
+  "fichier": "assets/voix-choisies-ep1/25.mp3",
   "debut": 61.0,
   "fin": 61.85
  },
  "26": {
   "role": "bete",
-  "fichier": "assets/voix-brutes-ep1/26.mp3",
+  "fichier": "assets/voix-choisies-ep1/26.mp3",
   "debut": 63.1,
   "fin": 64.26
  },
  "27": {
   "role": "hadj",
-  "fichier": "assets/voix-brutes-ep1/27.wav",
+  "fichier": "assets/voix-choisies-ep1/27.mp3",
   "debut": 65.3,
-  "fin": 66.99
+  "fin": 66.55
  }
 }
