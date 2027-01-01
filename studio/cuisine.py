@@ -14,11 +14,13 @@ def mamie(loc):
     S = (.66, .58, .6); head = empty((0, 0, 2.22), root); ball((0, 0, 0), S, skin, .024, head)
     # cheveux : calotte, chignon, bigoudis
     ball((0, .09, .13), (.69, .6, .56), hair, .02, head)
+    bigoudis = []
     for i in range(3):
         for j in range(-1, 2):
             x = j * .36; z = .55 - .1 * abs(j) + .02 * i; y = -.34 + .3 * i
-            tube([(x - .15, y, z), (x + .15, y, z)], .115, toon('#ff8fb0', 'stripes', '#d95583', 12), .016, head)
-            tube([(x - .17, y, z), (x + .17, y, z)], .06, hair, .01, head)
+            bg = empty((x, y, z), head); bigoudis.append(bg)                                       # chacun peut s'envoler
+            tube([(-.15, 0, 0), (.15, 0, 0)], .115, toon('#ff8fb0', 'stripes', '#d95583', 12), .016, bg)
+            tube([(-.17, 0, 0), (.17, 0, 0)], .06, hair, .01, bg)
     for s in (-1, 1):
         ball((s * .655, -.02, -.06), (.08, .12, .15), skin, .014, head); ball((s * .7, -.06, -.24), .055, toon('#f6c544', gloss=.5), .01, head, seg=16)
     eyes = [eye(head, S, s * .36, -.02, .165, '#4a7fb5', (-.28, .05), toon('#c9805f', grime=.1), .42) for s in (-1, 1)]
@@ -39,8 +41,8 @@ def mamie(loc):
     tube([(.3, -.02, 1.42), (.62, -.08, 1.2), (.66, -.22, .98), (.44, -.38, 1.0)], .125, sleeve, .016, root); mitten((.4, -.44, 1.02), .11, skin, root, -1)
     arm = empty((-.3, -.04, 1.42), root)
     tube([(0, 0, 0), (-.26, -.1, -.14), (-.42, -.24, .0), (-.46, -.32, .22)], .125, sleeve, .016, arm); h = mitten((-.47, -.35, .32), .12, skin, arm, 1); h.rotation_euler = (math.pi * .9, 0, 0)
-    w = toon('#c98a4b', 'wood', '#7d4a22', 1.2); tube([(-.47, -.42, .1), (-.5, -.42, .95)], .032, w, .012, arm); ball((-.505, -.42, 1.08), (.13, .05, .18), w, .014, arm); ball((-.505, -.465, 1.08), (.09, .02, .13), toon('#7d4a22'), 0, arm)
-    return dict(root=root, head=head, arm=arm, eyes=eyes, mouth=mouth, smile=smile)
+    w = toon('#c98a4b', 'wood', '#7d4a22', 1.2); avant = set(arm.children); tube([(-.47, -.42, .1), (-.5, -.42, .95)], .032, w, .012, arm); ball((-.505, -.42, 1.08), (.13, .05, .18), w, .014, arm); ball((-.505, -.465, 1.08), (.09, .02, .13), toon('#7d4a22'), 0, arm); cuillere = list(set(arm.children) - avant)
+    return dict(root=root, head=head, arm=arm, eyes=eyes, mouth=mouth, smile=smile, bigoudis=bigoudis, cuillere=cuillere)
 
 def nino(loc):
     root = empty(loc); skin = toon('#b9784c', grime=.1, gloss=.03); dino = toon('#58b368', 'dots', '#3b8f53', 5); belly = toon('#f3dc8a', 'stripes', '#d8b95c', 4.5); spk = toon('#ff8a3c')
