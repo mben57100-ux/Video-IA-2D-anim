@@ -1,0 +1,184 @@
+[
+ {
+  "id": "01",
+  "role": "demon",
+  "debut": 0.1,
+  "source": "@01",
+  "texte": "BOUUUH !"
+ },
+ {
+  "id": "02",
+  "role": "hadj",
+  "debut": 2.6,
+  "source": "lycee_h9",
+  "texte": "Et toi ? Ti fais peur à qui ?"
+ },
+ {
+  "id": "03",
+  "role": "bete",
+  "debut": 4.6,
+  "source": "@03~",
+  "texte": "Euh…"
+ },
+ {
+  "id": "04",
+  "role": "hadj",
+  "debut": 6.1,
+  "source": "taxi_h11",
+  "texte": "Bon… ji a FAIM, moi."
+ },
+ {
+  "id": "05b",
+  "role": "cri",
+  "debut": 8.5,
+  "source": "@05b",
+  "texte": "JE VAIS VOUS DÉVORER !"
+ },
+ {
+  "id": "06",
+  "role": "ilyes",
+  "debut": 10.9,
+  "source": "taxi_i7",
+  "texte": "T'inquiète ! J'ai commandé à manger !"
+ },
+ {
+  "id": "07",
+  "role": "hadj",
+  "debut": 13.4,
+  "source": "lycee_h3",
+  "texte": "Deux sur vingt ?! En FAIRE PEUR ?!"
+ },
+ {
+  "id": "08",
+  "role": "bete",
+  "debut": 17.2,
+  "source": "@08",
+  "texte": "J'ai pas peur d'une sou…"
+ },
+ {
+  "id": "09",
+  "role": "bete",
+  "debut": 20.6,
+  "source": "@09",
+  "texte": "Aaah… c'est… c'est chaud !"
+ },
+ {
+  "id": "10",
+  "role": "hadj",
+  "debut": 24.3,
+  "source": "silbon_h5",
+  "texte": "Hé ! Baisse li feu ! Ça va coller !"
+ },
+ {
+  "id": "12",
+  "role": "hadj",
+  "debut": 28.8,
+  "source": "lycee_h12",
+  "texte": "Mouais. Trois sur vingt, pas plus."
+ },
+ {
+  "id": "13",
+  "role": "bete",
+  "debut": 31.5,
+  "source": "@13",
+  "texte": "Mais… mais j'ai RIEN DIT !"
+ },
+ {
+  "id": "14",
+  "role": "ilyes",
+  "debut": 33.5,
+  "source": "taxi_i3",
+  "texte": "Frère… t'as UNE étoile !"
+ },
+ {
+  "id": "15",
+  "role": "hadj",
+  "debut": 35.1,
+  "source": "taxi_h8",
+  "texte": "Ah non ! TROP TARD !"
+ },
+ {
+  "id": "17",
+  "role": "bete",
+  "debut": 39.6,
+  "source": "@17",
+  "texte": "Pitié… j'ai plus faim…"
+ },
+ {
+  "id": "18",
+  "role": "narrateur",
+  "debut": 43.3,
+  "source": "@18",
+  "texte": "Grosse erreur."
+ },
+ {
+  "id": "19",
+  "role": "ilyes",
+  "debut": 44.9,
+  "source": "saw_i2",
+  "texte": "Hadj… il devient GRAND, là !"
+ },
+ {
+  "id": "20",
+  "role": "hadj",
+  "debut": 47.3,
+  "source": "silbon_h9",
+  "texte": "Ti l'as cherché… Mode… HADJMITE !"
+ },
+ {
+  "id": "21",
+  "role": "cri",
+  "debut": 50.4,
+  "source": "@21",
+  "texte": "AAAAAH !"
+ },
+ {
+  "id": "22",
+  "role": "bete",
+  "debut": 53.1,
+  "source": "@22",
+  "texte": "Je passe plus ! Je passe plus !"
+ },
+ {
+  "id": "23",
+  "role": "hadj",
+  "debut": 55.9,
+  "source": "mairie_h8~",
+  "texte": "Tiens !"
+ },
+ {
+  "id": "24",
+  "role": "bete",
+  "debut": 57.9,
+  "source": "@24",
+  "texte": "Oh… merci, Hadj."
+ },
+ {
+  "id": "25",
+  "role": "mere",
+  "debut": 60.5,
+  "source": "@25",
+  "texte": "TI AS MANGÉ ?!"
+ },
+ {
+  "id": "25b",
+  "role": "hadj",
+  "debut": 61.5,
+  "source": "silbon_h6",
+  "texte": "Hé… ci qui, ça ?!"
+ },
+ {
+  "id": "26",
+  "role": "bete",
+  "debut": 64.0,
+  "source": "@26",
+  "texte": "C'est ma mère."
+ },
+ {
+  "id": "27",
+  "role": "hadj",
+  "debut": 65.5,
+  "source": "lycee_h6",
+  "texte": "Bon. Alors, on sort."
+ }
+]

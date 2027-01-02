@@ -1,5 +1,5 @@
 """Bande-voix calée. Voix BRUTES : on enlève les blancs et on égalise le volume, rien d'autre (les effets font robot).
-usage: mixvoix.py voix/ sortie.mp3"""
+usage: mixvoix.py voix/ sortie.mp3 [repliques.json]"""
 import sys, os, re, glob, json, subprocess as sp; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from voix import REPLIQUES
 from concurrent.futures import ThreadPoolExecutor
@@ -10,7 +10,9 @@ def mesure(f):
     d = len(sp.run(['ffmpeg', '-v', 'error', '-i', f, '-af', COUPE, '-f', 's16le', '-'], capture_output=True).stdout) / 88200
     return float(re.search(r'mean_volume: (\S+)', e)[1]), float(re.search(r'max_volume: (\S+)', e)[1]), d
 if __name__ == '__main__':
-    a, out = sys.argv[1:3]; F = {i: glob.glob(f'{a}/{i}.*')[0] for i, *_ in REPLIQUES}
+    a, out = sys.argv[1:3]
+    if len(sys.argv) > 3: REPLIQUES = [(x['id'], x['role'], x['debut'], x['texte']) for x in json.load(open(sys.argv[3]))]
+    F = {i: glob.glob(f'{a}/{i}.*')[0] for i, *_ in REPLIQUES}
     with ThreadPoolExecutor(4) as ex: Z = dict(zip(F, ex.map(mesure, F.values())))
     fin, cale, cmd, fl = 0, {}, [], ''
     for n, (i, r, t, _) in enumerate(REPLIQUES):

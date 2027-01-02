@@ -1,0 +1,158 @@
+{
+ "01": {
+  "role": "demon",
+  "fichier": "/tmp/claude-0/s/631376449180/scratchpad/vraies/01.wav",
+  "debut": 0.12,
+  "fin": 2.18
+ },
+ "02": {
+  "role": "hadj",
+  "fichier": "/tmp/claude-0/s/631376449180/scratchpad/vraies/02.wav",
+  "debut": 2.6,
+  "fin": 4.04
+ },
+ "03": {
+  "role": "bete",
+  "fichier": "/tmp/claude-0/s/631376449180/scratchpad/vraies/03.wav",
+  "debut": 4.6,
+  "fin": 5.48
+ },
+ "04": {
+  "role": "hadj",
+  "fichier": "/tmp/claude-0/s/631376449180/scratchpad/vraies/04.wav",
+  "debut": 6.1,
+  "fin": 8.08
+ },
+ "05b": {
+  "role": "cri",
+  "fichier": "/tmp/claude-0/s/631376449180/scratchpad/vraies/05b.wav",
+  "debut": 8.5,
+  "fin": 10.52
+ },
+ "06": {
+  "role": "ilyes",
+  "fichier": "/tmp/claude-0/s/631376449180/scratchpad/vraies/06.wav",
+  "debut": 10.9,
+  "fin": 12.68
+ },
+ "07": {
+  "role": "hadj",
+  "fichier": "/tmp/claude-0/s/631376449180/scratchpad/vraies/07.wav",
+  "debut": 13.4,
+  "fin": 15.11
+ },
+ "08": {
+  "role": "bete",
+  "fichier": "/tmp/claude-0/s/631376449180/scratchpad/vraies/08.wav",
+  "debut": 17.2,
+  "fin": 18.99
+ },
+ "09": {
+  "role": "bete",
+  "fichier": "/tmp/claude-0/s/631376449180/scratchpad/vraies/09.wav",
+  "debut": 20.6,
+  "fin": 23.92
+ },
+ "10": {
+  "role": "hadj",
+  "fichier": "/tmp/claude-0/s/631376449180/scratchpad/vraies/10.wav",
+  "debut": 24.3,
+  "fin": 26.84
+ },
+ "12": {
+  "role": "hadj",
+  "fichier": "/tmp/claude-0/s/631376449180/scratchpad/vraies/12.wav",
+  "debut": 28.8,
+  "fin": 31.19
+ },
+ "13": {
+  "role": "bete",
+  "fichier": "/tmp/claude-0/s/631376449180/scratchpad/vraies/13.wav",
+  "debut": 31.5,
+  "fin": 33.23
+ },
+ "14": {
+  "role": "ilyes",
+  "fichier": "/tmp/claude-0/s/631376449180/scratchpad/vraies/14.wav",
+  "debut": 33.5,
+  "fin": 34.84
+ },
+ "15": {
+  "role": "hadj",
+  "fichier": "/tmp/claude-0/s/631376449180/scratchpad/vraies/15.wav",
+  "debut": 35.1,
+  "fin": 37.0
+ },
+ "17": {
+  "role": "bete",
+  "fichier": "/tmp/claude-0/s/631376449180/scratchpad/vraies/17.wav",
+  "debut": 39.6,
+  "fin": 43.12
+ },
+ "18": {
+  "role": "narrateur",
+  "fichier": "/tmp/claude-0/s/631376449180/scratchpad/vraies/18.wav",
+  "debut": 43.3,
+  "fin": 44.19
+ },
+ "19": {
+  "role": "ilyes",
+  "fichier": "/tmp/claude-0/s/631376449180/scratchpad/vraies/19.wav",
+  "debut": 44.9,
+  "fin": 46.71
+ },
+ "20": {
+  "role": "hadj",
+  "fichier": "/tmp/claude-0/s/631376449180/scratchpad/vraies/20.wav",
+  "debut": 47.3,
+  "fin": 49.3
+ },
+ "21": {
+  "role": "cri",
+  "fichier": "/tmp/claude-0/s/631376449180/scratchpad/vraies/21.wav",
+  "debut": 50.4,
+  "fin": 52.9
+ },
+ "22": {
+  "role": "bete",
+  "fichier": "/tmp/claude-0/s/631376449180/scratchpad/vraies/22.wav",
+  "debut": 53.1,
+  "fin": 55.18
+ },
+ "23": {
+  "role": "hadj",
+  "fichier": "/tmp/claude-0/s/631376449180/scratchpad/vraies/23.wav",
+  "debut": 55.9,
+  "fin": 56.58
+ },
+ "24": {
+  "role": "bete",
+  "fichier": "/tmp/claude-0/s/631376449180/scratchpad/vraies/24.wav",
+  "debut": 57.9,
+  "fin": 59.82
+ },
+ "25": {
+  "role": "mere",
+  "fichier": "/tmp/claude-0/s/631376449180/scratchpad/vraies/25.wav",
+  "debut": 60.5,
+  "fin": 61.35
+ },
+ "25b": {
+  "role": "hadj",
+  "fichier": "/tmp/claude-0/s/631376449180/scratchpad/vraies/25b.wav",
+  "debut": 61.5,
+  "fin": 63.84
+ },
+ "26": {
+  "role": "bete",
+  "fichier": "/tmp/claude-0/s/631376449180/scratchpad/vraies/26.wav",
+  "debut": 64.0,
+  "fin": 65.16
+ },
+ "27": {
+  "role": "hadj",
+  "fichier": "/tmp/claude-0/s/631376449180/scratchpad/vraies/27.wav",
+  "debut": 65.5,
+  "fin": 66.62
+ }
+}
