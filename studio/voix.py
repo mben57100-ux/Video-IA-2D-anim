@@ -12,10 +12,10 @@ ROLES = dict(
 REPLIQUES = [
  ('01', 'demon', 0.1, "[screams loudly] BOUUUUUUUUUUUUH !!!"), ('02', 'hadj', 2.8, "Ti as MANGÉ, toi ?!"), ('03', 'bete', 4.8, "[caught off guard, small raspy voice] Euh... [embarrassed] non."),
  ('04', 'hadj', 6.8, "Allez… assieds-toi !"), ('05a', 'bete', 8.4, "[confused, raspy voice] Mais..."), ('05b', 'cri', 9.3, "[raspy monster, shouting with rage] JE VAIS VOUS DÉVORER !"),
- ('06', 'ilyes', 11.8, "Pas avant la soupe, frère."), ('07', 'hadj', 13.7, "Ici, on crie pas li ventre vide ! Un cri… UNE LOUCHE !"),
- ('08', 'bete', 18.1, "[mocking, raspy voice, chuckles] J'ai pas peur d'une sou..."), ('09', 'bete', 21.3, "[gulps] [burning his tongue, whimpering] Aaah... c'est... c'est chaud !"), ('10', 'ilyes', 23.9, "Il faut souffler, frère !"),
- ('12', 'hadj', 29.0, "UNE louche !"), ('13', 'bete', 30.7, "[outraged, raspy voice cracking] Mais... mais j'ai RIEN DIT !"), ('14', 'ilyes', 32.8, "Là, t'as crié, frère."), ('15', 'hadj', 34.7, "DEUX louches !"),
- ('17', 'bete', 40.2, "[sobbing, exhausted, out of breath] Pitié... [sniffles] j'ai plus faim..."), ('18', 'narrateur', 43.9, "Grosse erreur."), ('19', 'ilyes', 45.7, "[whispers] Oh non... fallait pas dire ça."), ('20', 'hadj', 48.3, "Ça… ci l'ENTRÉE !"),
+ ('06', 'ilyes', 11.8, "Pas avant la SOUPE, frère !"), ('07', 'hadj', 13.7, "Ici, on crie pas li ventre vide ! Un cri… UNE LOUCHE !"),
+ ('08', 'bete', 18.1, "[mocking, raspy voice, chuckles] J'ai pas peur d'une sou..."), ('09', 'bete', 21.3, "[gulps] [burning his tongue, whimpering] Aaah... c'est... c'est chaud !"), ('10', 'ilyes', 23.9, "Il faut SOUFFLER, frère !"),
+ ('12', 'hadj', 29.0, "UNE louche !"), ('13', 'bete', 30.7, "[outraged, raspy voice cracking] Mais... mais j'ai RIEN DIT !"), ('14', 'ilyes', 32.8, "Là… t'as CRIÉ, frère !"), ('15', 'hadj', 34.7, "DEUX louches !"),
+ ('17', 'bete', 40.2, "[sobbing, exhausted, out of breath] Pitié... [sniffles] j'ai plus faim..."), ('18', 'narrateur', 43.9, "Grosse erreur."), ('19', 'ilyes', 45.7, "Oh non… fallait PAS dire ça !"), ('20', 'hadj', 48.3, "Ça… ci l'ENTRÉE !"),
  ('21', 'cri', 50.6, "[screams in terror] AAAAAAAAAAAAAAAAAH !!!"), ('22', 'bete', 53.1, "[panicked, straining, raspy voice] Je passe plus ! Je passe plus !"), ('23', 'hadj', 55.9, "Tiens ! Pour la route !"),
  ('24', 'bete', 58.3, "[deeply moved, sniffling, raspy voice] Oh... merci, Hadj."), ('25', 'mere', 61.0, "TI AS MANGÉ ?!"), ('26', 'bete', 63.1, "[gulps, terrified whisper] C'est ma mère."), ('27', 'hadj', 65.3, "Alors… fais-la RENTRER !")]
 
