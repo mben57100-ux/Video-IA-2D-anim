@@ -23,7 +23,8 @@ def riff(a, b, L, vol=.5):
     while a + k * n < b:
         if L[k % len(L)]: pose(mus, a + k * n, pizz(L[k % len(L)], .5), vol)
         k += 1
-riff(D('C'), D('D'), (110, 0, 164.8, 0, 130.8, 0, 123.5, 0)); riff(D('E'), D('F'), (110, 0, 164.8, 0, 130.8, 0, 123.5, 0)); riff(D('I', .5), V['s3']['debut'] - .1, (130.8, 196, 164.8, 196, 146.8, 220, 174.6, 196)); if h3:
+riff(D('C'), D('D'), (110, 0, 164.8, 0, 130.8, 0, 123.5, 0)); riff(D('E'), D('F'), (110, 0, 164.8, 0, 130.8, 0, 123.5, 0)); riff(D('I', .5), V['s3']['debut'] - .1, (130.8, 196, 164.8, 196, 146.8, 220, 174.6, 196))
+if h3:
     for a in (.02, .36, .50, .64): pose(fx, D('P', a), bruit(.13, 250, 1500) * np.hanning(int(.13 * SR)) * (1 + .6 * np.sin(2 * np.pi * 55 * tt(.13))), .55)      # pieds dans la boue
     pose(fx, D('P'), boum(.4, 70), .4); pose(fx, D('J'), boum(.5, 62), .6); pose(fx, D('J', .05), souffle(.2, 400, 3000), .4); pose(fx, D('F', .08), souffle(.25, 400, 3000), .35)
     for k in (.25, .5): pose(fx, D('K', k), pizz(523, .12), .2)
