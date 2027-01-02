@@ -1,0 +1,34 @@
+{
+ "s1": [
+  "Et ferme le *FRIGO.*"
+ ],
+ "05a": [
+  "Mais…"
+ ],
+ "s2": [
+  "C'est toi qui paies|*l'électricité ?*"
+ ],
+ "05b": [
+  "JE VAIS VOUS|*DÉVORER !*"
+ ],
+ "i1": [
+  "*Chut !*",
+  [
+   0.33,
+   "Y'a le *match,* frère !"
+  ]
+ ],
+ "b1": [
+  "C'est…",
+  [
+   0.38,
+   "c'est *fermé,* Hadj…"
+  ]
+ ],
+ "b2": [
+  "Et… qui c'est|qui *gagne ?*"
+ ],
+ "s3": [
+  "*Chut.*"
+ ]
+}

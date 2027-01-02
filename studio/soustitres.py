@@ -6,6 +6,7 @@ L = {'01': ["*BOUUUH !*"], '02': ["Ti as *MANGÉ,* toi ?!"], '03': ["Euh…", (.
  '07': ["Ici, on crie pas|li *ventre vide !*", (.45, "Un cri…"), (.62, "*UNE LOUCHE !*")], '08': ["J'ai pas peur|d'une *sou—*"], '09': ["Aaah ! C'est…", (.60, "c'est *CHAUD !*")], '10': ["Il faut *SOUFFLER,*|frère !"], '12': ["*UNE* louche !"],
  '13': ["Mais… mais", (.47, "j'ai *RIEN DIT !*")], '14': ["Là… t'as *CRIÉ,*|frère !"], '15': ["*DEUX* louches !"], '17': ["Pitié…", (.45, "j'ai *plus faim…*")], '18': ["~Grosse *erreur.*"], '19': ["Oh non…", (.42, "fallait *PAS*|dire ça !")], '20': ["Ça… ci|*l'ENTRÉE !*"],
  '21': ["*AAAAAAH !*"], '22': ["Je passe plus !", (.53, "Je passe *PLUS !*")], '23': ["Tiens !", (.38, "Pour la *route !*")], '24': ["Oh…", (.4, "merci, *Hadj.*")], '25': ["*TI AS MANGÉ ?!*"], '26': ["C'est…", (.57, "*ma mère.*")], '27': ["Alors…", (.22, "fais-la *RENTRER !*")]}
+if len(sys.argv) > 3: L = json.load(open(sys.argv[3]))
 h = lambda t: f'{int(t // 3600)}:{int(t // 60 % 60):02d}:{t % 60:05.2f}'
 o = ["[Script Info]\nScriptType: v4.00+\nPlayResX: 1080\nPlayResY: 1920\nWrapStyle: 2\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, OutlineColour, BackColour, Bold, Italic, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV\nStyle: D,Archivo Black,78,&H00FFFFFF,&H00100808,&H80000000,0,0,1,8,3,2,80,80,430\nStyle: N,Archivo Black,78,&H00FFFFFF,&H00100808,&H80000000,0,1,1,8,3,2,80,80,430\n\n[Events]\nFormat: Layer, Start, End, Style, Text"]
 for i, M in L.items():

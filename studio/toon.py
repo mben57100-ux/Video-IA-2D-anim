@@ -4,6 +4,7 @@ from mathutils import Vector, Matrix
 import addon_utils
 
 MATS = {}
+STYLE = 1     # 2 : rendu peint et sombre (volumes dégradés vers les bords, ombre franche, salissures douces)
 
 def reset():
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -29,8 +30,9 @@ def ink():
     l.new(mix.outputs[0], out.inputs[0]); MATS['ink'] = m
     return m
 
-def toon(color, tex=None, color2='#000000', scale=1.0, grime=.25, glow=0.0, gloss=0.0, fill=.10):
-    key = (color, tex, color2, scale, grime, glow, gloss, fill)
+def toon(color, tex=None, color2='#000000', scale=1.0, grime=.25, glow=0.0, gloss=0.0, fill=.10, img=None):
+    if STYLE == 2: fill = fill * .7 if fill < .2 else fill * .8; gloss *= .6
+    key = (color, tex, color2, scale, grime, glow, gloss, fill, img)
     if key in MATS: return MATS[key]
     m = bpy.data.materials.new('toon'); m.use_nodes = True
     n, l = m.node_tree.nodes, m.node_tree.links; n.clear()
@@ -88,11 +90,21 @@ def toon(color, tex=None, color2='#000000', scale=1.0, grime=.25, glow=0.0, glos
     elif tex == 'wood':
         f = noise(mapped((14 * scale, 14 * scale, .7 * scale)), 1, 2)
         c = mixc(step(f, .56, .60), c, c2)
-    if grime:
+    if grime and STYLE == 2:
+        c = mixc(min(1, grime * 1.1), c, mixc(step(noise(co, 1.7, 5), .30, .70), (.50, .40, .36, 1), (1.08, 1.04, 1.0, 1)), 'MULTIPLY')
+        if grime >= .2: c = mixc(step(noise(mapped((30, 30, 2.6)), 1, 2), .715, .735), c, mixc(.45, c, (.02, .01, .01, 1)))
+    elif grime:
         c = mixc(grime, c, mixc(step(noise(co, 2.2, 6), .38, .62), (.35, .28, .26, 1), (1, 1, 1, 1)), 'MULTIPLY')
         fine = noise(mapped((26, 26, 2.2)), 1, 2)                     # petites hachures à l'encre
         c = mixc(step(fine, .695, .72), c, mixc(.65, c, (.02, .01, .01, 1)))
-    t = new('ShaderNodeBsdfToon'); t.inputs['Size'].default_value = .78; t.inputs['Smooth'].default_value = .10
+    if img:                                                            # image répétée, projetée à plat : img = (fichier, axes, taille)
+        sp = new('ShaderNodeSeparateXYZ'); l.new(co, sp.inputs[0]); cb = new('ShaderNodeCombineXYZ')
+        for i_, ax in enumerate(img[1]):
+            d_ = new('ShaderNodeMath', operation='DIVIDE'); l.new(sp.outputs[ax], d_.inputs[0]); d_.inputs[1].default_value = img[2][i_]; l.new(d_.outputs[0], cb.inputs[i_])
+        im = new('ShaderNodeTexImage'); im.image = bpy.data.images.load(img[0], check_existing=True); l.new(cb.outputs[0], im.inputs[0]); c = mixc(grime, im.outputs[0], mixc(step(noise(co, 1.1, 5), .3, .7), (.5, .42, .38, 1), (1, 1, 1, 1)), 'MULTIPLY')
+    if STYLE == 2 and not glow:
+        lw = new('ShaderNodeLayerWeight'); lw.inputs[0].default_value = .5; c = mixc(step(lw.outputs[1], .38, 1.05), c, (.34, .20, .22, 1), 'MULTIPLY')
+    t = new('ShaderNodeBsdfToon'); t.inputs['Size'].default_value = .78 if STYLE == 1 else .70; t.inputs['Smooth'].default_value = .10 if STYLE == 1 else .22
     e = new('ShaderNodeEmission'); e.inputs[1].default_value = fill + glow
     for s in (t.inputs[0], e.inputs[0]):
         if hasattr(c, 'links'): l.new(c, s)

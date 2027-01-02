@@ -10,11 +10,11 @@ PLANS = [
  ('14', .15, [('14', 0)], .15, 1.6), ('15', .10, [('15', 0)], .15, 1.1), ('16', 0, [], 0, 2.1), ('17', .30, [('17', 0)], .25, 2.5), ('18', .55, [('18', 0)], .45, 1.8),
  ('19', .15, [('19', 0)], .15, 1.8), ('20', 1.0, [('20', 0)], .30, 2.4), ('21', .10, [('21', 0)], .55, 2.1), ('22', .25, [('22', 0)], .15, 2.2), ('23', .25, [('23', 0)], .20, 1.7),
  ('24', .30, [('24', 0)], .25, 2), ('25', .90, [('25', 0)], .15, 2.4), ('26', .20, [('26', 0)], .25, 1.8), ('27', 1.0, [('27', 0)], .9, 2.6)]
-ROLE = {**{k: 'hadj' for k in '02 04 07 12 15 20 23 27'.split()}, **{k: 'ilyes' for k in '06 10 14 19'.split()}, '18': 'narrateur', '25': 'mere'}
+ROLE = {**{k: 'hadj' for k in '02 04 07 12 15 20 23 27'.split()}, **{k: 'ilyes' for k in '06 10 14 19'.split()}, '18': 'narrateur', '25': 'mere', 'h1': 'ilyes', 'h2': 'hadj', 'i0': 'ilyes', 'i1': 'ilyes', 's1': 'hadj', 's2': 'hadj', 's3': 'hadj'}
 COUPE = "aresample=44100,aformat=channel_layouts=mono,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.03,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.08,areverse,silenceremove=stop_periods=-1:stop_duration=0.45:stop_threshold=-45dB:stop_silence=0.3"
 def voix(f): return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-af', COUPE, '-f', 'f32le', '-'], capture_output=True, check=True).stdout, np.float32)
-if __name__ == '__main__':
-    d, js, wv = sys.argv[1:4]; t = 0; P, R, piste = [], [], []
+def calcule(PLANS, d, js, wv):
+    t = 0; P, R, piste = [], [], []
     for p, av, L, ap, mini in PLANS:
         t0 = t; t += av
         for i, sil in L:
@@ -27,3 +27,4 @@ if __name__ == '__main__':
     for a, x in piste: k = int(a * SR); y[k:k + len(x)] += x[:len(y) - k]
     w = wave.open(wv, 'w'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(y, -1, 1) * 32767).astype(np.int16).tobytes()); json.dump(dict(duree=t, plans=P, repliques=R), open(js, 'w'), ensure_ascii=False)
     print('durée', round(t, 2)); [print(x['plan'], x['debut'], round(x['fin'] - x['debut'], 2)) for x in P]
+if __name__ == '__main__': calcule(PLANS, *sys.argv[1:4])

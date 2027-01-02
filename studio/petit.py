@@ -13,7 +13,7 @@ def petit(loc):
     S = (.56, .5, .5); head = empty((0, 0, 1.42), root); ball((0, 0, 0), S, skin, .022, head)
     for s in (-1, 1): ball((s * .555, .0, -.03), (.06, .09, .11), skin, .013, head)
     # dégradé sur les côtés, boucles dessus
-    cheveu = toon('#1a1210', grime=.1, gloss=.12); ball((0, .07, .07), (.572, .49, .475), toon('#3a2219', grime=.3), 0, head)
+    cheveu = toon('#2a1b15', grime=.1); ball((0, .07, .07), (.572, .49, .475), toon('#3a2219', grime=.3), 0, head)
     pts = []
     for _ in range(6000):
         d = Vector([random.gauss(0, 1) for _ in range(3)]).normalized()
