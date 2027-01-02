@@ -2,10 +2,10 @@
 usage: voix.py dossier_brut [id ...]   (sans id : toutes les répliques manquantes)"""
 import sys, os, json, urllib.request, urllib.error
 from concurrent.futures import ThreadPoolExecutor
-V3, ML2 = 'eleven_v3', 'eleven_multilingual_v2'
+V3, V4, ML2 = 'eleven_v3', 'eleven_v4', 'eleven_multilingual_v2'
 # Recette de la série : voix, moteur, stabilité, consigne de jeu en tête de texte, vitesse (appliquée au montage).
 ROLES = dict(
- hadj=('tBRg3CVXzLEo4QScAJVD', ML2, 0, '', 1),   # validé : Multilingual v2, stabilité 0, style 0, aucun effet
+ hadj=('tBRg3CVXzLEo4QScAJVD', V4, .3, '[old man, raspy high-pitched trembling voice, strong Algerian accent, calm] ', 1.08),   # recette de l'auteur ; dernier mot = le ton (calm, annoyed, sarcastic, angry, tired)
  ilyes=('uYwU1hsbnP5viqq9qhob', V3, .5, '[8 year old little boy, cute high-pitched child voice, cheeky and insolent, teasing] ', 1.05),
  narrateur=('MBIQRZjHPU6xEjGuB3b8', ML2, .5, '', 1), bete=('aQROLel5sQbj1vuIVi6B', V3, 0, '', 1), cri=('aQROLel5sQbj1vuIVi6B', V3, 0, '', 1),
  demon=('vfaqCOvlrKi4Zp7C2IAm', V3, .5, '', 1), mere=('tBRg3CVXzLEo4QScAJVD', V3, .5, '[furious old mother yelling, strong Algerian accent] ', 1))
@@ -20,11 +20,12 @@ REPLIQUES = [
  ('24', 'bete', 58.3, "[deeply moved, sniffling, raspy voice] Oh... merci, Hadj."), ('25', 'mere', 61.0, "TI AS MANGÉ ?!"), ('26', 'bete', 63.1, "[gulps, terrified whisper] C'est ma mère."), ('27', 'hadj', 65.3, "Alors… fais-la RENTRER !")]
 
 def dire(job):
-    nom, (voix, moteur, stab, jeu, _), texte, d = job; fp = f'{d}/{nom}.mp3'
+    nom, (voix, moteur, stab, jeu, vit), texte, d = job; fp = f'{d}/{nom}.mp3'
     if os.path.exists(fp): return nom, 'déjà là'
     h = {'Content-Type': 'application/json'}; k = os.environ.get('ELEVENLABS_API_KEY')
     if k: h['xi-api-key'] = k
     b = dict(text=jeu + texte, model_id=moteur, voice_settings=dict(stability=stab, similarity_boost=.8))
+    if moteur == V4: b['voice_settings'] = dict(stability=stab, speed=vit)          # v4 : la vitesse se règle à la source
     if moteur == V3 and 'Algerian' not in jeu: b['language_code'] = 'fr'   # accent libre pour l'Hadj
     rq = urllib.request.Request(f'https://api.elevenlabs.io/v1/text-to-speech/{voix}?output_format=mp3_44100_128', json.dumps(b).encode(), h)
     try: data = urllib.request.urlopen(rq, timeout=50).read(); open(fp, 'wb').write(data); return nom, 'ok'

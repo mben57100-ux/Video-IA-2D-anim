@@ -48,11 +48,13 @@ Aucun effet sur le son, seulement le volume. Prises retenues dans `assets/voix-f
 
 | Rôle | Voix | Moteur | Réglage |
 |---|---|---|---|
-| L'Hadj | `tBRg3CVXzLEo4QScAJVD` | Multilingual v2 | Stabilité 0, similarité 0,75, style 0, sans consigne |
+| L'Hadj | `tBRg3CVXzLEo4QScAJVD` | **Eleven v4** (`eleven_v4`) | Stabilité 30 %, vitesse 1,08, langue auto, consigne `[old man, raspy high-pitched trembling voice, strong Algerian accent, calm]` devant chaque phrase. Le dernier mot donne le ton : calm, annoyed, sarcastic, angry, tired |
 | Ilyès | `uYwU1hsbnP5viqq9qhob` | Eleven v3 | Stabilité 0,5, avec sa consigne habituelle |
 | La bête | Smoky Sam, `gpfkPsCDQR1A1crX3dah` | Eleven v3 | Stabilité 0 : grave et rauque quand elle menace, aigu quand elle panique |
 | La mère | Grumble, `GDuNkpe7ZaGP7qw6qZf6` | Eleven v3 | Stabilité 0 |
 | Narrateur | Paul K | Multilingual v2 | |
+
+**Écrire comme il parle** : je → ji, tu → ti, c'est → ci, le → li, de → di, plus → pli. Grand-père calme et blasé, jamais peur de rien, voix aiguë qui tremble un peu. Ne plus utiliser Multilingual v2 ni v3 pour lui : voix trop grave et plate.
 
 ## Fabriquer l'épisode
 1. `chrono.py` : minutage et ouverture des bouches, d'après les voix.
