@@ -48,6 +48,15 @@ def tapis():
         for r, c in ((210, '#1d2b38'), (180, '#b08a4a'), (165, '#7c2a20'), (120, '#2c5a58'), (86, '#d2bb86'), (52, '#6b211c')): d.polygon([(w / 2 + r * (1 if k % 2 else .84) * math.cos(math.pi * k / 12), cy + r * 1.05 * (1 if k % 2 else .84) * math.sin(math.pi * k / 12)) for k in range(24)], fill=c, outline='#160b08')
     for _ in range(5200): x, y = random.randrange(w), random.randrange(h); d.line([(x, y), (x + 9, y)], fill=(0, 0, 0, random.randint(20, 80)))
     im.save(D + 'tapis.png')
+def pyjama():
+    n = 512; im = Image.new('RGB', (n, n), '#2f4f86'); d = ImageDraw.Draw(im, 'RGBA'); J, E = '#f0c04a', '#14203c'
+    def etoile(x, y, r): d.polygon([(x + r * (1 if k % 2 == 0 else .45) * math.sin(math.pi * k / 5), y - r * (1 if k % 2 == 0 else .45) * math.cos(math.pi * k / 5)) for k in range(10)], fill=J, outline=E)
+    def lune(x, y, r):
+        a = [(x + r * math.cos(t), y + r * math.sin(t)) for t in [math.pi * (.30 + 1.4 * k / 24) for k in range(25)]]; b = [(x + r * .42 + r * .80 * math.cos(t), y + r * .80 * math.sin(t)) for t in [math.pi * (1.62 - 1.24 * k / 24) for k in range(25)]]; d.polygon(a + b, fill=J, outline=E)
+    for x, y in ((110, 110), (366, 366)): lune(x, y, 62)
+    for x, y in ((366, 110), (110, 366)): etoile(x, y, 56)
+    for x, y in ((238, 20), (238, 238), (20, 238), (238, 480), (490, 238)): d.ellipse([x - 11, y - 11, x + 11, y + 11], fill='#dfe6f2')
+    grain(im, 500, 50, (8, 12, 30)).save(D + 'pyjama.png')
 def plaid():
     n = 512; im = Image.new('RGB', (n, n), '#8c2f24'); d = ImageDraw.Draw(im, 'RGBA')
     for a, b, c in ((40, 150, (30, 56, 58, 150)), (190, 210, (226, 190, 110, 190)), (290, 400, (30, 56, 58, 150)), (440, 452, (226, 190, 110, 190))): d.rectangle([a, 0, b, n], fill=c); d.rectangle([0, a, n, b], fill=c)
@@ -60,4 +69,4 @@ def brocart():
             for X, Y in ((cx, cy), (cx + 128, cy + 128)):
                 for r, c in ((92, '#c09a4c'), (80, '#2b463b'), (54, '#c09a4c'), (42, '#7a2f28'), (18, '#d9c088')): d.polygon([(X + r * (1 if k % 2 else .68) * math.cos(math.pi * k / 8), Y + r * (1 if k % 2 else .68) * math.sin(math.pi * k / 8)) for k in range(16)], fill=c)
     grain(im, 700, 70).save(D + 'brocart.png')
-if __name__ == '__main__': papier(); bois('lambris.png', '#54301c', (28, 14, 8), 6); bois('plancher.png', '#4a2e20', (22, 12, 8), 7); zellige(); tapis(); plaid(); brocart()
+if __name__ == '__main__': papier(); bois('lambris.png', '#54301c', (28, 14, 8), 6); bois('plancher.png', '#4a2e20', (22, 12, 8), 7); zellige(); tapis(); plaid(); brocart(); pyjama()

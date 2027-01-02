@@ -49,7 +49,7 @@ def affine(c, tete, z, large, calotte=None):
     if calotte: c['calotte'].scale = calotte
 
 def scene2(w, h, samples, threads=0):
-    reset(); s = setup(w, h, samples, threads); D = decor2(); A = dict(b=bete((-.15, 1.25, .1)), m=hadj.hadj((.85, -.4, 0)), n=petit.petit((-.62, -1.0, 0)), D=D); wd = s.world.node_tree.nodes['Background']; wd.inputs[0].default_value = rgb('#1a2430'); wd.inputs[1].default_value = .22
+    reset(); s = setup(w, h, samples, threads); D = decor2(); A = dict(b=bete((-.15, 1.25, .1)), m=hadj.hadj((.85, -.4, 0)), n=petit.petit((-.62, -1.0, 0), 'pyjama'), D=D); wd = s.world.node_tree.nodes['Background']; wd.inputs[0].default_value = rgb('#1a2430'); wd.inputs[1].default_value = .22
     A['m']['mouth'].scale = (0, 0, 0); A['m']['root'].rotation_euler.z = -.15; A['n']['root'].rotation_euler.z = .12
     bouche(A['b']['gueule']); affine(A['m'], .70, 2.14, .74, (.95, .95, .72)); affine(A['n'], .74, 1.44, .78); affine(A['b'], .80, 2.98, .74)
     peau_ = toon('#dc9a68', grime=.12, gloss=.03); tube([(0, .02, 1.50), (0, .02, 1.85)], .105, peau_, .012, A['m']['root']); tube([(0, .01, .98), (0, .01, 1.20)], .085, toon('#c07a48', grime=.1, gloss=.03), .012, A['n']['root']); tube([(0, .0, 2.2), (0, -.10, 2.75)], .22, toon('#8b9484', grime=.38, fill=.09), .016, A['b']['root'], [1.3, .9, 1])

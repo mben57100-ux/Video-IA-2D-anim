@@ -1,15 +1,26 @@
 """Ilyès, le petit-fils de l'Hadj : boucles noires, survêt vert, pansement. Mêmes poignées que cuisine.nino + bouche."""
 from cuisine import *
 
-def petit(loc):
+TEX = os.path.dirname(os.path.abspath(__file__)) + '/../assets/tex/'
+
+def petit(loc, tenue='survet'):
+    """tenue : une par épisode ('survet', 'pyjama')."""
+    pyj = tenue == 'pyjama'
     random.seed(6); root = empty(loc); skin = toon('#c07a48', grime=.1, gloss=.03); vert = toon('#14693c', 'wood', '#0c4527', .5, grime=.15); blanc = toon('#f3efe6', grime=.08); noir = toon('#14161c', grime=.2); encre = toon('#0b0708', **K)
+    if pyj: vert = noir = toon('#ffffff', grime=.25, fill=.10, img=(TEX + 'pyjama.png', (0, 2), (.36, .36)))
     # pantalon, baskets, veste
     for s in (-1, 1):
         tube([(s * .14, 0, .46), (s * .16, 0, .14)], .115, noir, .015, root); ball((s * .17, -.09, .08), (.125, .22, .09), blanc, .015, root); ball((s * .17, -.09, .035), (.135, .23, .04), toon('#c9c3b6'), .01, root)
     V = [(.02, .99), (.17, .97), (.27, .85), (.30, .62), (.285, .42), (.25, .39), (.02, .38)]; lathe(V, vert, .018, root, squash=.85)
-    lathe([(.15, .95), (.20, .97), (.205, 1.06), (.16, 1.07)], vert, .014, root); tube([(0, -.245, .90), (0, -.262, .62), (0, -.25, .40)], .012, blanc, .005, root)
-    for s in (-1, 1): tube([(s * .02, -.215, .93), (s * .15, -.215, .87), (s * .255, -.13, .85)], .011, blanc, .004, root)
-    p = Vector((.13, -.235, .74)); ball(p, (.055, .018, .055), blanc, .007, root, seg=24); tube([(p.x + .028 * math.cos(a), p.y - .02, p.z + .028 * math.sin(a)) for a in [math.pi * (.3 + 1.4 * k / 10) for k in range(11)]], .008, toon('#d21f34', **K | dict(fill=.3)), 0, root, [.2, .8, 1, 1, 1, 1, 1, 1, 1, .8, .2])
+    if pyj:                                                            # col ouvert, passepoil crème, boutons, poche
+        for s in (-1, 1): spikes([((s * .05, -.19, .965), (s * .55, -.35, -1), .20, .075)], blanc, .010, root, 5)
+        tube([(0, -.20, .93), (0, -.262, .62), (0, -.25, .40)], .010, blanc, .005, root)
+        for z in (.82, .68, .54): ball((.028, -.262, z), (.022, .014, .022), toon('#f0c04a', grime=.1), .005, root, seg=14)
+        box((.15, -.222, .66), (.12, .02, .12), vert, .006, root, .01, (0, 0, .35)); tube([(.095, -.25, .722), (.20, -.21, .722)], .009, blanc, .004, root)
+    else: lathe([(.15, .95), (.20, .97), (.205, 1.06), (.16, 1.07)], vert, .014, root); tube([(0, -.245, .90), (0, -.262, .62), (0, -.25, .40)], .012, blanc, .005, root)
+    for s in (() if pyj else (-1, 1)): tube([(s * .02, -.215, .93), (s * .15, -.215, .87), (s * .255, -.13, .85)], .011, blanc, .004, root)
+    p = Vector((.13, -.235, .74))
+    if not pyj: ball(p, (.055, .018, .055), blanc, .007, root, seg=24); tube([(p.x + .028 * math.cos(a), p.y - .02, p.z + .028 * math.sin(a)) for a in [math.pi * (.3 + 1.4 * k / 10) for k in range(11)]], .008, toon('#d21f34', **K | dict(fill=.3)), 0, root, [.2, .8, 1, 1, 1, 1, 1, 1, 1, .8, .2])
     S = (.56, .5, .5); head = empty((0, 0, 1.42), root); ball((0, 0, 0), S, skin, .022, head)
     for s in (-1, 1): ball((s * .555, .0, -.03), (.06, .09, .11), skin, .013, head)
     # dégradé sur les côtés, boucles dessus

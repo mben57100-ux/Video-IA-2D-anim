@@ -28,7 +28,12 @@ def pieds():
     """Les babouches de l'Hadj et les baskets d'Ilyès, qui dépassent du plaid."""
     jaune = toon('#e3b04b', grime=.3); blanc = toon('#f3efe6', grime=.1); G = {}
     for s in (-1, 1): g = empty((.66 + s * .15, Y - .86, .09)); g.rotation_euler.z = s * .22; ball((0, 0, 0), (.14, .26, .10), jaune, .016, g); spikes([((0, -.21, .02), (0, -1, .5), .15, .07)], jaune, .012, g, 10); ball((0, .03, .055), (.10, .13, .06), toon('#a87a2a', grime=.2), .008, g); g.scale = (.78,) * 3; G[f'h{s}'] = g
-    for s in (-1, 1): g = empty((-.60 + s * .12, Y - .84, .58)); g.rotation_euler = (-1.25, 0, s * .12); ball((0, -.03, 0), (.115, .20, .085), blanc, .015, g); ball((0, -.03, -.05), (.125, .21, .04), toon('#b8b0a0', grime=.35), .010, g); tube([(-.05, -.11, .075), (.05, -.08, .085)], .010, toon('#14693c', grime=0), 0, g); g.scale = (.78,) * 3; G[f'i{s}'] = g
+    poil = toon('#6fae9a', 'wood', '#3d7265', .8, grime=.25); sem = toon('#e9dcc0', grime=.3); blc = toon('#f4ecd8', grime=0, fill=.22); ir = toon('#e8b92c', grime=0, fill=.3)
+    for s in (-1, 1):                                                                        # chaussons petit monstre : un œil, deux dents, deux cornes
+        g = empty((-.60 + s * .14, Y - .80, .60)); g.rotation_euler = (-.55, 0, s * .16); ball((0, -.03, .02), (.125, .19, .115), poil, .013, g); ball((0, -.03, -.07), (.13, .20, .035), sem, .010, g)
+        ball((0, -.17, .085), (.068, .05, .068), blc, .009, g, seg=24); ball((0, -.213, .085), (.034, .016, .034), ir, .003, g, seg=18); ball((0, -.227, .085), (.013, .008, .016), toon('#050304', grime=0, fill=0), 0, g, seg=12)
+        spikes([((q * .06, -.06, .11), (q * .4, 0, 1), .11, .030) for q in (-1, 1)], sem, .008, g, 8); spikes([((q * .035, -.208, .005), (0, -.1, -1), .045, .016) for q in (-1, 1)], toon('#fff8e6', grime=0), .004, g, 6); random.seed(5); spikes([((random.uniform(-.1, .1), random.uniform(-.12, .1), .10), (random.uniform(-.6, .6), .2, 1), .07, .010) for _ in range(30)], poil, .004, g, 5)
+        g.scale = (.92,) * 3; G[f'i{s}'] = g
     return G
 
 def gouter():
