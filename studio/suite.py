@@ -75,7 +75,7 @@ class Episode(Hook):
         for q, d in (('h1', .30), ('i-1', -.36), ('i1', -.36)): s.pieds[q].location.x += d
         for q in b['mains']: bras2(q, (-.55, .05, .55), (-1.35, 0, 0), (.1, 0, 0), .6)
     def pose(s, f):
-        t = f / FPS; p = next((q for q in T['plans'] if q['debut'] <= t < q['fin'] - 1e-4), T['plans'][-1]); P = p['plan']; s.montre(s.b['root'], 1)
+        t = f / FPS; p = [q for q in T['plans'] if q['debut'] <= t + 2e-3][-1]; P = p['plan']; s.montre(s.b['root'], 1)
         super().pose(f); [s.montre(g, 0) for g in s.extra]; s.bo2.scale = s.bo3.scale = (.001,) * 3; s.L['tele'].data.color = s.tv
         for o in s.ampoule: o.hide_render = P[0] == 'S' and 13 <= int(P[1:]) <= 20
         if P[0] != 'S': return

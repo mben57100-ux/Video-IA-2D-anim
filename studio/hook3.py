@@ -70,7 +70,7 @@ class Hook:
         for o in g.children_recursive: o.hide_render = not oui
 
     def pose(s, f):
-        t = f / FPS; p = next((q for q in T['plans'] if q['debut'] <= t < q['fin'] - 1e-4), T['plans'][-1]); P, u, D = p['plan'], t - p['debut'], p['fin'] - p['debut']; k = u / D; A, b, m, n, L = s.A, s.b, s.m, s.n, s.L
+        t = f / FPS; p = [q for q in T['plans'] if q['debut'] <= t + 2e-3][-1]; P, u, D = p['plan'], t - p['debut'], p['fin'] - p['debut']; k = u / D; A, b, m, n, L = s.A, s.b, s.m, s.n, s.L
         for g in s.jambes: g.location.z = 0
         for o, l, r, c in s.base: o.location, o.rotation_euler, o.scale = l, r, c
         for q, e in s.en.items(): L[q].data.energy = e
