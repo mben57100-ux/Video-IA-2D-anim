@@ -13,6 +13,6 @@ for i, M in L.items():
     r = R[i]; d = r['fin'] - r['debut']; M = [(0, m) if isinstance(m, str) else m for m in M]
     for k, (a, x) in enumerate(M):
         s = r['debut'] + a * d; e = r['debut'] + M[k + 1][0] * d if k + 1 < len(M) else r['fin'] + .12; cri = i in ('01', '05b', '21', '25'); st = 'N' if x[0] == '~' else 'D'
-        x = re.sub(r'\*(.+?)\*', lambda m: '{\\1c&H3A30F0&}' + m[1] + '{\\1c&HFFFFFF&}', x.strip('~')).replace('|', '\\N')
+        x = re.sub(r'\*(.+?)\*', lambda m: '{\\1c&H5050FF&}' + m[1] + '{\\1c&HFFFFFF&}', x.strip('~')).replace('|', '\\N')
         o.append(f"Dialogue: 0,{h(s)},{h(e)},{st},{{\\fscx{60 if cri else 82}\\fscy{60 if cri else 82}\\t(0,90,\\fscx{125 if cri else 100}\\fscy{125 if cri else 100})" + ('\\t(90,170,\\fscx112\\fscy112)' if cri else '') + '}' + x)
 open(sys.argv[2], 'w').write('\n'.join(o) + '\n')

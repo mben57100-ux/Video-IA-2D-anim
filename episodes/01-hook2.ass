@@ -11,13 +11,13 @@ Style: N,Archivo Black,78,&H00FFFFFF,&H00100808,&H80000000,0,1,1,8,3,2,80,80,430
 
 [Events]
 Format: Layer, Start, End, Style, Text
-Dialogue: 0,0:00:00.82,0:00:01.90,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}Et ferme le {\1c&H3A30F0&}FRIGO.{\1c&HFFFFFF&}
+Dialogue: 0,0:00:00.82,0:00:01.90,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}Et ferme le {\1c&H5050FF&}FRIGO.{\1c&HFFFFFF&}
 Dialogue: 0,0:00:02.38,0:00:03.38,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}Mais…
-Dialogue: 0,0:00:03.39,0:00:05.56,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}C'est toi qui paies\N{\1c&H3A30F0&}l'électricité ?{\1c&HFFFFFF&}
-Dialogue: 0,0:00:05.63,0:00:07.95,D,{\fscx60\fscy60\t(0,90,\fscx125\fscy125)\t(90,170,\fscx112\fscy112)}JE VAIS VOUS\N{\1c&H3A30F0&}DÉVORER !{\1c&HFFFFFF&}
-Dialogue: 0,0:00:08.00,0:00:08.64,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}{\1c&H3A30F0&}Chut !{\1c&HFFFFFF&}
-Dialogue: 0,0:00:08.64,0:00:10.07,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}Y'a le {\1c&H3A30F0&}match,{\1c&HFFFFFF&} frère !
+Dialogue: 0,0:00:03.39,0:00:05.56,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}C'est toi qui paies\N{\1c&H5050FF&}l'électricité ?{\1c&HFFFFFF&}
+Dialogue: 0,0:00:05.63,0:00:07.95,D,{\fscx60\fscy60\t(0,90,\fscx125\fscy125)\t(90,170,\fscx112\fscy112)}JE VAIS VOUS\N{\1c&H5050FF&}DÉVORER !{\1c&HFFFFFF&}
+Dialogue: 0,0:00:08.00,0:00:08.64,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}{\1c&H5050FF&}Chut !{\1c&HFFFFFF&}
+Dialogue: 0,0:00:08.64,0:00:10.07,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}Y'a le {\1c&H5050FF&}match,{\1c&HFFFFFF&} frère !
 Dialogue: 0,0:00:12.88,0:00:13.60,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}C'est…
-Dialogue: 0,0:00:13.60,0:00:14.89,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}c'est {\1c&H3A30F0&}fermé,{\1c&HFFFFFF&} Hadj…
-Dialogue: 0,0:00:15.87,0:00:17.50,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}Et… qui c'est\Nqui {\1c&H3A30F0&}gagne ?{\1c&HFFFFFF&}
-Dialogue: 0,0:00:17.53,0:00:18.37,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}{\1c&H3A30F0&}Chut.{\1c&HFFFFFF&}
+Dialogue: 0,0:00:13.60,0:00:14.89,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}c'est {\1c&H5050FF&}fermé,{\1c&HFFFFFF&} Hadj…
+Dialogue: 0,0:00:15.87,0:00:17.50,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}Et… qui c'est\Nqui {\1c&H5050FF&}gagne ?{\1c&HFFFFFF&}
+Dialogue: 0,0:00:17.53,0:00:18.37,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}{\1c&H5050FF&}Chut.{\1c&HFFFFFF&}
