@@ -1,0 +1,56 @@
+{
+ "s1": [
+  "*Hé !*",
+  [
+   0.2,
+   "Regarde tis *PIEDS !*"
+  ],
+  [
+   0.6,
+   "Ji viens di *laver !*"
+  ]
+ ],
+ "05a": [
+  "Mais…"
+ ],
+ "s2": [
+  "Ci même pas|*FERMÉ !*"
+ ],
+ "05b": [
+  "JE VAIS VOUS|*DÉVORER !*"
+ ],
+ "h9": [
+  "Et toi ?",
+  [
+   0.36,
+   "Ti fais *PEUR* à qui ?"
+  ]
+ ],
+ "i1": [
+  "*Chut !*",
+  [
+   0.33,
+   "Y'a le *match,* frère !"
+  ]
+ ],
+ "h8": [
+  "Ti veux une|*CLAQUETTE,* toi ?!"
+ ],
+ "b1": [
+  "C'est…",
+  [
+   0.38,
+   "c'est *fermé,* Hadj…"
+  ]
+ ],
+ "b2": [
+  "Et… qui c'est|qui *gagne ?*"
+ ],
+ "s3": [
+  "Mon *thé ?*",
+  [
+   0.42,
+   "Ti touches|à mon *THÉ ?!*"
+  ]
+ ]
+}

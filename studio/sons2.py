@@ -11,8 +11,8 @@ pose(mus, D('A'), nappe(2.05, (41.2, 43.7, 58.3)), .55)
 for k in (.10, .36, .86): pose(fx, D('B', k), pizz(523, .12), .18)
 pose(fx, D('D'), souffle(.6, 60, 700, .8), .6); pose(fx, D('D', .5), boum(1.3, 46), 1.0); pose(fx, D('D', .5), nappe(1.7, (49, 51.9, 73.4, 98)), .5)
 pose(fx, D('E', 1.15), souffle(.35, 200, 900, .4), .3); pose(fx, D('E', 1.62), pizz(523, .12), .2)
-pose(fx, D('F', .28), souffle(.3, 500, 4500, .5), .7)
-for k in range(4): pose(fx, D('F', .42 + .09 * k), souffle(.08, 700, 3500), .35)
+h3 = 'P' in P; tf = 1.05 if h3 else 0; pose(fx, D('F', .28 + tf), souffle(.3, 500, 4500, .5), .7)
+for k in range(4): pose(fx, D('F', .42 + tf + (.08 if h3 else .09) * k), souffle(.08, 700, 3500), .35)
 pose(fx, D('G', .02), souffle(.18, 600, 5000, .8), .5); b = D('G', .20); pose(fx, b, boum(.5, 120), 1.0); pose(fx, b, bruit(.14, 600, 5000) * np.exp(-tt(.14) * 32), 1.0); t = tt(.35); pose(fx, b + .18, np.sin(2 * np.pi * np.cumsum(240 + 900 * (t / .35)) / SR) * np.exp(-t * 7), .35); pose(fx, b + .75, boum(.18, 150), .35)
 for k in range(6): pose(fx, b + .3 + .11 * k, np.sin(2 * np.pi * (1500 + 260 * (k % 3)) * tt(.14)) * np.exp(-tt(.14) * 22), .07)
 g = tt(.65); pose(fx, D('H', .05), np.sin(2 * np.pi * np.cumsum(260 - 120 * g + 50 * np.sin(g * 14)) / SR) * np.sign(np.sin(2 * np.pi * 45 * g)) * np.hanning(len(g)), .07); pose(fx, D('H', .74), boum(.25, 110), .6)
@@ -23,7 +23,11 @@ def riff(a, b, L, vol=.5):
     while a + k * n < b:
         if L[k % len(L)]: pose(mus, a + k * n, pizz(L[k % len(L)], .5), vol)
         k += 1
-riff(D('C'), D('D'), (110, 0, 164.8, 0, 130.8, 0, 123.5, 0)); riff(D('E'), D('F'), (110, 0, 164.8, 0, 130.8, 0, 123.5, 0)); riff(D('I', .5), V['s3']['debut'] - .1, (130.8, 196, 164.8, 196, 146.8, 220, 174.6, 196)); riff(V['s3']['fin'] + .15, T['duree'] - .1, (130.8, 196, 261.6, 0), .6)
+riff(D('C'), D('D'), (110, 0, 164.8, 0, 130.8, 0, 123.5, 0)); riff(D('E'), D('F'), (110, 0, 164.8, 0, 130.8, 0, 123.5, 0)); riff(D('I', .5), V['s3']['debut'] - .1, (130.8, 196, 164.8, 196, 146.8, 220, 174.6, 196)); if h3:
+    for a in (.02, .36, .50, .64): pose(fx, D('P', a), bruit(.13, 250, 1500) * np.hanning(int(.13 * SR)) * (1 + .6 * np.sin(2 * np.pi * 55 * tt(.13))), .55)      # pieds dans la boue
+    pose(fx, D('P'), boum(.4, 70), .4); pose(fx, D('J'), boum(.5, 62), .6); pose(fx, D('J', .05), souffle(.2, 400, 3000), .4); pose(fx, D('F', .08), souffle(.25, 400, 3000), .35)
+    for k in (.25, .5): pose(fx, D('K', k), pizz(523, .12), .2)
+riff(V['s3']['fin'] + .15, T['duree'] - .1, (130.8, 196, 261.6, 0), .6)
 w = wave.open(sys.argv[2]); v = np.frombuffer(w.readframes(w.getnframes()), np.int16) / 32768; v = np.pad(v, (0, max(0, N - len(v))))[:N]
 env = np.abs(v); h = int(.12 * SR); env = np.convolve(env, np.ones(h) / h, 'same'); q = np.clip(env / .05, 0, 1); y = 1.35 * v + .32 * mus * (1 - .55 * q) + .46 * fx * (1 - .4 * q); y = np.tanh(y * 1.15) * .93
 w = wave.open(sys.argv[3], 'w'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((y * 32767).astype(np.int16).tobytes()); print('durée', N / SR, 'crête', np.abs(y).max())
