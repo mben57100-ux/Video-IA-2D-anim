@@ -50,8 +50,8 @@ Aucun effet sur le son, seulement le volume. Prises retenues dans `assets/voix-f
 |---|---|---|---|
 | L'Hadj | `tBRg3CVXzLEo4QScAJVD` | **Eleven v4** (`eleven_v4`) | Stabilité 30 %, vitesse 1,08, langue auto, consigne `[old man, raspy high-pitched trembling voice, strong Algerian accent, calm]` devant chaque phrase. Le dernier mot donne le ton : calm, annoyed, sarcastic, angry, tired |
 | Ilyès | `uYwU1hsbnP5viqq9qhob` | Eleven v3 | Stabilité 0,5, avec sa consigne habituelle |
-| La bête | Smoky Sam, `gpfkPsCDQR1A1crX3dah` | Eleven v3 | Stabilité 0 : grave et rauque quand elle menace, aigu quand elle panique |
-| La mère | Grumble, `GDuNkpe7ZaGP7qw6qZf6` | Eleven v3 | Stabilité 0 |
+| La bête | **Gronk**, `Pu9MMuPx0BqjFaVxHf8W` | **Eleven v4** | Stabilité 20 %, vitesse 1,05, consigne `[huge cartoon monster, native French speaker, very hoarse gravelly growling throat voice, TON]`. Ton : roaring / whiny, voice cracking very high / ashamed… Les phrases courtes sortent en double : garder la meilleure |
+| La mère | Grumble, `GDuNkpe7ZaGP7qw6qZf6` | **Eleven v4** | Mêmes réglages, consigne « monster mother… female voice » (à valider) |
 | Narrateur | Paul K | Multilingual v2 | |
 
 **Écrire comme il parle** : je → ji, tu → ti, c'est → ci, le → li, de → di, plus → pli. Grand-père calme et blasé, jamais peur de rien, voix aiguë qui tremble un peu. Ne plus utiliser Multilingual v2 ni v3 pour lui : voix trop grave et plate.

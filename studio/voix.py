@@ -7,8 +7,8 @@ V3, V4, ML2 = 'eleven_v3', 'eleven_v4', 'eleven_multilingual_v2'
 ROLES = dict(
  hadj=('tBRg3CVXzLEo4QScAJVD', V4, .3, '[old man, raspy high-pitched trembling voice, strong Algerian accent, calm] ', 1.08),   # recette de l'auteur ; dernier mot = le ton (calm, annoyed, sarcastic, angry, tired)
  ilyes=('uYwU1hsbnP5viqq9qhob', V3, .5, '[8 year old little boy, cute high-pitched child voice, cheeky and insolent, teasing] ', 1.05),
- narrateur=('MBIQRZjHPU6xEjGuB3b8', ML2, .5, '', 1), bete=('aQROLel5sQbj1vuIVi6B', V3, 0, '', 1), cri=('aQROLel5sQbj1vuIVi6B', V3, 0, '', 1),
- demon=('vfaqCOvlrKi4Zp7C2IAm', V3, .5, '', 1), mere=('tBRg3CVXzLEo4QScAJVD', V3, .5, '[furious old mother yelling, strong Algerian accent] ', 1))
+ narrateur=('MBIQRZjHPU6xEjGuB3b8', ML2, .5, '', 1), bete=('Pu9MMuPx0BqjFaVxHf8W', V4, .2, '[huge cartoon monster, native French speaker, very hoarse gravelly growling throat voice] ', 1.05), cri=('Pu9MMuPx0BqjFaVxHf8W', V4, .2, '[huge cartoon monster, native French speaker, very hoarse gravelly growling throat voice] ', 1.05),   # Gronk, validé
+ demon=('vfaqCOvlrKi4Zp7C2IAm', V3, .5, '', 1), mere=('GDuNkpe7ZaGP7qw6qZf6', V4, .2, '[huge cartoon monster mother, native French speaker, very hoarse gravelly growling female voice] ', 1.05))
 REPLIQUES = [
  ('01', 'demon', 0.1, "[screams loudly] BOUUUUUUUUUUUUH !!!"), ('02', 'hadj', 2.8, "Ti as MANGÉ, toi ?!"), ('03', 'bete', 4.8, "[caught off guard, small raspy voice] Euh... [embarrassed] non."),
  ('04', 'hadj', 6.8, "Allez… assieds-toi !"), ('05a', 'bete', 8.4, "[confused, raspy voice] Mais..."), ('05b', 'cri', 9.3, "[raspy monster, shouting with rage] JE VAIS VOUS DÉVORER !"),
