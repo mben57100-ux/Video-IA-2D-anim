@@ -3,7 +3,7 @@
 Épisode de la série « L'Hadj, même les jnouns ont peur de lui ». L'Hadj remplace Mamie Josette, le reste du script est inchangé.
 
 **Durée visée :** 67 s · **27 plans** · **Règle absurde :** « Un cri, une louche. »
-Les mots en **gras** sont les mots clés jaunes des sous-titres.
+Les mots en **gras** sont les mots clés rouges des sous-titres.
 
 | # | Temps | Image | Réplique |
 |---|---|---|---|
@@ -43,16 +43,21 @@ Les mots en **gras** sont les mots clés jaunes des sous-titres.
 - Le passage de l'un à l'autre est instantané, sur la réplique de l'Hadj : c'est le moteur du gag.
 - Modèle : `studio/monstre.py`.
 
-## Voix
-Recette de la série (moteur Eleven v3), dans `studio/voix.py` :
+## Voix validées
+Aucun effet sur le son, seulement le volume. Prises retenues dans `assets/voix-finales-ep1/`.
 
-| Rôle | Voix | À mettre au début du texte | Vitesse |
+| Rôle | Voix | Moteur | Réglage |
 |---|---|---|---|
-| L'Hadj | `tBRg3CVXzLEo4QScAJVD` | [old man, raspy high-pitched trembling voice, strong Algerian accent, calm] | 1.08 |
-| Ilyès | `uYwU1hsbnP5viqq9qhob` | [8 year old little boy, cute high-pitched child voice, cheeky and insolent, teasing] | 1.05 |
+| L'Hadj | `tBRg3CVXzLEo4QScAJVD` | Multilingual v2 | Stabilité 0, similarité 0,75, style 0, sans consigne |
+| Ilyès | `uYwU1hsbnP5viqq9qhob` | Eleven v3 | Stabilité 0,5, avec sa consigne habituelle |
+| La bête | Smoky Sam, `gpfkPsCDQR1A1crX3dah` | Eleven v3 | Stabilité 0 : grave et rauque quand elle menace, aigu quand elle panique |
+| La mère | Grumble, `GDuNkpe7ZaGP7qw6qZf6` | Eleven v3 | Stabilité 0 |
+| Narrateur | Paul K | Multilingual v2 | |
 
-- **Narrateur :** Paul K. **Bête :** Nicolas, ralenti à 0,90, sans autre effet. **Premier cri :** Malyx. **Mère :** voix de l'Hadj, très ralentie.
-- Toujours faire plusieurs prises : la voix de l'Hadj varie beaucoup de l'une à l'autre.
+## Fabriquer l'épisode
+1. `chrono.py` : minutage et ouverture des bouches, d'après les voix.
+2. `sons.py` et `soustitres.py` : musique, bruitages et sous-titres.
+3. `ep1.py` : images des 27 plans. 4. `maquette.sh` : montage.
 
 ## À fabriquer
 Table et petite chaise, louche, marmite, Tupperware, ventre qui gonfle, calotte détachable, yeux au fond du frigo, bête vue de dos.
