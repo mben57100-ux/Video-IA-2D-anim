@@ -29,6 +29,20 @@ if h3:
     pose(fx, D('P'), boum(.4, 70), .4); pose(fx, D('J'), boum(.5, 62), .6); pose(fx, D('J', .05), souffle(.2, 400, 3000), .4); pose(fx, D('F', .08), souffle(.25, 400, 3000), .35)
     for k in (.25, .5): pose(fx, D('K', k), pizz(523, .12), .2)
 riff(V['s3']['fin'] + .15, T['duree'] - .1, (130.8, 196, 261.6, 0), .6)
+if 'S1' in P:                                                        # la suite de l'épisode
+    def bonk(b): pose(fx, b - .16, souffle(.18, 600, 5000, .8), .5); pose(fx, b, boum(.5, 120), 1.0); pose(fx, b, bruit(.14, 600, 5000) * np.exp(-tt(.14) * 32), 1.0); t = tt(.35); pose(fx, b + .18, np.sin(2 * np.pi * np.cumsum(240 + 900 * (t / .35)) / SR) * np.exp(-t * 7), .35)
+    pose(fx, D('S1'), foule[:int(1.9 * SR)] * np.hanning(int(1.9 * SR)), .6); pose(fx, D('S2', .02), bruit(.14, 1500, 9000), .35)
+    for k, f in enumerate((659, 784, 988, 784, 1047, 988, 784, 659)): pose(mus, D('S2', .18 + .17 * k), pizz(f, .25), .28)     # dessin animé
+    pose(fx, D('S3', .02), boum(1.1, 44), .6); pose(mus, D('S3'), nappe(P['S3']['fin'] - D('S3'), (41.2, 43.7)), .35)
+    for b in (D('S5', .30), D('S9', .35)): bonk(b)
+    riff(D('S6'), D('S8'), (110, 0, 164.8, 0, 130.8, 0, 123.5, 0)); pose(fx, D('S10', .02), boum(.9, 50), .6)
+    for k in range(5): pose(fx, D('S7', .1 + .13 * k), bruit(.05, 1200, 6000) * np.exp(-tt(.05) * 50), .22)                     # miettes
+    riff(D('S13'), D('S15'), (196, 246.9, 293.7, 246.9, 220, 261.6, 329.6, 261.6), .45); L = int((D('S15') - D('S13')) * SR); pose(fx, D('S13'), filtre(R.normal(size=L), 900, 6000) * .5, .10)
+    for k in range(7): pose(fx, D('S13', .2 + .45 * k), metal(.25, 1700 + 130 * (k % 3), 16), .10)                              # assiettes
+    L = int(2.4 * SR); pose(fx, D('S15'), filtre(R.normal(size=L), 25, 120) * np.minimum(1, np.arange(L) / SR) * 3, .5); [pose(fx, D('S15', .1 + .16 * k), boum(.2, 90), .3) for k in range(6)]; pose(fx, V['33m']['debut'] - .05, boum(1.4, 38), .9); pose(mus, D('S15'), nappe(2.6, (41.2, 43.7, 61.7)), .5)
+    for a in (.12, .30): pose(fx, D('S17', a), pizz(392, .15), .2)
+    riff(D('S18', .2), P['S19']['fin'], (130.8, 0, 196, 0, 164.8, 0, 196, 0), .35); pose(fx, P['S19']['fin'] - .25, boum(.5, 75), .9); pose(fx, P['S19']['fin'] - .25, metal(.5, 300, 9), .2)
+    riff(V['39h']['fin'] - .05, T['duree'], (261.6, 0), .6)
 w = wave.open(sys.argv[2]); v = np.frombuffer(w.readframes(w.getnframes()), np.int16) / 32768; v = np.pad(v, (0, max(0, N - len(v))))[:N]
 env = np.abs(v); h = int(.12 * SR); env = np.convolve(env, np.ones(h) / h, 'same'); q = np.clip(env / .05, 0, 1); y = 1.35 * v + .32 * mus * (1 - .55 * q) + .46 * fx * (1 - .4 * q); y = np.tanh(y * 1.15) * .93
 w = wave.open(sys.argv[3], 'w'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((y * 32767).astype(np.int16).tobytes()); print('durée', N / SR, 'crête', np.abs(y).max())
