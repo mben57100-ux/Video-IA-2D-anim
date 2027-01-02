@@ -6,7 +6,7 @@ TEX = os.path.dirname(os.path.abspath(__file__)) + '/../assets/tex/'
 
 def decor2():
     bois = toon('#5d351f', 'wood', '#2e170c', .6, grime=.3); fonce = toon('#3c2216', 'wood', '#1c0e08', .6, grime=.3); mur = toon('#ffffff', grime=.55, fill=.05, img=(TEX + 'papier.png', (0, 2), (1.7, 1.7))); lam = toon('#ffffff', grime=.45, fill=.05, img=(TEX + 'lambris.png', (0, 2), (1.9, 1.9))); zel = toon('#ffffff', grime=.5, fill=.05, img=(TEX + 'zellige.png', (0, 2), (1.36, 1.36)))
-    box((0, 1, -.05), (9, 10, .1), toon('#ffffff', grime=.5, fill=.04, img=(TEX + 'plancher.png', (0, 1), (2.2, 2.2))), 0, None, 0)
+    box((0, -2, -.05), (9, 16, .1), toon('#ffffff', grime=.5, fill=.04, img=(TEX + 'plancher.png', (0, 1), (2.2, 2.2))), 0, None, 0)
     t = box((0, -.9, .012), (3.0, 4.4, .02), toon('#ffffff', grime=.4, fill=.05, img=(TEX + 'tapis.png', (0, 1), (3.0, 4.4))), .010, None, 0); t.data.transform(Matrix.Translation((1.5, 2.2, 0))); t.location = (-1.5, -3.1, .012)
     for x in range(-14, 15): spikes([((x * .105, .9 + 2.2 - 2.2 + .0, .02), (random.uniform(-.2, .2), 1, 0), .16, .012)], toon('#cdb98a', grime=.2), 0, None, 4)
     box((0, 3.0, 3.1), (9, .1, 4.0), mur, 0, None, 0); box((0, 2.95, .55), (9, .12, 1.1), lam, .012, None, 0); box((0, 2.90, 1.32), (9, .10, .44), zel, .010, None, 0)
@@ -42,7 +42,7 @@ def scene2(w, h, samples, threads=0):
     reset(); s = setup(w, h, samples, threads); D = decor2(); A = dict(b=bete((-.15, 1.25, .1)), m=hadj.hadj((.85, -.4, 0)), n=petit.petit((-.62, -1.0, 0)), D=D); wd = s.world.node_tree.nodes['Background']; wd.inputs[0].default_value = rgb('#1a2430'); wd.inputs[1].default_value = .22
     A['m']['mouth'].scale = (0, 0, 0); A['m']['root'].rotation_euler.z = -.15; A['n']['root'].rotation_euler.z = .12
     bouche(A['b']['gueule'])
-    L = A['L'] = dict(cle=light('SPOT', (3.1, -3.3, 4.3), 620, '#ffb877', .10, (-.1, -.2, 1.7), .95), fond=light('POINT', (.9, .6, 3.7), 95, '#ffae60', .08), frigo=light('AREA', (-.1, 2.5, 3.0), 34, '#8fd8e6', 1.3, (0, -1.5, 1.7)), bete=light('SPOT', (1.9, -2.6, 4.2), 190, '#ffc890', .12, (-.15, .8, 3.0), .6), bord=light('AREA', (-3.0, .9, 3.2), 46, '#6f9fd0', .5, (-.2, -.2, 1.8)), mur=light('POINT', (-1.7, .6, 3.3), 70, '#ffb070', .3), face=light('SPOT', (1.3, -6.4, 2.9), 0, '#ffc08a', .25, (0, -2, 1.6), .8), dessous=light('SPOT', (-.15, -.7, .9), 0, '#9fe8c0', .05, (-.15, .9, 3.3), 1.3))
+    L = A['L'] = dict(cle=light('SPOT', (3.1, -3.3, 4.3), 620, '#ffb877', .10, (-.1, -.2, 1.7), .95), fond=light('POINT', (.9, .6, 3.7), 150, '#ffae60', .08), frigo=light('AREA', (-.1, 2.5, 3.0), 34, '#8fd8e6', 1.3, (0, -1.5, 1.7)), bete=light('SPOT', (1.9, -2.6, 4.2), 190, '#ffc890', .12, (-.15, .8, 3.0), .6), bord=light('AREA', (-3.0, .9, 3.2), 46, '#6f9fd0', .5, (-.2, -.2, 1.8)), mur=light('POINT', (-2.4, -.6, 3.5), 120, '#ffb070', .3), face=light('SPOT', (1.3, -6.4, 2.9), 0, '#ffc08a', .25, (0, -2, 1.6), .8), dessous=light('SPOT', (-.15, -.7, .9), 0, '#9fe8c0', .05, (-.15, .9, 3.3), 1.3))
     cd = bpy.data.cameras.new('c'); cam = bpy.data.objects.new('c', cd); bpy.context.collection.objects.link(cam); s.camera = cam; cd.sensor_fit = 'VERTICAL'; cd.sensor_height = 24 * 16 / 9 * .78; cd.lens = 32; aim(cam, (.0, -5.6, 2.0), (.0, 0, 2.0)); A['cam'] = cam; return s, A
 
 if __name__ == '__main__':
