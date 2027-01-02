@@ -38,10 +38,21 @@ def decor2():
         tube([(x, y, 4.9), (x, y, z + .16)], .012, toon('#0d0a08', grime=0), 0); lathe([(.02, .2), (.05, .19), (.055, .1), (.03, .08)], ch, .008, None, (x, y, z)); ball((x, y, z + .01), .075, toon('#ffd890', grime=0, glow=2.2), 0, seg=18)
     return dict(pluie=pl, porte=p, lampe=(1.05, .2, 3.95))
 
+def affine(c, tete, z, large, calotte=None):
+    """Silhouette fine : petite tête, cou visible, corps étroit. large = facteur de largeur du corps."""
+    bpy.context.view_layer.update(); h = c['head']; h.scale = (tete * .96, tete * .96, tete); h.location.z = z
+    for o in c['root'].children:
+        if o is h or o == h: continue
+        o.location.x *= large; o.location.y *= .9
+        if o == c.get('arm') or o in [m['ep'] for m in c.get('mains', [])]: o.scale = (.86, .86, .96)
+        else: o.scale.x *= large; o.scale.y *= .9
+    if calotte: c['calotte'].scale = calotte
+
 def scene2(w, h, samples, threads=0):
     reset(); s = setup(w, h, samples, threads); D = decor2(); A = dict(b=bete((-.15, 1.25, .1)), m=hadj.hadj((.85, -.4, 0)), n=petit.petit((-.62, -1.0, 0)), D=D); wd = s.world.node_tree.nodes['Background']; wd.inputs[0].default_value = rgb('#1a2430'); wd.inputs[1].default_value = .22
     A['m']['mouth'].scale = (0, 0, 0); A['m']['root'].rotation_euler.z = -.15; A['n']['root'].rotation_euler.z = .12
-    bouche(A['b']['gueule'])
+    bouche(A['b']['gueule']); affine(A['m'], .70, 2.14, .74, (.95, .95, .72)); affine(A['n'], .74, 1.44, .78); affine(A['b'], .80, 2.98, .74)
+    peau_ = toon('#dc9a68', grime=.12, gloss=.03); tube([(0, .02, 1.50), (0, .02, 1.85)], .105, peau_, .012, A['m']['root']); tube([(0, .01, .98), (0, .01, 1.20)], .085, toon('#c07a48', grime=.1, gloss=.03), .012, A['n']['root']); tube([(0, .0, 2.2), (0, -.10, 2.75)], .22, toon('#8b9484', grime=.38, fill=.09), .016, A['b']['root'], [1.3, .9, 1])
     L = A['L'] = dict(cle=light('SPOT', (3.1, -3.3, 4.3), 620, '#ffb877', .10, (-.1, -.2, 1.7), .95), fond=light('POINT', (.9, .6, 3.7), 150, '#ffae60', .08), frigo=light('AREA', (-.1, 2.5, 3.0), 34, '#8fd8e6', 1.3, (0, -1.5, 1.7)), bete=light('SPOT', (1.9, -2.6, 4.2), 190, '#ffc890', .12, (-.15, .8, 3.0), .6), bord=light('AREA', (-3.0, .9, 3.2), 46, '#6f9fd0', .5, (-.2, -.2, 1.8)), mur=light('POINT', (-2.4, -.6, 3.5), 120, '#ffb070', .3), face=light('SPOT', (1.3, -6.4, 2.9), 0, '#ffc08a', .25, (0, -2, 1.6), .8), dessous=light('SPOT', (-.15, -.7, .9), 0, '#9fe8c0', .05, (-.15, .9, 3.3), 1.3))
     cd = bpy.data.cameras.new('c'); cam = bpy.data.objects.new('c', cd); bpy.context.collection.objects.link(cam); s.camera = cam; cd.sensor_fit = 'VERTICAL'; cd.sensor_height = 24 * 16 / 9 * .78; cd.lens = 32; aim(cam, (.0, -5.6, 2.0), (.0, 0, 2.0)); A['cam'] = cam; return s, A
 

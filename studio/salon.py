@@ -27,8 +27,8 @@ def plaid(genoux):
 def pieds():
     """Les babouches de l'Hadj et les baskets d'Ilyès, qui dépassent du plaid."""
     jaune = toon('#e3b04b', grime=.3); blanc = toon('#f3efe6', grime=.1); G = {}
-    for s in (-1, 1): g = empty((.84 + s * .20, Y - .86, .10)); g.rotation_euler.z = s * .22; ball((0, 0, 0), (.14, .26, .10), jaune, .016, g); spikes([((0, -.21, .02), (0, -1, .5), .15, .07)], jaune, .012, g, 10); ball((0, .03, .055), (.10, .13, .06), toon('#a87a2a', grime=.2), .008, g); G[f'h{s}'] = g
-    for s in (-1, 1): g = empty((-.78 + s * .16, Y - .84, .58)); g.rotation_euler = (-1.25, 0, s * .12); ball((0, -.03, 0), (.115, .20, .085), blanc, .015, g); ball((0, -.03, -.05), (.125, .21, .04), toon('#b8b0a0', grime=.35), .010, g); tube([(-.05, -.11, .075), (.05, -.08, .085)], .010, toon('#14693c', grime=0), 0, g); G[f'i{s}'] = g
+    for s in (-1, 1): g = empty((.66 + s * .15, Y - .86, .09)); g.rotation_euler.z = s * .22; ball((0, 0, 0), (.14, .26, .10), jaune, .016, g); spikes([((0, -.21, .02), (0, -1, .5), .15, .07)], jaune, .012, g, 10); ball((0, .03, .055), (.10, .13, .06), toon('#a87a2a', grime=.2), .008, g); g.scale = (.78,) * 3; G[f'h{s}'] = g
+    for s in (-1, 1): g = empty((-.60 + s * .12, Y - .84, .58)); g.rotation_euler = (-1.25, 0, s * .12); ball((0, -.03, 0), (.115, .20, .085), blanc, .015, g); ball((0, -.03, -.05), (.125, .21, .04), toon('#b8b0a0', grime=.35), .010, g); tube([(-.05, -.11, .075), (.05, -.08, .085)], .010, toon('#14693c', grime=0), 0, g); g.scale = (.78,) * 3; G[f'i{s}'] = g
     return G
 
 def gouter():
@@ -39,6 +39,6 @@ def gouter():
     for k in range(7): a = k * .9; o = ball((-.20 + .075 * math.cos(a) * (k > 0), -.12 + .075 * math.sin(a) * (k > 0), .505 + (.045 if k == 0 else 0)), (.055, .032, .030), toon('#c98a3c', grime=.3), .008, g, Vector((math.cos(a * 2), math.sin(a * 2), .2)).to_track_quat('X', 'Z'), 14)
     return g
 
-def assieds(m, n, xm=.80, xn=-.74):
+def assieds(m, n, xm=.62, xn=-.58):
     """Pose les deux héros sur la banquette."""
     m['root'].location = (xm, Y + .12, -.34); m['root'].rotation_euler = (0, 0, 0); n['root'].location = (xn, Y + .08, .20); n['root'].rotation_euler = (0, 0, 0)
