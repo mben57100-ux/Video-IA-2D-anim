@@ -1,7 +1,7 @@
 """Hook « Regarde tis pieds ! » avec les vrais enregistrements de l'Hadj (gardés hors du dépôt, qui est public).
 usage: hook3.py chrono dossier_voix voix.wav | hook3.py dossier largeur samples i/nb [pas] [images...]"""
 import sys, os, json; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-ICI = os.path.dirname(os.path.abspath(__file__)); JS = ICI + '/../episodes/01-hook3.json'
+ICI = os.path.dirname(os.path.abspath(__file__)); JS = os.environ.get('MINUTAGE') or ICI + '/../episodes/01-hook3.json'
 PLANS = [('A', .02, [('i0', -1.15), ('s1', 0)], .05, 2.1), ('P', 0, [], 0, .92), ('B', .25, [('05a', 0)], .05, 1.15), ('C', .10, [('s2', 0)], .25, 1.3), ('D', .05, [('05b', 0)], .05, 2.2), ('D2', .25, [('h9', 0)], .20, 1.6), ('E', .10, [('i1', 0)], .12, 2.0), ('F', .05, [('h8', .05)], 0, 1.75), ('G', 0, [], 0, 1.25), ('H', .80, [('b1', 0)], .15, 2.6), ('I', .75, [('b2', .30)], 0, 2.5), ('J', .08, [('s3', 0)], .15, 1.9), ('K', 0, [], 0, 1.3)]
 if sys.argv[1] == 'chrono':
     import chrono; chrono.ROLE.update(h8='hadj', h9='hadj'); chrono.calcule(PLANS, sys.argv[2], JS, sys.argv[3]); sys.exit()
@@ -76,7 +76,7 @@ class Hook:
         for q, e in s.en.items(): L[q].data.energy = e
         L['tele'].data.energy *= .75 + .25 * sin(t * 7) * sin(t * 3.1 + 1) + .2 * (int(t * 5) % 3 == 0)
         for o, ph, v in A['D']['pluie']: o.location.z = 3.6 - ((ph + t * v) % 1) * 1.65
-        cl = lambda a, d=.13: a <= u < a + d; vb, vh, vi = voix(t, '05a', '05b', 'b1', 'b2'), voix(t, 's1', 's2', 's3', 'h8', 'h9'), voix(t, 'i0', 'i1'); br = sin(t * 2.6); bosse = lar = 0; G = b['gueule']; por = A['D']['porte']; s.montre(s.pl2, P != 'I'); s.montre(s.pl3, P == 'I'); s.montre(s.bab, 0); s.montre(s.et, 0)
+        cl = lambda a, d=.13: a <= u < a + d; vb, vh, vi = voix(t, '05a', '05b', 'b1', 'b2'), voix(t, 's1', 's2', 's3', 'h8', 'h9'), voix(t, 'i0', 'i1'); br = sin(t * 2.6); bosse = lar = 0; G = b['gueule']; por = A['D']['porte']; s.montre(s.pl2, P not in 'IJK'); s.montre(s.pl3, P in 'IJK'); s.montre(s.bab, 0); s.montre(s.et, 0)
         m['arm'].rotation_euler = (0, -1.15 + .03 * br, 0); m['head'].rotation_euler = (.04 + .05 * vh, .06 + .02 * br, -.06); n['head'].rotation_euler = (.0, .08 + .04 * vi * sin(t * 9), .05 * br); s.dit(m, vh); s.dit(n, vi); s.regard(m, .168, -.02, -.10); s.regard(n, .155, .05, -.04)
         for c in (m, n): c['root'].scale = (1, 1, 1 + .008 * sin(t * 2.7 + len(c)))
         for i, q in enumerate(('i-1', 'i1')): s.pieds[q].rotation_euler.y = .22 * sin(t * 5 + i * 1.4)
