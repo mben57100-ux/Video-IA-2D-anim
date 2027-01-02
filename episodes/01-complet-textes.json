@@ -1,0 +1,152 @@
+{
+ "s1": [
+  "*Hé !*",
+  [
+   0.2,
+   "Regarde tis *PIEDS !*"
+  ],
+  [
+   0.6,
+   "Ji viens di *laver !*"
+  ]
+ ],
+ "05a": [
+  "Mais…",
+  [
+   0.45,
+   "mais…"
+  ]
+ ],
+ "s2": [
+  "Ci même pas|*FERMÉ !*"
+ ],
+ "05b": [
+  "JE VAIS VOUS|*DÉVORER !*"
+ ],
+ "h9": [
+  "Et toi ?",
+  [
+   0.36,
+   "Ti fais *PEUR* à qui ?"
+  ]
+ ],
+ "i1": [
+  "*Chut !*",
+  [
+   0.33,
+   "Y'a le *match,* frère !"
+  ]
+ ],
+ "h8": [
+  "Ti veux une|*CLAQUETTE,* toi ?!"
+ ],
+ "b1": [
+  "C'est…",
+  [
+   0.38,
+   "c'est *fermé,* Hadj…"
+  ]
+ ],
+ "b2": [
+  "Et… qui c'est|qui *gagne ?*"
+ ],
+ "s3": [
+  "Mon *thé ?*",
+  [
+   0.42,
+   "Ti touches|à mon *THÉ ?!*"
+  ]
+ ],
+ "20i": [
+  "*Penalty !*",
+  [
+   0.33,
+   "Hadj, y'a|*PENALTY !*"
+  ]
+ ],
+ "21b": [
+  "*Oh !*",
+  [
+   0.48,
+   "Des dessins|*animés !*"
+  ]
+ ],
+ "22h": [
+  "Ti as touché…",
+  [
+   0.45,
+   "la *TÉLÉCOMMANDE ?!*"
+  ]
+ ],
+ "23i": [
+  "Oh *non…*",
+  [
+   0.33,
+   "pas la *télécommande,*|frère !"
+  ]
+ ],
+ "24b": [
+  "*AÏEUH !*"
+ ],
+ "25h": [
+  "Ils sont où,|lis *gâteaux ?*"
+ ],
+ "26b": [
+  "Quels…",
+  [
+   0.42,
+   "quels *gâteaux ?*"
+  ]
+ ],
+ "27h": [
+  "Ci pour|lis *INVITÉS,* ça !"
+ ],
+ "28b": [
+  "Mais je suis|un *MONSTRE,* moi !"
+ ],
+ "29h": [
+  "Ti es un *monstre ?*",
+  [
+   0.45,
+   "Ti as fait|la *VAISSELLE ?*"
+  ]
+ ],
+ "30b": [
+  "Euh…",
+  [
+   0.5,
+   "*non.*"
+  ]
+ ],
+ "31i": [
+  "T'as oublié|une *assiette,* frère !"
+ ],
+ "32b": [
+  "Oui, *chef…*"
+ ],
+ "33m": [
+  "TI AS|*MANGÉ ?!*"
+ ],
+ "34b": [
+  "*MAMAN ?!*"
+ ],
+ "35h": [
+  "Bonsoir, *madame.*"
+ ],
+ "36m": [
+  "Il fait…",
+  [
+   0.45,
+   "la *VAISSELLE ?*"
+  ]
+ ],
+ "37m": [
+  "Je vous|le *laisse.*"
+ ],
+ "38b": [
+  "*MAMAAAAN !*"
+ ],
+ "39h": [
+  "Et ferme|li *FRIGO !*"
+ ]
+}

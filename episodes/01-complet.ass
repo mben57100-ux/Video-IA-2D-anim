@@ -1,0 +1,58 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 2
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, OutlineColour, BackColour, Bold, Italic, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV
+Style: D,Archivo Black,78,&H00FFFFFF,&H00100808,&H80000000,0,0,1,8,3,2,80,80,430
+Style: N,Archivo Black,78,&H00FFFFFF,&H00100808,&H80000000,0,1,1,8,3,2,80,80,430
+
+[Events]
+Format: Layer, Start, End, Style, Text
+Dialogue: 0,0:00:00.62,0:00:01.09,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}{\1c&H5050FF&}Hé !{\1c&HFFFFFF&}
+Dialogue: 0,0:00:01.09,0:00:02.02,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}Regarde tis {\1c&H5050FF&}PIEDS !{\1c&HFFFFFF&}
+Dialogue: 0,0:00:02.02,0:00:03.07,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}Ji viens di {\1c&H5050FF&}laver !{\1c&HFFFFFF&}
+Dialogue: 0,0:00:04.17,0:00:04.78,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}Mais…
+Dialogue: 0,0:00:04.78,0:00:05.65,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}mais…
+Dialogue: 0,0:00:05.68,0:00:06.94,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}Ci même pas\N{\1c&H5050FF&}FERMÉ !{\1c&HFFFFFF&}
+Dialogue: 0,0:00:07.13,0:00:09.79,D,{\fscx60\fscy60\t(0,90,\fscx125\fscy125)\t(90,170,\fscx112\fscy112)}JE VAIS VOUS\N{\1c&H5050FF&}DÉVORER !{\1c&HFFFFFF&}
+Dialogue: 0,0:00:09.96,0:00:10.48,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}Et toi ?
+Dialogue: 0,0:00:10.48,0:00:11.52,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}Ti fais {\1c&H5050FF&}PEUR{\1c&HFFFFFF&} à qui ?
+Dialogue: 0,0:00:11.68,0:00:12.33,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}{\1c&H5050FF&}Chut !{\1c&HFFFFFF&}
+Dialogue: 0,0:00:12.33,0:00:13.76,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}Y'a le {\1c&H5050FF&}match,{\1c&HFFFFFF&} frère !
+Dialogue: 0,0:00:13.80,0:00:15.22,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}Ti veux une\N{\1c&H5050FF&}CLAQUETTE,{\1c&HFFFFFF&} toi ?!
+Dialogue: 0,0:00:17.55,0:00:18.71,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}C'est…
+Dialogue: 0,0:00:18.71,0:00:20.73,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}c'est {\1c&H5050FF&}fermé,{\1c&HFFFFFF&} Hadj…
+Dialogue: 0,0:00:21.50,0:00:23.63,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}Et… qui c'est\Nqui {\1c&H5050FF&}gagne ?{\1c&HFFFFFF&}
+Dialogue: 0,0:00:23.87,0:00:24.64,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}Mon {\1c&H5050FF&}thé ?{\1c&HFFFFFF&}
+Dialogue: 0,0:00:24.64,0:00:25.83,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}Ti touches\Nà mon {\1c&H5050FF&}THÉ ?!{\1c&HFFFFFF&}
+Dialogue: 0,0:00:26.72,0:00:27.61,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}{\1c&H5050FF&}Penalty !{\1c&HFFFFFF&}
+Dialogue: 0,0:00:27.61,0:00:29.55,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}Hadj, y'a\N{\1c&H5050FF&}PENALTY !{\1c&HFFFFFF&}
+Dialogue: 0,0:00:29.81,0:00:31.21,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}{\1c&H5050FF&}Oh !{\1c&HFFFFFF&}
+Dialogue: 0,0:00:31.21,0:00:32.86,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}Des dessins\N{\1c&H5050FF&}animés !{\1c&HFFFFFF&}
+Dialogue: 0,0:00:33.58,0:00:34.80,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}Ti as touché…
+Dialogue: 0,0:00:34.80,0:00:36.41,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}la {\1c&H5050FF&}TÉLÉCOMMANDE ?!{\1c&HFFFFFF&}
+Dialogue: 0,0:00:36.51,0:00:37.40,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}Oh {\1c&H5050FF&}non…{\1c&HFFFFFF&}
+Dialogue: 0,0:00:37.40,0:00:39.33,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}pas la {\1c&H5050FF&}télécommande,{\1c&HFFFFFF&}\Nfrère !
+Dialogue: 0,0:00:39.70,0:00:40.82,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}{\1c&H5050FF&}AÏEUH !{\1c&HFFFFFF&}
+Dialogue: 0,0:00:41.18,0:00:42.85,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}Ils sont où,\Nlis {\1c&H5050FF&}gâteaux ?{\1c&HFFFFFF&}
+Dialogue: 0,0:00:42.99,0:00:43.73,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}Quels…
+Dialogue: 0,0:00:43.73,0:00:44.88,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}quels {\1c&H5050FF&}gâteaux ?{\1c&HFFFFFF&}
+Dialogue: 0,0:00:44.97,0:00:47.47,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}Ci pour\Nlis {\1c&H5050FF&}INVITÉS,{\1c&HFFFFFF&} ça !
+Dialogue: 0,0:00:48.43,0:00:50.70,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}Mais je suis\Nun {\1c&H5050FF&}MONSTRE,{\1c&HFFFFFF&} moi !
+Dialogue: 0,0:00:50.88,0:00:52.06,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}Ti es un {\1c&H5050FF&}monstre ?{\1c&HFFFFFF&}
+Dialogue: 0,0:00:52.06,0:00:53.62,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}Ti as fait\Nla {\1c&H5050FF&}VAISSELLE ?{\1c&HFFFFFF&}
+Dialogue: 0,0:00:54.10,0:00:55.00,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}Euh…
+Dialogue: 0,0:00:55.00,0:00:56.01,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}{\1c&H5050FF&}non.{\1c&HFFFFFF&}
+Dialogue: 0,0:00:57.35,0:00:59.33,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}T'as oublié\Nune {\1c&H5050FF&}assiette,{\1c&HFFFFFF&} frère !
+Dialogue: 0,0:00:59.40,0:01:00.56,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}Oui, {\1c&H5050FF&}chef…{\1c&HFFFFFF&}
+Dialogue: 0,0:01:01.85,0:01:03.57,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}TI AS\N{\1c&H5050FF&}MANGÉ ?!{\1c&HFFFFFF&}
+Dialogue: 0,0:01:03.63,0:01:04.59,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}{\1c&H5050FF&}MAMAN ?!{\1c&HFFFFFF&}
+Dialogue: 0,0:01:04.98,0:01:07.12,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}Bonsoir, {\1c&H5050FF&}madame.{\1c&HFFFFFF&}
+Dialogue: 0,0:01:07.53,0:01:08.50,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}Il fait…
+Dialogue: 0,0:01:08.50,0:01:09.80,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}la {\1c&H5050FF&}VAISSELLE ?{\1c&HFFFFFF&}
+Dialogue: 0,0:01:10.06,0:01:11.61,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}Je vous\Nle {\1c&H5050FF&}laisse.{\1c&HFFFFFF&}
+Dialogue: 0,0:01:11.92,0:01:13.46,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}{\1c&H5050FF&}MAMAAAAN !{\1c&HFFFFFF&}
+Dialogue: 0,0:01:13.62,0:01:15.48,D,{\fscx82\fscy82\t(0,90,\fscx100\fscy100)}Et ferme\Nli {\1c&H5050FF&}FRIGO !{\1c&HFFFFFF&}
